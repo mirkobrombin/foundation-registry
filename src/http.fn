@@ -1,0 +1,213 @@
+package foundation.registry
+
+import foundation.web
+
+fn errorResponse(error registryError) web.Response {
+    match error {
+        InvalidRequest: web.Json(400, "{\"error\":\"invalid_request\"}")
+        Unauthorized: web.Json(401, "{\"error\":\"unauthorized\"}")
+        NotFound: web.Json(404, "{\"error\":\"not_found\"}")
+        Conflict: web.Json(409, "{\"error\":\"conflict\"}")
+        Compiler: web.Json(422, "{\"error\":\"package_rejected\"}")
+        Storage: web.Json(500, "{\"error\":\"internal\"}")
+    }
+}
+
+fn jsonResult($value Result<String, registryError>) web.Response {
+    match value {
+        Ok(body): web.Json(200, $body)
+        Err(error): errorResponse(error)
+    }
+}
+
+fn publicationAuthorized(
+    registry Registry,
+    $authorization Option<String>
+) bool {
+    registry.Authorized($authorization)
+}
+
+@web.Route(.GET, "/healthz")
+fn Health() web.Response {
+    web.Json(200, "{\"status\":\"healthy\"}")
+}
+
+@web.Route(.POST, "/v1/publish")
+fn StartPublication(
+    @web.Header("Authorization") $authorization Option<String>,
+    @web.Body() body String,
+    @web.Inject() registry Registry
+) web.Response {
+    if !publicationAuthorized(registry, $authorization) {
+        return errorResponse(.Unauthorized)
+    }
+    const started = registry.Start(body)
+    match started {
+        Ok(value): {
+            const encoded = encodeSession(value) else error {
+                return errorResponse(error)
+            }
+            web.Json(201, $encoded)
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.PUT, "/v1/publish/{session}/manifest/{index}")
+fn DefinePublicationFile(
+    @web.Header("Authorization") $authorization Option<String>,
+    @web.Path("session") sessionID String,
+    @web.Path("index") index u64,
+    @web.Body() body String,
+    @web.Inject() registry Registry
+) web.Response {
+    if !publicationAuthorized(registry, $authorization) {
+        return errorResponse(.Unauthorized)
+    }
+    const defined = registry.DefineFile(sessionID, index, body)
+    match defined {
+        Ok(value): {
+            const encoded = encodePackageFile(value) else error {
+                return errorResponse(error)
+            }
+            web.Json(200, $encoded)
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.PUT, "/v1/publish/{session}/chunks/{file}/{chunk}")
+fn UploadPublicationChunk(
+    @web.Header("Authorization") $authorization Option<String>,
+    @web.Path("session") sessionID String,
+    @web.Path("file") fileIndex u64,
+    @web.Path("chunk") chunkIndex u64,
+    @web.Body() body String,
+    @web.Inject() registry Registry
+) web.Response {
+    if !publicationAuthorized(registry, $authorization) {
+        return errorResponse(.Unauthorized)
+    }
+    const stored = registry.PutChunk(sessionID, fileIndex, chunkIndex, body)
+    match stored {
+        Ok: web.Empty(204)
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.POST, "/v1/publish/{session}/commit")
+fn CommitPublication(
+    @web.Header("Authorization") $authorization Option<String>,
+    @web.Path("session") sessionID String,
+    @web.Inject() registry Registry
+) web.Response {
+    if !publicationAuthorized(registry, $authorization) {
+        return errorResponse(.Unauthorized)
+    }
+    const committed = registry.Commit(sessionID)
+    match committed {
+        Ok(value): {
+            const encoded = encodeRelease(value) else error {
+                return errorResponse(error)
+            }
+            web.Json(201, $encoded)
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.GET, "/v1/packages/{name}/{version}")
+fn GetRelease(
+    @web.Path("name") name String,
+    @web.Path("version") version String,
+    @web.Inject() registry Registry
+) web.Response {
+    const found = registry.Find(name, version)
+    match found {
+        Ok(value): {
+            const encoded = encodeRelease(value) else error {
+                return errorResponse(error)
+            }
+            web.Json(200, $encoded)
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.GET, "/v1/packages/{name}/{version}/files")
+fn GetReleaseFiles(
+    @web.Path("name") name String,
+    @web.Path("version") version String,
+    @web.Inject() registry Registry
+) web.Response {
+    jsonResult($registry.Files(name, version))
+}
+
+@web.Route(.GET, "/v1/packages/{name}/{version}/documentation")
+fn GetReleaseDocumentation(
+    @web.Path("name") name String,
+    @web.Path("version") version String,
+    @web.Inject() registry Registry
+) web.Response {
+    const found = registry.Documentation(name, version)
+    match found {
+        Ok(body): {
+            var response = web.Text(200, $body)
+            response.SetHeader("Content-Type", "text/markdown; charset=utf-8")
+            response
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.GET, "/v1/packages/{name}/{version}/files/{*file}")
+fn GetReleaseFile(
+    @web.Path("name") name String,
+    @web.Path("version") version String,
+    @web.Path("file") file String,
+    @web.Inject() registry Registry
+) web.Response {
+    const found = registry.File(name, version, file)
+    match found {
+        Ok(body): web.Binary(200, $body, "application/octet-stream")
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.GET, "/v1/packages/{name}")
+fn GetPackageVersions(
+    @web.Path("name") name String,
+    @web.Inject() registry Registry
+) web.Response {
+    jsonResult($registry.Versions(name))
+}
+
+@web.Route(.GET, "/v1/search")
+fn SearchPackages(
+    @web.Query("q") query String,
+    @web.Inject() registry Registry
+) web.Response {
+    jsonResult($registry.Search(query))
+}
+
+@web.Route(.GET, "/v1/checkpoint")
+fn GetCheckpoint(@web.Inject() registry Registry) web.Response {
+    const loaded = registry.Checkpoint()
+    match loaded {
+        Ok(value): {
+            const encoded = encodeCheckpoint(value) else error {
+                return errorResponse(error)
+            }
+            web.Json(200, $encoded)
+        }
+        Err(error): errorResponse(error)
+    }
+}
+
+@web.Route(.GET, "/v1/log/{sequence}")
+fn GetLogEntry(
+    @web.Path("sequence") sequence u64,
+    @web.Inject() registry Registry
+) web.Response {
+    jsonResult($registry.LogEntry(sequence))
+}

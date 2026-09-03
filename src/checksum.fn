@@ -1,0 +1,141 @@
+package foundation.registry
+
+import std.bytes
+import std.format
+import std.fs
+import std.json
+import std.path
+import std.text
+
+fn emptyCheckpoint() checkpoint {
+    checkpoint {
+        sequence = 0
+        hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+}
+
+fn checkpointPath(root String) String {
+    path.Join(logRoot(root), "head.json")
+}
+
+fn logEntryPath(root String, sequence u64) String {
+    path.Join(logRoot(root), format.U64(sequence) + ".json")
+}
+
+fn loadCheckpoint(root String) Result<checkpoint, registryError> {
+    const source = fs.ReadTextSync(checkpointPath(root), 1048576) else error {
+        match error {
+            NotFound: {
+                return .Ok(emptyCheckpoint())
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    decodeCheckpoint(source)
+}
+
+fn readLogEntry(root String, sequence u64) Result<String, registryError> {
+    if sequence == 0 return .Err(.InvalidRequest)
+    const head = loadCheckpoint(root) else error {
+        return .Err(error)
+    }
+    if sequence > head.sequence return .Err(.NotFound)
+    const source = fs.ReadTextSync(logEntryPath(root, sequence), 1048576) else error {
+        match error {
+            NotFound: {
+                return .Err(.Storage)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    .Ok(source)
+}
+
+fn checksumPayload(
+    previous checkpoint,
+    value session,
+    digest String,
+    publishedAt u64
+) String {
+    "foundation.registry.log/v1\n" + format.U64(previous.sequence + 1) + "\n" +
+        previous.hash + "\n" + value.name + "\n" + value.version + "\n" +
+        digest + "\n" + format.U64(publishedAt) + "\n"
+}
+
+fn encodeLogEntry(
+    previous checkpoint,
+    current checkpoint,
+    value session,
+    digest String,
+    publishedAt u64
+) Result<String, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.registry.log/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "sequence", .Number(format.U64(current.sequence))) else error {
+        return .Err(error)
+    }
+    setField(&object, "previous", .Text(text.Copy(previous.hash))) else error {
+        return .Err(error)
+    }
+    setField(&object, "hash", .Text(text.Copy(current.hash))) else error {
+        return .Err(error)
+    }
+    setField(&object, "name", .Text(text.Copy(value.name))) else error {
+        return .Err(error)
+    }
+    setField(&object, "version", .Text(text.Copy(value.version))) else error {
+        return .Err(error)
+    }
+    setField(&object, "digest", .Text(text.Copy(digest))) else error {
+        return .Err(error)
+    }
+    setField(&object, "published_at", .Number(format.U64(publishedAt))) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}
+
+fn appendChecksum(
+    root String,
+    value session,
+    digest String,
+    publishedAt u64
+) Result<checkpoint, registryError> {
+    const previous = loadCheckpoint(root) else error {
+        return .Err(error)
+    }
+    const payload = bytes.FromText(checksumPayload(previous, value, digest, publishedAt))
+    const hash = sha256(payload) else error {
+        return .Err(error)
+    }
+    const current = checkpoint { sequence = previous.sequence + 1 hash = hash }
+    const destination = logEntryPath(root, current.sequence)
+    const kind = fs.Kind(destination) else {
+        return .Err(.Storage)
+    }
+    match kind {
+        Missing: {}
+        _: {
+            return .Err(.Conflict)
+        }
+    }
+    const entry = encodeLogEntry(previous, current, value, digest, publishedAt) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(destination, entry, 1048576) else {
+        return .Err(.Storage)
+    }
+    const head = encodeCheckpoint(current) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(checkpointPath(root), head, 1048576) else {
+        return .Err(.Storage)
+    }
+    .Ok(current)
+}

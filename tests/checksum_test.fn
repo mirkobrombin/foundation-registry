@@ -1,0 +1,60 @@
+package foundation.registry
+
+import std.fs
+
+test "checksum checkpoints persist across reloads" {
+    fs.CreateDirectory("build") else error {
+        discard error
+        fail("could not create the test build directory")
+    }
+    const root = fs.CreateTempDirectory("build", "registry-log-") else error {
+        discard error
+        fail("could not create registry test storage")
+    }
+    initializeStorage(root) else error {
+        discard error
+        fail("could not initialize registry test storage")
+    }
+    const firstSession = session {
+        id = "0199aabb-ccdd-7eef-8123-456789abcdef"
+        name = "acme.first"
+        version = "1.0.0"
+        description = "first"
+        repository = "https://example.test/first"
+        license = "MIT"
+        fileCount = 2
+    }
+    const digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    const first = appendChecksum(root, firstSession, digest, 100) else error {
+        discard error
+        fail("could not append the first checksum")
+    }
+    expect(first.sequence == 1)
+    const secondSession = session {
+        id = "0199aabb-ccdd-7eef-8123-456789abcdee"
+        name = "acme.second"
+        version = "2.0.0"
+        description = "second"
+        repository = "https://example.test/second"
+        license = "Apache-2.0"
+        fileCount = 2
+    }
+    const second = appendChecksum(root, secondSession, digest, 200) else error {
+        discard error
+        fail("could not append the second checksum")
+    }
+    const loaded = loadCheckpoint(root) else error {
+        discard error
+        fail("could not reload the checksum checkpoint")
+    }
+    expect(second.sequence == 2)
+    expect(loaded.sequence == second.sequence)
+    expect(loaded.hash == second.hash)
+    expect(loaded.hash != first.hash)
+    const entry = readLogEntry(root, 2) else error {
+        discard error
+        fail("could not reload the checksum entry")
+    }
+    expect(entry != "")
+    discard fs.RemoveTree(root, 1024, 32)
+}

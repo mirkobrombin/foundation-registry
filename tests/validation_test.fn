@@ -1,0 +1,50 @@
+package foundation.registry
+
+test "package names match the compiler namespace rules" {
+    expect(packageNameValid("foundation.web"))
+    expect(packageNameValid("acme.http_2"))
+    expect(!packageNameValid(""))
+    expect(!packageNameValid("9package"))
+    expect(!packageNameValid("foundation..web"))
+    expect(!packageNameValid("foundation/web"))
+}
+
+test "semantic versions accept prerelease and build metadata" {
+    expect(semanticVersionValid("1.0.0"))
+    expect(semanticVersionValid("1.2.3-alpha.1+linux.x86-64"))
+    expect(semanticVersionValid("0.0.0+build.01"))
+    expect(!semanticVersionValid("1.0"))
+    expect(!semanticVersionValid("01.0.0"))
+    expect(!semanticVersionValid("1.0.0-01"))
+    expect(!semanticVersionValid("1.0.0+"))
+    expect(!semanticVersionValid("1.0.0+build+again"))
+}
+
+test "published paths stay portable and relative" {
+    expect(portablePath("src/package.fn"))
+    expect(portablePath("foundation.package"))
+    expect(!portablePath("../foundation.package"))
+    expect(!portablePath("src\\package.fn"))
+    expect(!portablePath("/src/package.fn"))
+    expect(!portablePath("src/package.fn."))
+}
+
+test "publication requests reject unknown fields" {
+    const decoded = decodeSessionStart(
+        "{\"schema\":\"foundation.registry.publish/v1\"," +
+        "\"name\":\"acme.demo\",\"version\":\"1.0.0\"," +
+        "\"description\":\"demo\",\"repository\":\"https://example.test\"," +
+        "\"license\":\"MIT\",\"file_count\":2,\"extra\":true}",
+        "0199aabb-ccdd-7eef-8123-456789abcdef"
+    )
+    match decoded {
+        Ok(value): {
+            discard value
+            fail("expected an unknown-field failure")
+        }
+        Err(error): match error {
+            InvalidRequest: {}
+            _: fail("expected an invalid request")
+        }
+    }
+}

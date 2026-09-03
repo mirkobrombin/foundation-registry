@@ -1,0 +1,156 @@
+package foundation.registry
+
+import std.bytes
+import std.fs
+import std.text
+
+fn testFile(index u64, path String, source String) packageFile {
+    const content = bytes.FromText(source)
+    const size = content.Len() else {
+        panic("test content length failed")
+    }
+    const digest = sha256(content) else {
+        panic("test content digest failed")
+    }
+    packageFile {
+        index = index
+        path = text.Copy(path)
+        size = size
+        digest = digest
+        chunks = 1
+        executable = false
+    }
+}
+
+fn storeTestFile(root String, value session, metadata packageFile, source String) void {
+    savePackageFile(root, value, metadata) else error {
+        discard error
+        panic("test file metadata failed")
+    }
+    const encoded = bytes.EncodeBase64URL(bytes.FromText(source)) else {
+        panic("test file encoding failed")
+    }
+    saveChunk(root, value, metadata.index, 0, encoded) else error {
+        discard error
+        panic("test chunk storage failed")
+    }
+}
+
+fn publicationFailure(error registryError) never {
+    match error {
+        InvalidRequest: fail("publication failed with an invalid request")
+        Unauthorized: fail("publication failed with unauthorized")
+        NotFound: fail("publication failed with not found")
+        Conflict: fail("publication failed with a conflict")
+        Storage: fail("publication failed in storage")
+        Compiler: fail("publication failed in the compiler")
+    }
+}
+
+test "publication is compiler-verified and immutable" {
+    fs.CreateDirectory("build") else error {
+        discard error
+        fail("could not create the test build directory")
+    }
+    const root = fs.CreateTempDirectory("build", "registry-release-") else error {
+        discard error
+        fail("could not create registry test storage")
+    }
+    initializeStorage(root) else error {
+        discard error
+        fail("could not initialize registry test storage")
+    }
+    const value = session {
+        id = "0199aabb-ccdd-7eef-8123-456789abcdef"
+        name = "registry.fixture"
+        version = "1.0.0"
+        description = "Compiler-verified fixture"
+        repository = "https://example.test/registry-fixture"
+        license = "MIT OR Apache-2.0"
+        fileCount = 2
+    }
+    saveSession(root, value) else error {
+        discard error
+        fail("could not save the publication session")
+    }
+    const manifest = "format foundation.package/v1\n" +
+        "name registry.fixture\n" +
+        "version 1.0.0\n" +
+        "language 1\n" +
+        "source src\n"
+    const source = "package registry.fixture\n\n" +
+        "// Returns the fixture answer.\n" +
+        "fn Answer() i32 {\n    42\n}\n"
+    const manifestFile = testFile(0, "foundation.package", manifest)
+    const sourceFile = testFile(1, "src/lib.fn", source)
+    storeTestFile(root, value, manifestFile, manifest)
+    storeTestFile(root, value, sourceFile, source)
+    const assembled = assemblePackage(root, value) else error {
+        discard error
+        fail("could not assemble the package")
+    }
+    const destination = publishPackageRoot(root, value, $assembled) else error {
+        discard error
+        fail("could not stage the package")
+    }
+    const compiler = environmentOr("FOUNDATION_TEST_COMPILER", "foundationc")
+    if compiler == "foundationc" {
+        fail("test compiler environment was not inherited")
+    }
+    const inspection = compilerRun(
+        compiler,
+        ["package", "inspect", text.Copy(destination)]
+    ) else error {
+        discard error
+        fail("could not run the compiler inspector")
+    }
+    if !text.Contains(inspection, "name registry.fixture\n") {
+        fail(inspection)
+    }
+    inspectRelease(compiler, value, destination) else error {
+        discard error
+        fail("could not inspect the fixture package")
+    }
+    const compilerDigest = probeDigest(compiler, root, value) else error {
+        discard error
+        fail("could not derive the fixture package digest")
+    }
+    expect(digestValid(compilerDigest))
+    verifyTarget(compiler, root, value, "linux") else error {
+        discard error
+        fail("could not verify the fixture package for Linux")
+    }
+    verifyTarget(compiler, root, value, "macos") else error {
+        discard error
+        fail("could not verify the fixture package for macOS")
+    }
+    verifyTarget(compiler, root, value, "windows") else error {
+        discard error
+        fail("could not verify the fixture package for Windows")
+    }
+    const published = finishPublication(root, compiler, value, destination) else error {
+        publicationFailure(error)
+    }
+    expect(published.name == value.name)
+    expect(published.version == value.version)
+    expect(published.logSequence == 1)
+    expect(digestValid(published.digest))
+    const recorded = readRelease(root, value.name, value.version) else error {
+        discard error
+        fail("could not read the release record")
+    }
+    expect(recorded.digest == published.digest)
+    const documentation = readReleaseDocumentation(root, value.name, value.version) else error {
+        discard error
+        fail("could not read generated documentation")
+    }
+    expect(documentation != "")
+    match unpublished(root, value.name, value.version) {
+        Ok: fail("expected an immutable version conflict")
+        Err(error): match error {
+            Conflict: {}
+            _: fail("expected a version conflict")
+        }
+    }
+    discard fs.RemoveTree(root, 32768, 128)
+}

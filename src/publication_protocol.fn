@@ -1,0 +1,183 @@
+package foundation.registry
+
+import std.json
+import std.text
+
+fn decodeSession(value String) Result<session, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.session/v1" return .Err(.InvalidRequest)
+    const id = takeText(object.Take("id")) else error {
+        return .Err(error)
+    }
+    const name = takeText(object.Take("name")) else error {
+        return .Err(error)
+    }
+    const version = takeText(object.Take("version")) else error {
+        return .Err(error)
+    }
+    const description = takeText(object.Take("description")) else error {
+        return .Err(error)
+    }
+    const repository = takeText(object.Take("repository")) else error {
+        return .Err(error)
+    }
+    const license = takeText(object.Take("license")) else error {
+        return .Err(error)
+    }
+    const fileCount = takeU64(object.Take("file_count")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 return .Err(.InvalidRequest)
+    .Ok(session {
+        id = id
+        name = name
+        version = version
+        description = description
+        repository = repository
+        license = license
+        fileCount = fileCount
+    })
+}
+
+fn encodeSession(value session) Result<String, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.registry.session/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "id", .Text(text.Copy(value.id))) else error {
+        return .Err(error)
+    }
+    setField(&object, "name", .Text(text.Copy(value.name))) else error {
+        return .Err(error)
+    }
+    setField(&object, "version", .Text(text.Copy(value.version))) else error {
+        return .Err(error)
+    }
+    setField(&object, "description", .Text(text.Copy(value.description))) else error {
+        return .Err(error)
+    }
+    setField(&object, "repository", .Text(text.Copy(value.repository))) else error {
+        return .Err(error)
+    }
+    setField(&object, "license", .Text(text.Copy(value.license))) else error {
+        return .Err(error)
+    }
+    setField(&object, "file_count", .Number(formatU64(value.fileCount))) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}
+
+fn decodeSessionStart(value String, id String) Result<session, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.publish/v1" return .Err(.InvalidRequest)
+    const name = takeText(object.Take("name")) else error {
+        return .Err(error)
+    }
+    const version = takeText(object.Take("version")) else error {
+        return .Err(error)
+    }
+    const description = takeText(object.Take("description")) else error {
+        return .Err(error)
+    }
+    const repository = takeText(object.Take("repository")) else error {
+        return .Err(error)
+    }
+    const license = takeText(object.Take("license")) else error {
+        return .Err(error)
+    }
+    const fileCount = takeU64(object.Take("file_count")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 return .Err(.InvalidRequest)
+    if !packageNameValid(name) || !semanticVersionValid(version) {
+        return .Err(.InvalidRequest)
+    }
+    if text.ByteLen(description) > 4096 || text.ByteLen(repository) > 2048 ||
+        text.ByteLen(license) > 128 || fileCount == 0 || fileCount > 8192 {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(session {
+        id = text.Copy(id)
+        name = name
+        version = version
+        description = description
+        repository = repository
+        license = license
+        fileCount = fileCount
+    })
+}
+
+fn decodePackageFile(value String, index u64) Result<packageFile, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.file/v1" return .Err(.InvalidRequest)
+    const path = takeText(object.Take("path")) else error {
+        return .Err(error)
+    }
+    const size = takeU64(object.Take("size")) else error {
+        return .Err(error)
+    }
+    const digest = takeText(object.Take("digest")) else error {
+        return .Err(error)
+    }
+    const chunks = takeU64(object.Take("chunks")) else error {
+        return .Err(error)
+    }
+    const executable = takeBool(object.Take("executable")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 return .Err(.InvalidRequest)
+    if !portablePath(path) || !digestValid(digest) || size > 33554432 || chunks == 0 ||
+        chunks > 128 {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(packageFile {
+        index = index
+        path = path
+        size = size
+        digest = digest
+        chunks = chunks
+        executable = executable
+    })
+}
+
+fn encodePackageFile(value packageFile) Result<String, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.registry.file/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "path", .Text(text.Copy(value.path))) else error {
+        return .Err(error)
+    }
+    setField(&object, "size", .Number(formatU64(value.size))) else error {
+        return .Err(error)
+    }
+    setField(&object, "digest", .Text(text.Copy(value.digest))) else error {
+        return .Err(error)
+    }
+    setField(&object, "chunks", .Number(formatU64(value.chunks))) else error {
+        return .Err(error)
+    }
+    setField(&object, "executable", .Bool(value.executable)) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}

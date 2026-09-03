@@ -1,0 +1,59 @@
+package foundation.registry
+
+enum registryError {
+    InvalidRequest
+    Unauthorized
+    NotFound
+    Conflict
+    Storage
+    Compiler
+}
+
+struct session {
+    id String
+    name String
+    version String
+    description String
+    repository String
+    license String
+    fileCount u64
+}
+
+struct packageFile {
+    index u64
+    path String
+    size u64
+    digest String
+    chunks u64
+    executable bool
+}
+
+struct release {
+    name String
+    version String
+    digest String
+    description String
+    repository String
+    license String
+    files u64
+    publishedAt u64
+    logSequence u64
+    logHash String
+}
+
+struct assembledPackage {
+    root String
+    files u64
+}
+
+struct checkpoint {
+    sequence u64
+    hash String
+}
+
+fn requiredListValue<T>($value Option<T>) T {
+    match value {
+        None: panic("registry list invariant failed")
+        Some(item): item
+    }
+}

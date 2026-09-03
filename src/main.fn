@@ -1,0 +1,46 @@
+package foundation.registry
+
+import foundation.web
+import std.format
+import std.parse
+
+fn configuredPort() u64 {
+    const value = parse.U64(environmentOr("FOUNDATION_REGISTRY_PORT", "8080")) else {
+        panic("registry port is invalid")
+    }
+    if value == 0 || value > 65535 {
+        panic("registry port is outside the TCP range")
+    }
+    value
+}
+
+fn served($value Result<void, web.ServeError<FoundationWebError>>) bool {
+    match value {
+        Ok: true
+        Err(error): {
+            discard error
+            false
+        }
+    }
+}
+
+fn main() i32 {
+    const application = BuildFoundationApplication()
+    const opened = web.NewServer<FoundationWebError>(
+        environmentOr("FOUNDATION_REGISTRY_ADDRESS", "127.0.0.1"),
+        configuredPort(),
+        $application
+    ) else {
+        panic("registry server bind failed")
+    }
+    var server = opened
+    print("Foundation Registry listening on port " + format.U64(server.Port()))
+    while true {
+        const serving = server.ServeOne()
+        const outcome = $serving.wait()
+        const web.ServeOutcome { Server Value } = outcome
+        server = Server
+        if !served($Value) return 1
+    }
+    0
+}

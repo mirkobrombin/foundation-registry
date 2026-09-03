@@ -1,0 +1,190 @@
+package foundation.registry
+
+import std.bytes
+import std.collections
+import std.fs
+import std.path
+import std.text
+
+fn publishPackageRoot(
+    root String,
+    value session,
+    $assembled assembledPackage
+) Result<String, registryError> {
+    const assembledPackage { root as source files } = assembled
+    discard files
+    const parent = packageRoot(root, value.name)
+    fs.CreateDirectory(parent) else {
+        discard fs.RemoveTree(source, 16384, 128)
+        return .Err(.Storage)
+    }
+    const destination = releaseRoot(root, value.name, value.version)
+    const exists = fs.Kind(destination) else {
+        discard fs.RemoveTree(source, 16384, 128)
+        return .Err(.Storage)
+    }
+    match exists {
+        Missing: {}
+        _: {
+            discard fs.RemoveTree(source, 16384, 128)
+            return .Err(.Conflict)
+        }
+    }
+    fs.Rename(source, destination) else {
+        discard fs.RemoveTree(source, 16384, 128)
+        return .Err(.Storage)
+    }
+    .Ok(destination)
+}
+
+fn removeReleaseRoot(root String, name String, version String) void {
+    discard fs.RemoveTree(releaseRoot(root, name, version), 16384, 128)
+}
+
+fn writeReleaseRecord(root String, value release) Result<void, registryError> {
+    const directory = metadataRoot(root, value.name, value.version)
+    fs.CreateDirectory(directory) else {
+        return .Err(.Storage)
+    }
+    const encoded = encodeRelease(value) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(releaseRecordPath(root, value.name, value.version), encoded, 1048576)
+    else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn writeReleaseIndex(root String, value session) Result<void, registryError> {
+    var files = collections.NewList<packageFile>()
+    var index = value.fileCount
+    while index > 0 {
+        index = index - 1
+        const metadata = loadPackageFile(root, value.id, index) else error {
+            return .Err(error)
+        }
+        files.PushFront($metadata)
+    }
+    const encoded = encodePackageFiles($files) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(
+        releaseIndexPath(root, value.name, value.version),
+        encoded,
+        8388608
+    ) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn writeReleaseDocumentation(root String, value session) Result<void, registryError> {
+    const source = fs.ReadTextSync(
+        path.Join(sessionRoot(root, value.id), "documentation.md"),
+        16777216
+    ) else {
+        return .Err(.Storage)
+    }
+    fs.WriteTextAtomic(
+        releaseDocumentationPath(root, value.name, value.version),
+        source,
+        16777216
+    ) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn readRelease(root String, name String, version String) Result<release, registryError> {
+    const source = fs.ReadTextSync(
+        releaseRecordPath(root, name, version),
+        1048576
+    ) else error {
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    decodeRelease(source)
+}
+
+fn readReleaseIndex(root String, name String, version String) Result<String, registryError> {
+    const visible = readRelease(root, name, version) else error {
+        return .Err(error)
+    }
+    discard visible
+    const source = fs.ReadTextSync(releaseIndexPath(root, name, version), 8388608) else error {
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    .Ok(source)
+}
+
+fn readReleaseDocumentation(
+    root String,
+    name String,
+    version String
+) Result<String, registryError> {
+    const visible = readRelease(root, name, version) else error {
+        return .Err(error)
+    }
+    discard visible
+    const source = fs.ReadTextSync(
+        releaseDocumentationPath(root, name, version),
+        16777216
+    ) else error {
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    .Ok(source)
+}
+
+fn readPublishedFile(
+    root String,
+    name String,
+    version String,
+    relative String
+) Result<own bytes.Bytes, registryError> {
+    if !portablePath(relative) || relative == ".foundation-registry" ||
+        text.StartsWith(relative, ".foundation-registry/") {
+        return .Err(.InvalidRequest)
+    }
+    const visible = readRelease(root, name, version) else error {
+        return .Err(error)
+    }
+    discard visible
+    const opened = fs.OpenTree(releaseRoot(root, name, version), 16384, 4096) else {
+        return .Err(.Storage)
+    }
+    var reader = opened
+    const content = reader.ReadFile(relative, 33554432) else error {
+        discard reader.Close()
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    discard reader.Close()
+    .Ok(content)
+}

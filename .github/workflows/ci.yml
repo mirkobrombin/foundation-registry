@@ -1,0 +1,243 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Checkout Foundation Lang
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mirkobrombin/foundation-lang
+          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          path: toolchain
+          persist-credentials: false
+
+      - name: Install LLVM 21
+        run: |
+          wget -qO "$RUNNER_TEMP/llvm.sh" https://apt.llvm.org/llvm.sh
+          chmod +x "$RUNNER_TEMP/llvm.sh"
+          sudo "$RUNNER_TEMP/llvm.sh" 21
+          sudo apt-get install --no-install-recommends -y llvm-21-dev
+
+      - name: Build Foundation compiler
+        run: |
+          cmake -S toolchain -B toolchain/build -G Ninja \
+            -DLLVM_DIR=/usr/lib/llvm-21/lib/cmake/llvm
+          cmake --build toolchain/build --target foundationc --parallel 3
+
+      - name: Verify source
+        working-directory: source
+        env:
+          FOUNDATION_TEST_COMPILER: ${{ github.workspace }}/toolchain/build/foundationc
+        run: |
+          ../toolchain/build/foundationc package resolve . --target linux
+          ../toolchain/build/foundationc imports --check .
+          ../toolchain/build/foundationc format --check .
+          ../toolchain/build/foundationc check . --target linux
+          ../toolchain/build/foundationc lint .
+          ../toolchain/build/foundationc test .
+          ../toolchain/build/foundationc build . -o build/foundation-registry
+
+      - name: Verify service boundary
+        working-directory: source
+        env:
+          FOUNDATION_REGISTRY_TOKEN: 0123456789abcdef0123456789abcdef
+          FOUNDATION_REGISTRY_ROOT: ${{ runner.temp }}/foundation-registry
+          FOUNDATION_REGISTRY_PORT: 18081
+        run: |
+          build/foundation-registry &
+          server_pid=$!
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18081/healthz; then
+              break
+            fi
+            sleep 0.25
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' \
+            -X POST http://127.0.0.1:18081/v1/publish)" = "401"
+          kill "$server_pid"
+          wait "$server_pid" || true
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Checkout Foundation Lang
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mirkobrombin/foundation-lang
+          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          path: toolchain
+          persist-credentials: false
+
+      - name: Install LLVM 21
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          brew install llvm@21 lld@21
+          echo "$(brew --prefix llvm@21)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix lld@21)/bin" >> "$GITHUB_PATH"
+
+      - name: Build Foundation compiler
+        run: |
+          cmake -S toolchain -B toolchain/build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_DIR="$(brew --prefix llvm@21)/lib/cmake/llvm"
+          cmake --build toolchain/build --target foundationc --parallel 3
+
+      - name: Verify source
+        working-directory: source
+        env:
+          FOUNDATION_TEST_COMPILER: ${{ github.workspace }}/toolchain/build/foundationc
+        run: |
+          ../toolchain/build/foundationc package resolve . --target macos
+          ../toolchain/build/foundationc imports --check .
+          ../toolchain/build/foundationc format --check .
+          ../toolchain/build/foundationc check . --target macos
+          ../toolchain/build/foundationc lint .
+          ../toolchain/build/foundationc test .
+          ../toolchain/build/foundationc build . -o build/foundation-registry
+
+      - name: Verify service boundary
+        working-directory: source
+        env:
+          FOUNDATION_REGISTRY_TOKEN: 0123456789abcdef0123456789abcdef
+          FOUNDATION_REGISTRY_ROOT: ${{ runner.temp }}/foundation-registry
+          FOUNDATION_REGISTRY_PORT: 18081
+        run: |
+          build/foundation-registry &
+          server_pid=$!
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18081/healthz; then
+              break
+            fi
+            sleep 0.25
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' \
+            -X POST http://127.0.0.1:18081/v1/publish)" = "401"
+          kill "$server_pid"
+          wait "$server_pid" || true
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Checkout Foundation Lang
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mirkobrombin/foundation-lang
+          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          path: toolchain
+          persist-credentials: false
+
+      - name: Install LLVM 21
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "llvm-21.1.8-windows.tar.xz"
+          $root = Join-Path $env:RUNNER_TEMP "llvm-21.1.8"
+          Invoke-WebRequest -Uri https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/clang%2Bllvm-21.1.8-x86_64-pc-windows-msvc.tar.xz -OutFile $archive
+          $digest = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -ne "749d22f565fcd5718dbed06512572d0e5353b502c03fe1f7f17ee8b8aca21a47") {
+            throw "LLVM archive checksum mismatch"
+          }
+          New-Item -ItemType Directory -Force $root | Out-Null
+          tar -xJf $archive -C $root --strip-components=1
+          "LLVM_DIR=$root\lib\cmake\llvm" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$root\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build Foundation compiler
+        shell: pwsh
+        run: |
+          cmake -S toolchain -B toolchain/build -A x64 "-DLLVM_DIR=$env:LLVM_DIR"
+          cmake --build toolchain/build --config Release --target foundationc
+
+      - name: Activate MSVC environment
+        shell: pwsh
+        run: |
+          $vswhere = "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer\vswhere.exe"
+          $visualStudio = & $vswhere -latest -products * -property installationPath
+          $developerCommand = Join-Path $visualStudio "Common7\Tools\VsDevCmd.bat"
+          $environmentFile = Join-Path $env:RUNNER_TEMP "msvc-environment.txt"
+          cmd /d /s /c "`"$developerCommand`" -arch=x64 >nul && set > `"$environmentFile`""
+          Get-Content $environmentFile | ForEach-Object {
+            if ($_ -match '^([^=][^=]*)=(.*)$') {
+              "$($matches[1])=$($matches[2])" | Out-File `
+                -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            }
+          }
+
+      - name: Verify source
+        working-directory: source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $compiler = "$env:GITHUB_WORKSPACE\toolchain\build\Release\foundationc.exe"
+          $env:FOUNDATION_TEST_COMPILER = $compiler
+          & $compiler package resolve . --target windows
+          & $compiler imports --check .
+          & $compiler format --check .
+          & $compiler check . --target windows
+          & $compiler lint .
+          & $compiler test .
+          New-Item -ItemType Directory -Force build | Out-Null
+          & $compiler build . -o build/foundation-registry.exe
+
+      - name: Verify service boundary
+        working-directory: source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:FOUNDATION_REGISTRY_TOKEN = "0123456789abcdef0123456789abcdef"
+          $env:FOUNDATION_REGISTRY_ROOT = "$env:RUNNER_TEMP\foundation-registry"
+          $env:FOUNDATION_REGISTRY_PORT = "18081"
+          $server = Start-Process -FilePath "build\foundation-registry.exe" -PassThru
+          try {
+            foreach ($attempt in 1..20) {
+              try {
+                $health = Invoke-WebRequest http://127.0.0.1:18081/healthz
+                if ($health.StatusCode -eq 200) { break }
+              } catch {
+                Start-Sleep -Milliseconds 250
+              }
+            }
+            $response = Invoke-WebRequest http://127.0.0.1:18081/v1/publish `
+              -Method Post -SkipHttpErrorCheck
+            if ($response.StatusCode -ne 401) {
+              throw "publication endpoint accepted a missing token"
+            }
+          } finally {
+            Stop-Process -Id $server.Id -Force
+          }

@@ -1,0 +1,96 @@
+package foundation.registry
+
+import std.collections
+import std.fs
+import std.text
+
+fn releaseMarker(value String) bool {
+    text.EndsWith(value, "/.foundation-registry/release.json")
+}
+
+fn releaseCompare(left release, right release) i32 {
+    const names = text.Compare(left.name, right.name)
+    if names != 0 return names
+    text.Compare(left.version, right.version)
+}
+
+fn collectReleases(root String) Result<own collections.List<release>, registryError> {
+    const opened = fs.OpenTree(registryRoot(root), 262144, 4096) else {
+        return .Err(.Storage)
+    }
+    var reader = opened
+    var values = collections.NewList<release>()
+    var reading = true
+    while reading {
+        const next = reader.Next() else {
+            discard reader.Close()
+            return .Err(.Storage)
+        }
+        match next {
+            None: {
+                reading = false
+            }
+            Some(entry): {
+                match entry.Kind {
+                    File: {
+                        if releaseMarker(entry.Path) {
+                            const encoded = reader.ReadFile(entry.Path, 1048576) else {
+                                discard reader.Close()
+                                return .Err(.Storage)
+                            }
+                            const source = encoded.Text() else {
+                                discard reader.Close()
+                                return .Err(.Storage)
+                            }
+                            const value = decodeRelease(source) else {
+                                discard reader.Close()
+                                return .Err(.Storage)
+                            }
+                            values.PushFront($value)
+                        }
+                    }
+                    _: {}
+                }
+            }
+        }
+    }
+    discard reader.Close()
+    .Ok(collections.Sort($values, releaseCompare))
+}
+
+fn packageReleases(root String, name String) Result<String, registryError> {
+    if !packageNameValid(name) return .Err(.InvalidRequest)
+    const collected = collectReleases(root) else error {
+        return .Err(error)
+    }
+    var pending = collected
+    var selected = collections.NewList<release>()
+    while !pending.IsEmpty() {
+        const value = requiredListValue(pending.PopFront())
+        if value.name == name {
+            selected.PushFront($value)
+        }
+    }
+    if selected.IsEmpty() return .Err(.NotFound)
+    encodeReleases(collections.Sort($selected, releaseCompare))
+}
+
+fn searchReleases(root String, query String) Result<String, registryError> {
+    if query == "" || text.ByteLen(query) > 256 return .Err(.InvalidRequest)
+    const foldedQuery = folded(query)
+    const collected = collectReleases(root) else error {
+        return .Err(error)
+    }
+    var pending = collected
+    var selected = collections.NewList<release>()
+    var count u64 = 0
+    while !pending.IsEmpty() && count < 100 {
+        const value = requiredListValue(pending.PopFront())
+        if text.Contains(folded(value.name), foldedQuery) ||
+            text.Contains(value.description, query) {
+            selected.PushFront($value)
+            count = count + 1
+        }
+    }
+    encodeReleases(collections.Sort($selected, releaseCompare))
+}

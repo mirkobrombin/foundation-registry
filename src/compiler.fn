@@ -1,0 +1,255 @@
+package foundation.registry
+
+import std.fs
+import std.path
+import std.process
+import std.text
+
+fn processErrorName(error process.Error) String {
+    match error {
+        NotFound: "not found"
+        Permission: "permission denied"
+        InvalidArgument: "invalid argument"
+        InvalidEnvironment: "invalid environment"
+        InvalidWorkingDirectory: "invalid working directory"
+        OutputLimit: "output limit exceeded"
+        ResourceLimit: "resource limit exceeded"
+        Io: "I/O failure"
+        Closed: "closed command"
+    }
+}
+
+fn compilerRun(
+    compiler String,
+    arguments [String]
+) Result<String, registryError> {
+    var options = process.DefaultOptions()
+    options.OutputLimit = 16777216
+    const environment [0]String = []
+    const output = process.Run(
+        compiler,
+        arguments,
+        environment,
+        $options
+    ) else error {
+        print("foundationc process failure: " + processErrorName(error))
+        return .Err(.Compiler)
+    }
+    const process.Output { ExitCode Stdout Stderr } = output
+    const standardOutput = Stdout.Text() else {
+        discard Stderr
+        return .Err(.Compiler)
+    }
+    const standardError = Stderr.Text() else {
+        return .Err(.Compiler)
+    }
+    if ExitCode != 0 {
+        if standardError != "" {
+            print(standardError)
+        }
+        return .Err(.Compiler)
+    }
+    .Ok(standardOutput)
+}
+
+fn createProbe(root String, value session) Result<String, registryError> {
+    const directory = fs.CreateTempDirectory(sessionRoot(root, value.id), "probe-") else {
+        return .Err(.Storage)
+    }
+    fs.CreateDirectory(path.Join(directory, "src")) else {
+        discard fs.RemoveTree(directory, 1024, 32)
+        return .Err(.Storage)
+    }
+    const manifest = "format foundation.package/v1\n" +
+        "name foundation.registry.probe\n" +
+        "version 0.0.0\n" +
+        "language 1\n" +
+        "source src\n" +
+        "dependency " + value.name + " " + value.version +
+        " registry foundation\n"
+    fs.WriteTextAtomic(path.Join(directory, "foundation.package"), manifest, 1048576) else {
+        discard fs.RemoveTree(directory, 1024, 32)
+        return .Err(.Storage)
+    }
+    const source = "package foundation.registry.probe\n\nfn main() i32 {\n    0\n}\n"
+    fs.WriteTextAtomic(path.Join(path.Join(directory, "src"), "main.fn"), source, 1048576)
+    else {
+        discard fs.RemoveTree(directory, 1024, 32)
+        return .Err(.Storage)
+    }
+    .Ok(directory)
+}
+
+fn digestFromLock(lock String, name String, version String) Result<String, registryError> {
+    const prefix = "package " + name + " " + version + " "
+    const found = text.Find(lock, prefix)
+    const offset = match found {
+        None: {
+            return .Err(.Compiler)
+        }
+        Some(value): value + text.ByteLen(prefix)
+    }
+    if offset + 71 > text.ByteLen(lock) return .Err(.Compiler)
+    const digest = slice(lock, offset, offset + 71)
+    if !digestValid(digest) return .Err(.Compiler)
+    .Ok(digest)
+}
+
+fn inspectRelease(
+    compiler String,
+    value session,
+    releasePath String
+) Result<void, registryError> {
+    const output = compilerRun(
+        compiler,
+        ["package", "inspect", text.Copy(releasePath)]
+    ) else error {
+        return .Err(error)
+    }
+    const expectedName = "name " + value.name + "\n"
+    const expectedVersion = "version " + value.version + "\n"
+    if !text.Contains(output, expectedName) || !text.Contains(output, expectedVersion) {
+        return .Err(.InvalidRequest)
+    }
+    .Ok
+}
+
+fn probeDigest(
+    compiler String,
+    root String,
+    value session
+) Result<String, registryError> {
+    const probe = createProbe(root, value) else error {
+        return .Err(error)
+    }
+    const registry = "foundation=" + registryRoot(root)
+    const resolved = compilerRun(
+        compiler,
+        [
+            "package",
+            "resolve",
+            text.Copy(probe),
+            "--target",
+            "linux",
+            "--registry",
+            registry
+        ]
+    ) else error {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(error)
+    }
+    discard resolved
+    const lock = fs.ReadTextSync(path.Join(probe, "foundation.lock"), 1048576) else {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(.Storage)
+    }
+    const digest = digestFromLock(lock, value.name, value.version) else error {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(error)
+    }
+    discard fs.RemoveTree(probe, 1024, 32)
+    .Ok(digest)
+}
+
+fn verifyTarget(
+    compiler String,
+    root String,
+    value session,
+    target String
+) Result<void, registryError> {
+    const probe = createProbe(root, value) else error {
+        return .Err(error)
+    }
+    const registry = "foundation=" + registryRoot(root)
+    const resolved = compilerRun(
+        compiler,
+        [
+            "package",
+            "resolve",
+            text.Copy(probe),
+            "--target",
+            text.Copy(target),
+            "--registry",
+            text.Copy(registry)
+        ]
+    ) else error {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(error)
+    }
+    discard resolved
+    const fetched = compilerRun(
+        compiler,
+        [
+            "package",
+            "fetch",
+            text.Copy(probe),
+            "--registry",
+            registry
+        ]
+    ) else error {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(error)
+    }
+    discard fetched
+    const checked = compilerRun(
+        compiler,
+        ["check", text.Copy(probe), "--target", text.Copy(target)]
+    ) else error {
+        discard fs.RemoveTree(probe, 1024, 32)
+        return .Err(error)
+    }
+    discard checked
+    discard fs.RemoveTree(probe, 1024, 32)
+    .Ok
+}
+
+fn verifyRelease(
+    compiler String,
+    root String,
+    value session,
+    releasePath String
+) Result<String, registryError> {
+    inspectRelease(compiler, value, releasePath) else error {
+        return .Err(error)
+    }
+    const digest = probeDigest(compiler, root, value) else error {
+        return .Err(error)
+    }
+    verifyTarget(compiler, root, value, "linux") else error {
+        return .Err(error)
+    }
+    const registry = "foundation=" + registryRoot(root)
+    const resolved = compilerRun(
+        compiler,
+        [
+            "package",
+            "resolve",
+            text.Copy(releasePath),
+            "--target",
+            "linux",
+            "--registry",
+            registry
+        ]
+    ) else error {
+        return .Err(error)
+    }
+    discard resolved
+    const documentation = path.Join(sessionRoot(root, value.id), "documentation.md")
+    const documented = compilerRun(
+        compiler,
+        ["documentation", text.Copy(releasePath), "-o", documentation]
+    ) else error {
+        return .Err(error)
+    }
+    discard documented
+    verifyTarget(compiler, root, value, "macos") else error {
+        return .Err(error)
+    }
+    verifyTarget(compiler, root, value, "windows") else error {
+        return .Err(error)
+    }
+    fs.RemoveFile(path.Join(releasePath, "foundation.lock")) else {
+        return .Err(.Storage)
+    }
+    .Ok(digest)
+}

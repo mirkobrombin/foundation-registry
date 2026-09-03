@@ -1,0 +1,76 @@
+package foundation.registry
+
+import std.format
+import std.json
+import std.parse
+
+fn takeText($value Option<json.Value>) Result<String, registryError> {
+    match value {
+        None: .Err(.InvalidRequest)
+        Some(selected): match selected {
+            Text(textValue): .Ok(textValue)
+            _: .Err(.InvalidRequest)
+        }
+    }
+}
+
+fn takeU64($value Option<json.Value>) Result<u64, registryError> {
+    match value {
+        None: .Err(.InvalidRequest)
+        Some(selected): match selected {
+            Number(number): {
+                const parsed = parse.U64(number) else {
+                    return .Err(.InvalidRequest)
+                }
+                .Ok(parsed)
+            }
+            _: .Err(.InvalidRequest)
+        }
+    }
+}
+
+fn takeBool($value Option<json.Value>) Result<bool, registryError> {
+    match value {
+        None: .Err(.InvalidRequest)
+        Some(selected): match selected {
+            Bool(state): .Ok(state)
+            _: .Err(.InvalidRequest)
+        }
+    }
+}
+
+fn takeObject($value json.Value) Result<own json.Object, registryError> {
+    match value {
+        Object(object): .Ok(object)
+        _: .Err(.InvalidRequest)
+    }
+}
+
+fn parseObject(value String) Result<own json.Object, registryError> {
+    const parsed = json.Parse(value) else {
+        return .Err(.InvalidRequest)
+    }
+    takeObject($parsed)
+}
+
+fn setField(
+    &object json.Object,
+    $name String,
+    $value json.Value
+) Result<void, registryError> {
+    object.Set($name, $value) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn encodeObject($object own json.Object) Result<String, registryError> {
+    const encoded = json.Stringify(.Object(object)) else {
+        return .Err(.Storage)
+    }
+    .Ok(encoded)
+}
+
+fn formatU64(value u64) String {
+    format.U64(value)
+}

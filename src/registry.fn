@@ -1,0 +1,250 @@
+package foundation.registry
+
+import foundation.di
+import std.bytes
+import std.env
+import std.fs
+import std.text
+import std.time
+
+fn environmentOr(name String, fallback String) String {
+    const selected = env.Get(name) else {
+        panic("registry environment read failed")
+    }
+    match selected {
+        None: text.Copy(fallback)
+        Some(value): text.Copy(value)
+    }
+}
+
+fn requiredEnvironment(name String) String {
+    const selected = env.Get(name) else {
+        panic("registry environment read failed")
+    }
+    match selected {
+        None: panic("required registry environment value is missing")
+        Some(value): if value == "" {
+            panic("required registry environment value is empty")
+        } else {
+            value
+        }
+    }
+}
+
+fn newTokenMemory(token String) own bytes.SecretMemory {
+    if text.ByteLen(token) < 32 {
+        panic("registry publication token must contain at least 32 bytes")
+    }
+    var memory = bytes.NewSecretMemory()
+    memory.Set("publish", bytes.FromText(token)) else {
+        panic("registry publication token storage failed")
+    }
+    memory
+}
+
+fn authorized(memory bytes.SecretMemory, $authorization Option<String>) bool {
+    const header = match authorization {
+        None: {
+            return false
+        }
+        Some(value): value
+    }
+    const token = bearerToken(header)
+    const candidate = match token {
+        None: {
+            return false
+        }
+        Some(value): bytes.FromText(value)
+    }
+    const expected = memory.Get("publish") else {
+        return false
+    }
+    bytes.ConstantTimeEqual(candidate, expected)
+}
+
+fn unpublished(root String, name String, version String) Result<void, registryError> {
+    const existing = fs.Kind(releaseRoot(root, name, version)) else {
+        return .Err(.Storage)
+    }
+    match existing {
+        Missing: .Ok
+        _: .Err(.Conflict)
+    }
+}
+
+fn prepareReleaseMetadata(root String, value session) Result<void, registryError> {
+    fs.CreateDirectory(metadataRoot(root, value.name, value.version)) else {
+        return .Err(.Storage)
+    }
+    writeReleaseIndex(root, value) else error {
+        return .Err(error)
+    }
+    writeReleaseDocumentation(root, value)
+}
+
+fn finishPublication(
+    root String,
+    compiler String,
+    value session,
+    releasePath String
+) Result<release, registryError> {
+    const digest = verifyRelease(compiler, root, value, releasePath) else error {
+        removeReleaseRoot(root, value.name, value.version)
+        removeSession(root, value.id)
+        return .Err(error)
+    }
+    prepareReleaseMetadata(root, value) else error {
+        removeReleaseRoot(root, value.name, value.version)
+        removeSession(root, value.id)
+        return .Err(error)
+    }
+    const publishedAt = time.Now().Unix()
+    const head = appendChecksum(root, value, digest, publishedAt) else error {
+        removeReleaseRoot(root, value.name, value.version)
+        removeSession(root, value.id)
+        return .Err(error)
+    }
+    const record = release {
+        name = text.Copy(value.name)
+        version = text.Copy(value.version)
+        digest = digest
+        description = text.Copy(value.description)
+        repository = text.Copy(value.repository)
+        license = text.Copy(value.license)
+        files = value.fileCount
+        publishedAt = publishedAt
+        logSequence = head.sequence
+        logHash = text.Copy(head.hash)
+    }
+    writeReleaseRecord(root, record) else error {
+        removeReleaseRoot(root, value.name, value.version)
+        removeSession(root, value.id)
+        return .Err(error)
+    }
+    removeSession(root, value.id)
+    .Ok(record)
+}
+
+@di.Scope(.Singleton)
+service Registry {
+    root String
+    compiler String
+    token own bytes.SecretMemory
+
+    ctor New() {
+        const root = environmentOr("FOUNDATION_REGISTRY_ROOT", "registry-data")
+        initializeStorage(root) else {
+            panic("registry storage initialization failed")
+        }
+        Registry {
+            root = root
+            compiler = environmentOr("FOUNDATION_COMPILER", "foundationc")
+            token = newTokenMemory(requiredEnvironment("FOUNDATION_REGISTRY_TOKEN"))
+        }
+    }
+
+    fn Authorized(self, $authorization Option<String>) bool {
+        authorized(self.token, $authorization)
+    }
+
+    fn Start(self, body String) Result<session, registryError> {
+        const id = UUID.NewV7().String()
+        const value = decodeSessionStart(body, id) else error {
+            return .Err(error)
+        }
+        unpublished(self.root, value.name, value.version) else error {
+            return .Err(error)
+        }
+        saveSession(self.root, value) else error {
+            return .Err(error)
+        }
+        .Ok(value)
+    }
+
+    fn DefineFile(
+        self,
+        id String,
+        index u64,
+        body String
+    ) Result<packageFile, registryError> {
+        const active = loadSession(self.root, id) else error {
+            return .Err(error)
+        }
+        const metadata = decodePackageFile(body, index) else error {
+            return .Err(error)
+        }
+        savePackageFile(self.root, active, metadata) else error {
+            return .Err(error)
+        }
+        .Ok(metadata)
+    }
+
+    fn PutChunk(
+        self,
+        id String,
+        fileIndex u64,
+        chunkIndex u64,
+        body String
+    ) Result<void, registryError> {
+        const active = loadSession(self.root, id) else error {
+            return .Err(error)
+        }
+        saveChunk(self.root, active, fileIndex, chunkIndex, body)
+    }
+
+    fn Commit(self, id String) Result<release, registryError> {
+        const active = loadSession(self.root, id) else error {
+            return .Err(error)
+        }
+        unpublished(self.root, active.name, active.version) else error {
+            return .Err(error)
+        }
+        const assembled = assemblePackage(self.root, active) else error {
+            return .Err(error)
+        }
+        const destination = publishPackageRoot(self.root, active, $assembled) else error {
+            return .Err(error)
+        }
+        finishPublication(self.root, self.compiler, active, destination)
+    }
+
+    fn Find(self, name String, version String) Result<release, registryError> {
+        if !packageNameValid(name) || !semanticVersionValid(version) {
+            return .Err(.InvalidRequest)
+        }
+        readRelease(self.root, name, version)
+    }
+
+    fn Files(self, name String, version String) Result<String, registryError> {
+        readReleaseIndex(self.root, name, version)
+    }
+
+    fn Documentation(self, name String, version String) Result<String, registryError> {
+        readReleaseDocumentation(self.root, name, version)
+    }
+
+    fn File(
+        self,
+        name String,
+        version String,
+        relative String
+    ) Result<own bytes.Bytes, registryError> {
+        readPublishedFile(self.root, name, version, relative)
+    }
+
+    fn Versions(self, name String) Result<String, registryError> {
+        packageReleases(self.root, name)
+    }
+
+    fn Search(self, query String) Result<String, registryError> {
+        searchReleases(self.root, query)
+    }
+
+    fn Checkpoint(self) Result<checkpoint, registryError> {
+        loadCheckpoint(self.root)
+    }
+
+    fn LogEntry(self, sequence u64) Result<String, registryError> {
+        readLogEntry(self.root, sequence)
+    }
+}

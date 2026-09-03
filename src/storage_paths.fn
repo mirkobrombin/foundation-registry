@@ -1,0 +1,60 @@
+package foundation.registry
+
+import std.fs
+import std.path
+
+fn sessionsRoot(root String) String {
+    path.Join(root, "sessions")
+}
+
+fn sessionRoot(root String, id String) String {
+    path.Join(sessionsRoot(root), id)
+}
+
+fn registryRoot(root String) String {
+    path.Join(root, "registry")
+}
+
+fn packageRoot(root String, name String) String {
+    path.Join(registryRoot(root), name)
+}
+
+fn releaseRoot(root String, name String, version String) String {
+    path.Join(packageRoot(root, name), version)
+}
+
+fn metadataRoot(root String, name String, version String) String {
+    path.Join(releaseRoot(root, name, version), ".foundation-registry")
+}
+
+fn logRoot(root String) String {
+    path.Join(root, "log")
+}
+
+fn releaseRecordPath(root String, name String, version String) String {
+    path.Join(metadataRoot(root, name, version), "release.json")
+}
+
+fn releaseIndexPath(root String, name String, version String) String {
+    path.Join(metadataRoot(root, name, version), "files.json")
+}
+
+fn releaseDocumentationPath(root String, name String, version String) String {
+    path.Join(metadataRoot(root, name, version), "documentation.md")
+}
+
+fn initializeStorage(root String) Result<void, registryError> {
+    fs.CreateDirectory(root) else {
+        return .Err(.Storage)
+    }
+    fs.CreateDirectory(sessionsRoot(root)) else {
+        return .Err(.Storage)
+    }
+    fs.CreateDirectory(registryRoot(root)) else {
+        return .Err(.Storage)
+    }
+    fs.CreateDirectory(logRoot(root)) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}

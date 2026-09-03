@@ -1,0 +1,185 @@
+package foundation.registry
+
+import std.collections
+import std.json
+import std.text
+
+fn releaseObject(value release) Result<own json.Object, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.registry.release/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "name", .Text(text.Copy(value.name))) else error {
+        return .Err(error)
+    }
+    setField(&object, "version", .Text(text.Copy(value.version))) else error {
+        return .Err(error)
+    }
+    setField(&object, "digest", .Text(text.Copy(value.digest))) else error {
+        return .Err(error)
+    }
+    setField(&object, "description", .Text(text.Copy(value.description))) else error {
+        return .Err(error)
+    }
+    setField(&object, "repository", .Text(text.Copy(value.repository))) else error {
+        return .Err(error)
+    }
+    setField(&object, "license", .Text(text.Copy(value.license))) else error {
+        return .Err(error)
+    }
+    setField(&object, "files", .Number(formatU64(value.files))) else error {
+        return .Err(error)
+    }
+    setField(&object, "published_at", .Number(formatU64(value.publishedAt))) else error {
+        return .Err(error)
+    }
+    setField(&object, "log_sequence", .Number(formatU64(value.logSequence))) else error {
+        return .Err(error)
+    }
+    setField(&object, "log_hash", .Text(text.Copy(value.logHash))) else error {
+        return .Err(error)
+    }
+    .Ok(object)
+}
+
+fn encodeRelease(value release) Result<String, registryError> {
+    const object = releaseObject(value) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}
+
+fn encodeCheckpoint(value checkpoint) Result<String, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.registry.checkpoint/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "sequence", .Number(formatU64(value.sequence))) else error {
+        return .Err(error)
+    }
+    setField(&object, "hash", .Text(text.Copy(value.hash))) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}
+
+fn decodeCheckpoint(value String) Result<checkpoint, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.checkpoint/v1" return .Err(.InvalidRequest)
+    const sequence = takeU64(object.Take("sequence")) else error {
+        return .Err(error)
+    }
+    const hash = takeText(object.Take("hash")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 || !digestValid(hash) return .Err(.InvalidRequest)
+    .Ok(checkpoint { sequence = sequence hash = hash })
+}
+
+fn encodePackageFiles(
+    $values own collections.List<packageFile>
+) Result<String, registryError> {
+    var pending = values
+    var array = json.NewArray()
+    while !pending.IsEmpty() {
+        const value = requiredListValue(pending.PopFront())
+        var object = json.NewObject()
+        setField(&object, "path", .Text(text.Copy(value.path))) else error {
+            return .Err(error)
+        }
+        setField(&object, "size", .Number(formatU64(value.size))) else error {
+            return .Err(error)
+        }
+        setField(&object, "digest", .Text(text.Copy(value.digest))) else error {
+            return .Err(error)
+        }
+        setField(&object, "executable", .Bool(value.executable)) else error {
+            return .Err(error)
+        }
+        array.Add(.Object(object))
+    }
+    const encoded = json.Stringify(.Array(array)) else {
+        return .Err(.Storage)
+    }
+    .Ok(encoded)
+}
+
+fn encodeReleases(
+    $values own collections.List<release>
+) Result<String, registryError> {
+    var pending = values
+    var array = json.NewArray()
+    while !pending.IsEmpty() {
+        const value = requiredListValue(pending.PopFront())
+        const object = releaseObject(value) else error {
+            return .Err(error)
+        }
+        array.Add(.Object(object))
+    }
+    const encoded = json.Stringify(.Array(array)) else {
+        return .Err(.Storage)
+    }
+    .Ok(encoded)
+}
+
+fn decodeRelease(value String) Result<release, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.release/v1" return .Err(.InvalidRequest)
+    const name = takeText(object.Take("name")) else error {
+        return .Err(error)
+    }
+    const version = takeText(object.Take("version")) else error {
+        return .Err(error)
+    }
+    const digest = takeText(object.Take("digest")) else error {
+        return .Err(error)
+    }
+    const description = takeText(object.Take("description")) else error {
+        return .Err(error)
+    }
+    const repository = takeText(object.Take("repository")) else error {
+        return .Err(error)
+    }
+    const license = takeText(object.Take("license")) else error {
+        return .Err(error)
+    }
+    const files = takeU64(object.Take("files")) else error {
+        return .Err(error)
+    }
+    const publishedAt = takeU64(object.Take("published_at")) else error {
+        return .Err(error)
+    }
+    const logSequence = takeU64(object.Take("log_sequence")) else error {
+        return .Err(error)
+    }
+    const logHash = takeText(object.Take("log_hash")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 || !digestValid(digest) || !digestValid(logHash) {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(release {
+        name = name
+        version = version
+        digest = digest
+        description = description
+        repository = repository
+        license = license
+        files = files
+        publishedAt = publishedAt
+        logSequence = logSequence
+        logHash = logHash
+    })
+}

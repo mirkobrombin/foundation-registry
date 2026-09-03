@@ -1,0 +1,283 @@
+package foundation.registry
+
+import std.bytes
+import std.format
+import std.fs
+import std.path
+import std.text
+
+fn saveSession(root String, value session) Result<void, registryError> {
+    const directory = sessionRoot(root, value.id)
+    const exists = fs.Kind(directory) else {
+        return .Err(.Storage)
+    }
+    match exists {
+        Missing: {}
+        _: {
+            return .Err(.Conflict)
+        }
+    }
+    fs.CreateDirectory(path.Join(directory, "files")) else {
+        return .Err(.Storage)
+    }
+    fs.CreateDirectory(path.Join(directory, "chunks")) else {
+        return .Err(.Storage)
+    }
+    const encoded = encodeSession(value) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(path.Join(directory, "session.json"), encoded, 1048576) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn loadSession(root String, id String) Result<session, registryError> {
+    const parsed = UUID.Parse(id) else {
+        return .Err(.InvalidRequest)
+    }
+    discard parsed
+    const source = fs.ReadTextSync(path.Join(sessionRoot(root, id), "session.json"), 1048576)
+    else error {
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    const value = decodeSession(source) else error {
+        return .Err(error)
+    }
+    if value.id != id return .Err(.Storage)
+    .Ok(value)
+}
+
+fn fileMetadataPath(root String, id String, index u64) String {
+    path.Join(
+        path.Join(sessionRoot(root, id), "files"),
+        format.U64(index) + ".json"
+    )
+}
+
+fn savePackageFile(
+    root String,
+    value session,
+    metadata packageFile
+) Result<void, registryError> {
+    if metadata.index >= value.fileCount return .Err(.InvalidRequest)
+    const destination = fileMetadataPath(root, value.id, metadata.index)
+    const exists = fs.Kind(destination) else {
+        return .Err(.Storage)
+    }
+    match exists {
+        Missing: {}
+        _: {
+            return .Err(.Conflict)
+        }
+    }
+    fs.CreateDirectory(path.Join(
+            path.Join(sessionRoot(root, value.id), "chunks"),
+            format.U64(metadata.index)
+        )) else {
+        return .Err(.Storage)
+    }
+    const encoded = encodePackageFile(metadata) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(destination, encoded, 1048576) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn loadPackageFile(root String, id String, index u64) Result<packageFile, registryError> {
+    const source = fs.ReadTextSync(fileMetadataPath(root, id, index), 1048576) else error {
+        match error {
+            NotFound: {
+                return .Err(.NotFound)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+    }
+    decodePackageFile(source, index)
+}
+
+fn chunkPath(root String, id String, fileIndex u64, chunkIndex u64) String {
+    path.Join(
+        path.Join(
+            path.Join(sessionRoot(root, id), "chunks"),
+            format.U64(fileIndex)
+        ),
+        format.U64(chunkIndex) + ".b64"
+    )
+}
+
+fn saveChunk(
+    root String,
+    value session,
+    fileIndex u64,
+    chunkIndex u64,
+    encoded String
+) Result<void, registryError> {
+    if fileIndex >= value.fileCount || text.ByteLen(encoded) > 983040 {
+        return .Err(.InvalidRequest)
+    }
+    const metadata = loadPackageFile(root, value.id, fileIndex) else error {
+        return .Err(error)
+    }
+    if chunkIndex >= metadata.chunks return .Err(.InvalidRequest)
+    const decoded = bytes.DecodeBase64URL(encoded) else {
+        return .Err(.InvalidRequest)
+    }
+    const size = decoded.Len() else {
+        return .Err(.InvalidRequest)
+    }
+    if size > 737280 return .Err(.InvalidRequest)
+    const canonical = bytes.EncodeBase64URL(decoded) else {
+        return .Err(.InvalidRequest)
+    }
+    if canonical != encoded return .Err(.InvalidRequest)
+    const destination = chunkPath(root, value.id, fileIndex, chunkIndex)
+    const exists = fs.Kind(destination) else {
+        return .Err(.Storage)
+    }
+    match exists {
+        Missing: {}
+        _: {
+            return .Err(.Conflict)
+        }
+    }
+    fs.WriteTextAtomic(destination, encoded, 1048576) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn assembleFile(
+    root String,
+    value session,
+    metadata packageFile
+) Result<own bytes.Bytes, registryError> {
+    const opened = bytes.NewBuilder(metadata.size) else {
+        return .Err(.Storage)
+    }
+    var builder = opened
+    var chunk u64 = 0
+    while chunk < metadata.chunks {
+        const encoded = fs.ReadTextSync(
+            chunkPath(root, value.id, metadata.index, chunk),
+            1048576
+        ) else error {
+            match error {
+                NotFound: {
+                    return .Err(.InvalidRequest)
+                }
+                _: {
+                    return .Err(.Storage)
+                }
+            }
+        }
+        const decoded = bytes.DecodeBase64URL(encoded) else {
+            return .Err(.InvalidRequest)
+        }
+        builder.Write(decoded) else {
+            return .Err(.InvalidRequest)
+        }
+        chunk = chunk + 1
+    }
+    const content = builder.Finish() else {
+        return .Err(.Storage)
+    }
+    const size = content.Len() else {
+        return .Err(.Storage)
+    }
+    if size != metadata.size return .Err(.InvalidRequest)
+    const digest = sha256(content) else error {
+        return .Err(error)
+    }
+    if digest != metadata.digest return .Err(.InvalidRequest)
+    .Ok(content)
+}
+
+fn assemblePackage(root String, value session) Result<assembledPackage, registryError> {
+    const temporary = fs.CreateTempDirectory(sessionRoot(root, value.id), "package-") else {
+        return .Err(.Storage)
+    }
+    const opened = fs.OpenRoot(temporary) else {
+        discard fs.RemoveTree(temporary, 16384, 128)
+        return .Err(.Storage)
+    }
+    var writer = opened
+    var previous = ""
+    var total u64 = 0
+    var manifestSeen = false
+    var index u64 = 0
+    while index < value.fileCount {
+        const metadata = loadPackageFile(root, value.id, index) else error {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(error)
+        }
+        const normalized = folded(metadata.path)
+        if previous != "" && text.Compare(previous, normalized) >= 0 {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(.InvalidRequest)
+        }
+        previous = normalized
+        if metadata.path == "foundation.package" {
+            manifestSeen = true
+        }
+        if metadata.path == "foundation.lock" || metadata.path == ".foundation" ||
+            metadata.path == ".git" || metadata.path == ".foundation-registry" ||
+            text.StartsWith(metadata.path, ".foundation/") ||
+            text.StartsWith(metadata.path, ".git/") ||
+            text.StartsWith(metadata.path, ".foundation-registry/") {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(.InvalidRequest)
+        }
+        if total > 268435456 - metadata.size {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(.InvalidRequest)
+        }
+        total = total + metadata.size
+        const parent = path.Parent(metadata.path)
+        if parent != "." {
+            writer.CreateDirectory(parent) else {
+                discard writer.Close()
+                discard fs.RemoveTree(temporary, 16384, 128)
+                return .Err(.Storage)
+            }
+        }
+        const content = assembleFile(root, value, metadata) else error {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(error)
+        }
+        const permissions u32 = 493 if metadata.executable else 420
+        writer.WriteFile(metadata.path, content, permissions) else {
+            discard writer.Close()
+            discard fs.RemoveTree(temporary, 16384, 128)
+            return .Err(.Storage)
+        }
+        discard content
+        index = index + 1
+    }
+    discard writer.Close()
+    if !manifestSeen {
+        discard fs.RemoveTree(temporary, 16384, 128)
+        return .Err(.InvalidRequest)
+    }
+    .Ok(assembledPackage { root = temporary files = value.fileCount })
+}
+
+fn removeSession(root String, id String) void {
+    discard fs.RemoveTree(sessionRoot(root, id), 32768, 256)
+}
