@@ -196,7 +196,14 @@ fn verifyRelease(
     const documentation = path.Join(sessionRoot(root, value.id), "documentation.md")
     const documented = compilerRun(
         compiler,
-        ["documentation", text.Copy(releasePath), "-o", documentation]
+        [
+            "documentation",
+            text.Copy(releasePath),
+            "-o",
+            documentation,
+            "--target",
+            "linux"
+        ]
     ) else error {
         return .Err(error)
     }
