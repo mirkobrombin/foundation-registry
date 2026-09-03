@@ -1,0 +1,104 @@
+package foundation.registry
+
+import std.text
+
+fn encodePublicationTransaction(
+    value publicationTransaction
+) Result<String, registryError> {
+    const releaseFields = releaseObject(value.record) else error {
+        return .Err(error)
+    }
+    var object = releaseFields
+    const releaseSchema = object.Take("schema")
+    discard releaseSchema
+    setField(&object, "schema", .Text("foundation.registry.transaction/v1")) else error {
+        return .Err(error)
+    }
+    setField(&object, "session_id", .Text(text.Copy(value.sessionID))) else error {
+        return .Err(error)
+    }
+    setField(&object, "previous_sequence", .Number(formatU64(value.previous.sequence)))
+    else error {
+        return .Err(error)
+    }
+    setField(&object, "previous_hash", .Text(text.Copy(value.previous.hash))) else error {
+        return .Err(error)
+    }
+    encodeObject($object)
+}
+
+fn decodePublicationTransaction(
+    value String
+) Result<publicationTransaction, registryError> {
+    const parsed = parseObject(value) else error {
+        return .Err(error)
+    }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error {
+        return .Err(error)
+    }
+    if schema != "foundation.registry.transaction/v1" return .Err(.InvalidRequest)
+    const sessionID = takeText(object.Take("session_id")) else error {
+        return .Err(error)
+    }
+    const previousSequence = takeU64(object.Take("previous_sequence")) else error {
+        return .Err(error)
+    }
+    const previousHash = takeText(object.Take("previous_hash")) else error {
+        return .Err(error)
+    }
+    const name = takeText(object.Take("name")) else error {
+        return .Err(error)
+    }
+    const version = takeText(object.Take("version")) else error {
+        return .Err(error)
+    }
+    const digest = takeText(object.Take("digest")) else error {
+        return .Err(error)
+    }
+    const description = takeText(object.Take("description")) else error {
+        return .Err(error)
+    }
+    const repository = takeText(object.Take("repository")) else error {
+        return .Err(error)
+    }
+    const license = takeText(object.Take("license")) else error {
+        return .Err(error)
+    }
+    const files = takeU64(object.Take("files")) else error {
+        return .Err(error)
+    }
+    const publishedAt = takeU64(object.Take("published_at")) else error {
+        return .Err(error)
+    }
+    const logSequence = takeU64(object.Take("log_sequence")) else error {
+        return .Err(error)
+    }
+    const logHash = takeText(object.Take("log_hash")) else error {
+        return .Err(error)
+    }
+    if object.Len() != 0 || !digestValid(previousHash) || !digestValid(digest) ||
+        !digestValid(logHash) || logSequence != previousSequence + 1 {
+        return .Err(.InvalidRequest)
+    }
+    const parsedSession = UUID.Parse(sessionID) else {
+        return .Err(.InvalidRequest)
+    }
+    discard parsedSession
+    .Ok(publicationTransaction {
+        sessionID = sessionID
+        previous = checkpoint { sequence = previousSequence hash = previousHash }
+        record = release {
+            name = name
+            version = version
+            digest = digest
+            description = description
+            repository = repository
+            license = license
+            files = files
+            publishedAt = publishedAt
+            logSequence = logSequence
+            logHash = logHash
+        }
+    })
+}

@@ -37,7 +37,8 @@ The server listens on `127.0.0.1:8080`. These environment values change its runt
 | `FOUNDATION_COMPILER` | `foundationc` | Compiler used to inspect and verify releases |
 | `FOUNDATION_REGISTRY_TOKEN` | none | Required bearer token for publication |
 
-`GET /healthz` reports listener health.
+`GET /healthz` reports listener health. `GET /readyz` also checks the storage roots and checksum
+checkpoint before reporting readiness.
 
 ## Publish
 
@@ -54,7 +55,7 @@ POST /v1/publish/{session}/commit
 
 Every request in this sequence requires `Authorization: Bearer <token>`. File metadata includes the
 portable relative path, byte length, SHA-256 digest, chunk count, and executable bit. A package may
-contain at most 8,193 files and 256 MiB in total. Symbolic links, lock files, registry metadata,
+contain at most 8,192 files and 256 MiB in total. Symbolic links, lock files, registry metadata,
 repository metadata, and paths that are not portable across supported hosts are rejected.
 
 Commit reconstructs the package beneath a filesystem root that does not follow symbolic links.
@@ -91,6 +92,13 @@ cannot be fetched through the package-file endpoint.
 
 Back up the complete registry root as one unit. Package versions never change after publication,
 while the checksum head advances once for each accepted release.
+
+Stop the service before a file copy, or use an atomic volume snapshot while it is running. Restore
+the complete root into an empty directory, including `sessions`, `registry`, and `log`, then start
+the service against that directory. Startup recovery completes a publication that reached the
+checksum log but not the visible release record. A client may retry the same commit when a process
+stopped earlier in the verification stage. Check `/readyz`, then compare `/v1/checkpoint` with the
+checkpoint recorded by the backup job before accepting traffic.
 
 ## License
 

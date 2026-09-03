@@ -1,0 +1,125 @@
+package foundation.registry
+
+import std.fs
+
+fn sameRelease(left release, right release) bool {
+    left.name == right.name && left.version == right.version &&
+        left.digest == right.digest && left.description == right.description &&
+        left.repository == right.repository && left.license == right.license &&
+        left.files == right.files && left.publishedAt == right.publishedAt &&
+        left.logSequence == right.logSequence && left.logHash == right.logHash
+}
+
+fn savePendingPublication(
+    root String,
+    value publicationTransaction
+) Result<void, registryError> {
+    const destination = pendingPublicationPath(root)
+    const kind = fs.Kind(destination) else {
+        return .Err(.Storage)
+    }
+    match kind {
+        Missing: {}
+        _: {
+            return .Err(.Conflict)
+        }
+    }
+    const encoded = encodePublicationTransaction(value) else error {
+        return .Err(error)
+    }
+    fs.WriteTextAtomic(destination, encoded, 1048576) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
+fn loadPendingPublication(root String) Result<publicationTransaction, registryError> {
+    const source = fs.ReadTextSync(pendingPublicationPath(root), 1048576) else {
+        return .Err(.Storage)
+    }
+    decodePublicationTransaction(source)
+}
+
+fn storeRecoveredRelease(
+    root String,
+    value release
+) Result<void, registryError> {
+    const destination = releaseRecordPath(root, value.name, value.version)
+    const kind = fs.Kind(destination) else {
+        return .Err(.Storage)
+    }
+    match kind {
+        Missing: writeReleaseRecord(root, value)
+        File: {
+            const existing = readRelease(root, value.name, value.version) else error {
+                return .Err(error)
+            }
+            if !sameRelease(existing, value) return .Err(.Storage)
+            .Ok
+        }
+        _: .Err(.Storage)
+    }
+}
+
+fn completePublicationTransaction(
+    root String,
+    value publicationTransaction
+) Result<void, registryError> {
+    const checkpoint = commitChecksum(root, value) else error {
+        return .Err(error)
+    }
+    discard checkpoint
+    storeRecoveredRelease(root, value.record) else error {
+        return .Err(error)
+    }
+    fs.RemoveFile(pendingPublicationPath(root)) else {
+        return .Err(.Storage)
+    }
+    removeSession(root, value.sessionID)
+    .Ok
+}
+
+fn recoverPendingPublication(root String) Result<void, registryError> {
+    const kind = fs.Kind(pendingPublicationPath(root)) else {
+        return .Err(.Storage)
+    }
+    match kind {
+        Missing: .Ok
+        File: {
+            const value = loadPendingPublication(root) else error {
+                return .Err(error)
+            }
+            completePublicationTransaction(root, value)
+        }
+        _: .Err(.Storage)
+    }
+}
+
+fn resetIncompleteRelease(
+    root String,
+    name String,
+    version String
+) Result<void, registryError> {
+    const directory = releaseRoot(root, name, version)
+    const kind = fs.Kind(directory) else {
+        return .Err(.Storage)
+    }
+    match kind {
+        Missing: .Ok
+        Directory: {
+            const record = fs.Kind(releaseRecordPath(root, name, version)) else {
+                return .Err(.Storage)
+            }
+            match record {
+                Missing: {
+                    fs.RemoveTree(directory, 16384, 128) else {
+                        return .Err(.Storage)
+                    }
+                    .Ok
+                }
+                _: .Err(.Conflict)
+            }
+        }
+        _: .Err(.Storage)
+    }
+}

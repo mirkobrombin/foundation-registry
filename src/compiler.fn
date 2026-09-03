@@ -154,26 +154,22 @@ fn probeDigest(
 fn verifyTarget(
     compiler String,
     root String,
-    value session,
+    releasePath String,
     target String
 ) Result<void, registryError> {
-    const probe = createProbe(root, value) else error {
-        return .Err(error)
-    }
     const registry = "foundation=" + registryRoot(root)
     const resolved = compilerRun(
         compiler,
         [
             "package",
             "resolve",
-            text.Copy(probe),
+            text.Copy(releasePath),
             "--target",
             text.Copy(target),
             "--registry",
             text.Copy(registry)
         ]
     ) else error {
-        discard fs.RemoveTree(probe, 1024, 32)
         return .Err(error)
     }
     discard resolved
@@ -182,24 +178,27 @@ fn verifyTarget(
         [
             "package",
             "fetch",
-            text.Copy(probe),
+            text.Copy(releasePath),
             "--registry",
             registry
         ]
     ) else error {
-        discard fs.RemoveTree(probe, 1024, 32)
         return .Err(error)
     }
     discard fetched
     const checked = compilerRun(
         compiler,
-        ["check", text.Copy(probe), "--target", text.Copy(target)]
+        [
+            "package",
+            "check",
+            text.Copy(releasePath),
+            "--target",
+            text.Copy(target)
+        ]
     ) else error {
-        discard fs.RemoveTree(probe, 1024, 32)
         return .Err(error)
     }
     discard checked
-    discard fs.RemoveTree(probe, 1024, 32)
     .Ok
 }
 
@@ -215,25 +214,9 @@ fn verifyRelease(
     const digest = probeDigest(compiler, root, value) else error {
         return .Err(error)
     }
-    verifyTarget(compiler, root, value, "linux") else error {
+    verifyTarget(compiler, root, releasePath, "linux") else error {
         return .Err(error)
     }
-    const registry = "foundation=" + registryRoot(root)
-    const resolved = compilerRun(
-        compiler,
-        [
-            "package",
-            "resolve",
-            text.Copy(releasePath),
-            "--target",
-            "linux",
-            "--registry",
-            registry
-        ]
-    ) else error {
-        return .Err(error)
-    }
-    discard resolved
     const documentation = path.Join(sessionRoot(root, value.id), "documentation.md")
     const documented = compilerRun(
         compiler,
@@ -242,10 +225,10 @@ fn verifyRelease(
         return .Err(error)
     }
     discard documented
-    verifyTarget(compiler, root, value, "macos") else error {
+    verifyTarget(compiler, root, releasePath, "macos") else error {
         return .Err(error)
     }
-    verifyTarget(compiler, root, value, "windows") else error {
+    verifyTarget(compiler, root, releasePath, "windows") else error {
         return .Err(error)
     }
     fs.RemoveFile(path.Join(releasePath, "foundation.lock")) else {

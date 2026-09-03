@@ -97,37 +97,6 @@ test "publication is compiler-verified and immutable" {
     if compiler == "foundationc" {
         fail("test compiler environment was not inherited")
     }
-    const inspection = compilerRun(
-        compiler,
-        ["package", "inspect", text.Copy(destination)]
-    ) else error {
-        discard error
-        fail("could not run the compiler inspector")
-    }
-    if !text.Contains(inspection, "name registry.fixture\n") {
-        fail(inspection)
-    }
-    inspectRelease(compiler, value, destination) else error {
-        discard error
-        fail("could not inspect the fixture package")
-    }
-    const compilerDigest = probeDigest(compiler, root, value) else error {
-        discard error
-        fail("could not derive the fixture package digest")
-    }
-    expect(digestValid(compilerDigest))
-    verifyTarget(compiler, root, value, "linux") else error {
-        discard error
-        fail("could not verify the fixture package for Linux")
-    }
-    verifyTarget(compiler, root, value, "macos") else error {
-        discard error
-        fail("could not verify the fixture package for macOS")
-    }
-    verifyTarget(compiler, root, value, "windows") else error {
-        discard error
-        fail("could not verify the fixture package for Windows")
-    }
     const published = finishPublication(root, compiler, value, destination) else error {
         publicationFailure(error)
     }

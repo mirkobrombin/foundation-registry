@@ -32,6 +32,14 @@ fn Health() web.Response {
     web.Json(200, "{\"status\":\"healthy\"}")
 }
 
+@web.Route(.GET, "/readyz")
+fn Ready(@web.Inject() registry Registry) web.Response {
+    match registry.Ready() {
+        Ok: web.Json(200, "{\"status\":\"ready\"}")
+        Err(error): errorResponse(error)
+    }
+}
+
 @web.Route(.POST, "/v1/publish")
 fn StartPublication(
     @web.Header("Authorization") $authorization Option<String>,

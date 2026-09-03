@@ -1,6 +1,7 @@
 package foundation.registry
 
 import foundation.di
+import foundation.lock
 import std.bytes
 import std.env
 import std.fs
@@ -99,30 +100,108 @@ fn finishPublication(
         return .Err(error)
     }
     const publishedAt = time.Now().Unix()
-    const head = appendChecksum(root, value, digest, publishedAt) else error {
+    const transaction = preparePublicationTransaction(
+        root,
+        value,
+        digest,
+        publishedAt
+    ) else error {
         removeReleaseRoot(root, value.name, value.version)
         removeSession(root, value.id)
         return .Err(error)
     }
-    const record = release {
-        name = text.Copy(value.name)
-        version = text.Copy(value.version)
-        digest = digest
-        description = text.Copy(value.description)
-        repository = text.Copy(value.repository)
-        license = text.Copy(value.license)
-        files = value.fileCount
-        publishedAt = publishedAt
-        logSequence = head.sequence
-        logHash = text.Copy(head.hash)
-    }
-    writeReleaseRecord(root, record) else error {
+    savePendingPublication(root, transaction) else error {
         removeReleaseRoot(root, value.name, value.version)
         removeSession(root, value.id)
         return .Err(error)
     }
-    removeSession(root, value.id)
+    completePublicationTransaction(root, transaction) else error {
+        return .Err(error)
+    }
+    const publicationTransaction { sessionID previous record } = transaction
+    discard sessionID
+    discard previous
     .Ok(record)
+}
+
+fn acquireRegistryLease(
+    handle lock.Handle,
+    $key String
+) Result<own lock.Lease, registryError> {
+    const pending = handle.Acquire($key, time.Zero())
+    const acquired = $pending.wait()
+    match acquired {
+        Ok(value): .Ok(value)
+        Err(error): {
+            discard error
+            .Err(.Storage)
+        }
+    }
+}
+
+fn releaseRegistryLease(
+    $lease own lock.Lease
+) Result<void, registryError> {
+    const pending = lease.Release()
+    const released = $pending.wait()
+    match released {
+        Ok: .Ok
+        Err(error): {
+            discard error
+            .Err(.Storage)
+        }
+    }
+}
+
+fn defineRegistryFile(
+    root String,
+    id String,
+    index u64,
+    body String
+) Result<packageFile, registryError> {
+    const active = loadSession(root, id) else error {
+        return .Err(error)
+    }
+    const metadata = decodePackageFile(body, index) else error {
+        return .Err(error)
+    }
+    savePackageFile(root, active, metadata) else error {
+        return .Err(error)
+    }
+    .Ok(metadata)
+}
+
+fn putRegistryChunk(
+    root String,
+    id String,
+    fileIndex u64,
+    chunkIndex u64,
+    body String
+) Result<void, registryError> {
+    const active = loadSession(root, id) else error {
+        return .Err(error)
+    }
+    saveChunk(root, active, fileIndex, chunkIndex, body)
+}
+
+fn commitRegistryPublication(
+    root String,
+    compiler String,
+    id String
+) Result<release, registryError> {
+    const active = loadSession(root, id) else error {
+        return .Err(error)
+    }
+    resetIncompleteRelease(root, active.name, active.version) else error {
+        return .Err(error)
+    }
+    const assembled = assemblePackage(root, active) else error {
+        return .Err(error)
+    }
+    const destination = publishPackageRoot(root, active, $assembled) else error {
+        return .Err(error)
+    }
+    finishPublication(root, compiler, active, destination)
 }
 
 @di.Scope(.Singleton)
@@ -130,21 +209,30 @@ service Registry {
     root String
     compiler String
     token own bytes.SecretMemory
+    locks own lock.InMemoryLocker
 
     ctor New() {
         const root = environmentOr("FOUNDATION_REGISTRY_ROOT", "registry-data")
         initializeStorage(root) else {
             panic("registry storage initialization failed")
         }
+        recoverPendingPublication(root) else {
+            panic("registry publication recovery failed")
+        }
         Registry {
             root = root
             compiler = environmentOr("FOUNDATION_COMPILER", "foundationc")
             token = newTokenMemory(requiredEnvironment("FOUNDATION_REGISTRY_TOKEN"))
+            locks = lock.New()
         }
     }
 
     fn Authorized(self, $authorization Option<String>) bool {
         authorized(self.token, $authorization)
+    }
+
+    fn Ready(self) Result<void, registryError> {
+        storageReady(self.root)
     }
 
     fn Start(self, body String) Result<session, registryError> {
@@ -167,16 +255,20 @@ service Registry {
         index u64,
         body String
     ) Result<packageFile, registryError> {
-        const active = loadSession(self.root, id) else error {
+        const lease = acquireRegistryLease(
+            self.locks.Handle(),
+            "session:" + id
+        ) else error {
             return .Err(error)
         }
-        const metadata = decodePackageFile(body, index) else error {
+        const result = defineRegistryFile(self.root, id, index, body) else error {
+            discard releaseRegistryLease($lease)
             return .Err(error)
         }
-        savePackageFile(self.root, active, metadata) else error {
+        releaseRegistryLease($lease) else error {
             return .Err(error)
         }
-        .Ok(metadata)
+        .Ok(result)
     }
 
     fn PutChunk(
@@ -186,26 +278,60 @@ service Registry {
         chunkIndex u64,
         body String
     ) Result<void, registryError> {
-        const active = loadSession(self.root, id) else error {
+        const lease = acquireRegistryLease(
+            self.locks.Handle(),
+            "session:" + id
+        ) else error {
             return .Err(error)
         }
-        saveChunk(self.root, active, fileIndex, chunkIndex, body)
+        putRegistryChunk(
+            self.root,
+            id,
+            fileIndex,
+            chunkIndex,
+            body
+        ) else error {
+            discard releaseRegistryLease($lease)
+            return .Err(error)
+        }
+        releaseRegistryLease($lease) else error {
+            return .Err(error)
+        }
+        .Ok
     }
 
     fn Commit(self, id String) Result<release, registryError> {
-        const active = loadSession(self.root, id) else error {
+        const sessionLease = acquireRegistryLease(
+            self.locks.Handle(),
+            "session:" + id
+        ) else error {
             return .Err(error)
         }
-        unpublished(self.root, active.name, active.version) else error {
+        const publicationLease = acquireRegistryLease(
+            self.locks.Handle(),
+            "publication"
+        ) else error {
+            discard releaseRegistryLease($sessionLease)
             return .Err(error)
         }
-        const assembled = assemblePackage(self.root, active) else error {
+        const result = commitRegistryPublication(
+            self.root,
+            self.compiler,
+            id
+        ) else error {
+            discard releaseRegistryLease($publicationLease)
+            discard releaseRegistryLease($sessionLease)
             return .Err(error)
         }
-        const destination = publishPackageRoot(self.root, active, $assembled) else error {
+        releaseRegistryLease($publicationLease) else error {
+            discard releaseRegistryLease($sessionLease)
             return .Err(error)
         }
-        finishPublication(self.root, self.compiler, active, destination)
+        releaseRegistryLease($sessionLease) else error {
+            return .Err(error)
+        }
+        print("Published " + result.name + " " + result.version)
+        .Ok(result)
     }
 
     fn Find(self, name String, version String) Result<release, registryError> {

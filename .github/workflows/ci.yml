@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: mirkobrombin/foundation-lang
-          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          ref: 7f02e527198fdb686b064a2b4ff9269a635415e6
           path: toolchain
           persist-credentials: false
 
@@ -92,7 +92,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: mirkobrombin/foundation-lang
-          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          ref: 7f02e527198fdb686b064a2b4ff9269a635415e6
           path: toolchain
           persist-credentials: false
 
@@ -158,7 +158,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: mirkobrombin/foundation-lang
-          ref: 32ef9b2757344a5b44a9540aa091c4460812f55f
+          ref: 7f02e527198fdb686b064a2b4ff9269a635415e6
           path: toolchain
           persist-credentials: false
 
@@ -186,7 +186,7 @@ jobs:
       - name: Activate MSVC environment
         shell: pwsh
         run: |
-          $vswhere = "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $visualStudio = & $vswhere -latest -products * -property installationPath
           $developerCommand = Join-Path $visualStudio "Common7\Tools\VsDevCmd.bat"
           $environmentFile = Join-Path $env:RUNNER_TEMP "msvc-environment.txt"

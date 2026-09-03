@@ -31,6 +31,10 @@ fn logRoot(root String) String {
     path.Join(root, "log")
 }
 
+fn pendingPublicationPath(root String) String {
+    path.Join(logRoot(root), "pending.json")
+}
+
 fn releaseRecordPath(root String, name String, version String) String {
     path.Join(metadataRoot(root, name, version), "release.json")
 }
@@ -56,5 +60,40 @@ fn initializeStorage(root String) Result<void, registryError> {
     fs.CreateDirectory(logRoot(root)) else {
         return .Err(.Storage)
     }
+    .Ok
+}
+
+fn storageReady(root String) Result<void, registryError> {
+    const sessions = fs.Kind(sessionsRoot(root)) else {
+        return .Err(.Storage)
+    }
+    const packages = fs.Kind(registryRoot(root)) else {
+        return .Err(.Storage)
+    }
+    const log = fs.Kind(logRoot(root)) else {
+        return .Err(.Storage)
+    }
+    match sessions {
+        Directory: {}
+        _: {
+            return .Err(.Storage)
+        }
+    }
+    match packages {
+        Directory: {}
+        _: {
+            return .Err(.Storage)
+        }
+    }
+    match log {
+        Directory: {}
+        _: {
+            return .Err(.Storage)
+        }
+    }
+    const checkpoint = loadCheckpoint(root) else error {
+        return .Err(error)
+    }
+    discard checkpoint
     .Ok
 }

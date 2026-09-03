@@ -51,6 +51,12 @@ struct checkpoint {
     hash String
 }
 
+struct publicationTransaction {
+    sessionID String
+    previous checkpoint
+    record release
+}
+
 fn requiredListValue<T>($value Option<T>) T {
     match value {
         None: panic("registry list invariant failed")

@@ -57,33 +57,28 @@ fn readLogEntry(root String, sequence u64) Result<String, registryError> {
 
 fn checksumPayload(
     previous checkpoint,
-    value session,
-    digest String,
-    publishedAt u64
+    value release
 ) String {
     "foundation.registry.log/v1\n" + format.U64(previous.sequence + 1) + "\n" +
         previous.hash + "\n" + value.name + "\n" + value.version + "\n" +
-        digest + "\n" + format.U64(publishedAt) + "\n"
+        value.digest + "\n" + format.U64(value.publishedAt) + "\n"
 }
 
 fn encodeLogEntry(
     previous checkpoint,
-    current checkpoint,
-    value session,
-    digest String,
-    publishedAt u64
+    value release
 ) Result<String, registryError> {
     var object = json.NewObject()
     setField(&object, "schema", .Text("foundation.registry.log/v1")) else error {
         return .Err(error)
     }
-    setField(&object, "sequence", .Number(format.U64(current.sequence))) else error {
+    setField(&object, "sequence", .Number(format.U64(value.logSequence))) else error {
         return .Err(error)
     }
     setField(&object, "previous", .Text(text.Copy(previous.hash))) else error {
         return .Err(error)
     }
-    setField(&object, "hash", .Text(text.Copy(current.hash))) else error {
+    setField(&object, "hash", .Text(text.Copy(value.logHash))) else error {
         return .Err(error)
     }
     setField(&object, "name", .Text(text.Copy(value.name))) else error {
@@ -92,13 +87,109 @@ fn encodeLogEntry(
     setField(&object, "version", .Text(text.Copy(value.version))) else error {
         return .Err(error)
     }
-    setField(&object, "digest", .Text(text.Copy(digest))) else error {
+    setField(&object, "digest", .Text(text.Copy(value.digest))) else error {
         return .Err(error)
     }
-    setField(&object, "published_at", .Number(format.U64(publishedAt))) else error {
+    setField(&object, "published_at", .Number(format.U64(value.publishedAt))) else error {
         return .Err(error)
     }
     encodeObject($object)
+}
+
+fn preparePublicationTransaction(
+    root String,
+    value session,
+    digest String,
+    publishedAt u64
+) Result<publicationTransaction, registryError> {
+    const previous = loadCheckpoint(root) else error {
+        return .Err(error)
+    }
+    var record = release {
+        name = text.Copy(value.name)
+        version = text.Copy(value.version)
+        digest = text.Copy(digest)
+        description = text.Copy(value.description)
+        repository = text.Copy(value.repository)
+        license = text.Copy(value.license)
+        files = value.fileCount
+        publishedAt = publishedAt
+        logSequence = previous.sequence + 1
+        logHash = ""
+    }
+    const payload = bytes.FromText(checksumPayload(previous, record))
+    const hash = sha256(payload) else error {
+        return .Err(error)
+    }
+    record.logHash = hash
+    .Ok(publicationTransaction {
+        sessionID = text.Copy(value.id)
+        previous = previous
+        record = record
+    })
+}
+
+fn sameCheckpoint(left checkpoint, right checkpoint) bool {
+    left.sequence == right.sequence && left.hash == right.hash
+}
+
+fn commitChecksum(
+    root String,
+    value publicationTransaction
+) Result<checkpoint, registryError> {
+    const expected = checkpoint {
+        sequence = value.record.logSequence
+        hash = text.Copy(value.record.logHash)
+    }
+    const payload = bytes.FromText(checksumPayload(value.previous, value.record))
+    const actualHash = sha256(payload) else error {
+        return .Err(error)
+    }
+    if value.record.logSequence != value.previous.sequence + 1 ||
+        actualHash != value.record.logHash {
+        return .Err(.Storage)
+    }
+    const current = loadCheckpoint(root) else error {
+        return .Err(error)
+    }
+    const entry = encodeLogEntry(value.previous, value.record) else error {
+        return .Err(error)
+    }
+    const destination = logEntryPath(root, expected.sequence)
+    if sameCheckpoint(current, value.previous) {
+        const kind = fs.Kind(destination) else {
+            return .Err(.Storage)
+        }
+        match kind {
+            Missing: {
+                fs.WriteTextAtomic(destination, entry, 1048576) else {
+                    return .Err(.Storage)
+                }
+            }
+            File: {
+                const existing = fs.ReadTextSync(destination, 1048576) else {
+                    return .Err(.Storage)
+                }
+                if existing != entry return .Err(.Storage)
+            }
+            _: {
+                return .Err(.Storage)
+            }
+        }
+        const head = encodeCheckpoint(expected) else error {
+            return .Err(error)
+        }
+        fs.WriteTextAtomic(checkpointPath(root), head, 1048576) else {
+            return .Err(.Storage)
+        }
+        return .Ok(expected)
+    }
+    if !sameCheckpoint(current, expected) return .Err(.Storage)
+    const existing = fs.ReadTextSync(destination, 1048576) else {
+        return .Err(.Storage)
+    }
+    if existing != entry return .Err(.Storage)
+    .Ok(expected)
 }
 
 fn appendChecksum(
@@ -107,35 +198,13 @@ fn appendChecksum(
     digest String,
     publishedAt u64
 ) Result<checkpoint, registryError> {
-    const previous = loadCheckpoint(root) else error {
+    const transaction = preparePublicationTransaction(
+        root,
+        value,
+        digest,
+        publishedAt
+    ) else error {
         return .Err(error)
     }
-    const payload = bytes.FromText(checksumPayload(previous, value, digest, publishedAt))
-    const hash = sha256(payload) else error {
-        return .Err(error)
-    }
-    const current = checkpoint { sequence = previous.sequence + 1 hash = hash }
-    const destination = logEntryPath(root, current.sequence)
-    const kind = fs.Kind(destination) else {
-        return .Err(.Storage)
-    }
-    match kind {
-        Missing: {}
-        _: {
-            return .Err(.Conflict)
-        }
-    }
-    const entry = encodeLogEntry(previous, current, value, digest, publishedAt) else error {
-        return .Err(error)
-    }
-    fs.WriteTextAtomic(destination, entry, 1048576) else {
-        return .Err(.Storage)
-    }
-    const head = encodeCheckpoint(current) else error {
-        return .Err(error)
-    }
-    fs.WriteTextAtomic(checkpointPath(root), head, 1048576) else {
-        return .Err(.Storage)
-    }
-    .Ok(current)
+    commitChecksum(root, transaction)
 }
