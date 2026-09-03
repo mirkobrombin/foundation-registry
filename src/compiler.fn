@@ -52,45 +52,17 @@ fn compilerRun(
     .Ok(standardOutput)
 }
 
-fn createProbe(root String, value session) Result<String, registryError> {
-    const directory = fs.CreateTempDirectory(sessionRoot(root, value.id), "probe-") else {
-        return .Err(.Storage)
-    }
-    fs.CreateDirectory(path.Join(directory, "src")) else {
-        discard fs.RemoveTree(directory, 1024, 32)
-        return .Err(.Storage)
-    }
-    const manifest = "format foundation.package/v1\n" +
-        "name foundation.registry.probe\n" +
-        "version 0.0.0\n" +
-        "language 1\n" +
-        "source src\n" +
-        "dependency " + value.name + " " + value.version +
-        " registry foundation\n"
-    fs.WriteTextAtomic(path.Join(directory, "foundation.package"), manifest, 1048576) else {
-        discard fs.RemoveTree(directory, 1024, 32)
-        return .Err(.Storage)
-    }
-    const source = "package foundation.registry.probe\n\nfn main() i32 {\n    0\n}\n"
-    fs.WriteTextAtomic(path.Join(path.Join(directory, "src"), "main.fn"), source, 1048576)
-    else {
-        discard fs.RemoveTree(directory, 1024, 32)
-        return .Err(.Storage)
-    }
-    .Ok(directory)
-}
-
-fn digestFromLock(lock String, name String, version String) Result<String, registryError> {
-    const prefix = "package " + name + " " + version + " "
-    const found = text.Find(lock, prefix)
+fn digestFromSnapshot(report String) Result<String, registryError> {
+    const prefix = "digest "
+    const found = text.Find(report, prefix)
     const offset = match found {
         None: {
             return .Err(.Compiler)
         }
         Some(value): value + text.ByteLen(prefix)
     }
-    if offset + 71 > text.ByteLen(lock) return .Err(.Compiler)
-    const digest = slice(lock, offset, offset + 71)
+    if offset + 71 > text.ByteLen(report) return .Err(.Compiler)
+    const digest = slice(report, offset, offset + 71)
     if !digestValid(digest) return .Err(.Compiler)
     .Ok(digest)
 }
@@ -106,48 +78,47 @@ fn inspectRelease(
     ) else error {
         return .Err(error)
     }
-    const expectedName = "name " + value.name + "\n"
-    const expectedVersion = "version " + value.version + "\n"
+    const expectedName = "name " + value.name
+    const expectedVersion = "version " + value.version
     if !text.Contains(output, expectedName) || !text.Contains(output, expectedVersion) {
         return .Err(.InvalidRequest)
     }
     .Ok
 }
 
-fn probeDigest(
+fn snapshotDigest(
     compiler String,
     root String,
-    value session
+    value session,
+    releasePath String
 ) Result<String, registryError> {
-    const probe = createProbe(root, value) else error {
-        return .Err(error)
+    const verification = fs.CreateTempDirectory(
+        sessionRoot(root, value.id),
+        "verify-"
+    ) else {
+        return .Err(.Storage)
     }
-    const registry = "foundation=" + registryRoot(root)
-    const resolved = compilerRun(
+    const output = path.Join(verification, "package")
+    const report = compilerRun(
         compiler,
         [
             "package",
-            "resolve",
-            text.Copy(probe),
-            "--target",
-            "linux",
-            "--registry",
-            registry
+            "snapshot",
+            text.Copy(releasePath),
+            "-o",
+            output
         ]
     ) else error {
-        discard fs.RemoveTree(probe, 1024, 32)
+        discard fs.RemoveTree(verification, 16384, 128)
         return .Err(error)
     }
-    discard resolved
-    const lock = fs.ReadTextSync(path.Join(probe, "foundation.lock"), 1048576) else {
-        discard fs.RemoveTree(probe, 1024, 32)
+    const digest = digestFromSnapshot(report) else error {
+        discard fs.RemoveTree(verification, 16384, 128)
+        return .Err(error)
+    }
+    fs.RemoveTree(verification, 16384, 128) else {
         return .Err(.Storage)
     }
-    const digest = digestFromLock(lock, value.name, value.version) else error {
-        discard fs.RemoveTree(probe, 1024, 32)
-        return .Err(error)
-    }
-    discard fs.RemoveTree(probe, 1024, 32)
     .Ok(digest)
 }
 
@@ -211,7 +182,12 @@ fn verifyRelease(
     inspectRelease(compiler, value, releasePath) else error {
         return .Err(error)
     }
-    const digest = probeDigest(compiler, root, value) else error {
+    const digest = snapshotDigest(
+        compiler,
+        root,
+        value,
+        releasePath
+    ) else error {
         return .Err(error)
     }
     verifyTarget(compiler, root, releasePath, "linux") else error {
