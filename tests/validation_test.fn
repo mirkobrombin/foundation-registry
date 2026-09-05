@@ -1,5 +1,16 @@
 package foundation.registry
 
+import foundation.web
+
+test "client failures do not stop the registry listener" {
+    const network Result<void, web.ServeError<FoundationWebError>> =
+        .Err(.Network(.Closed))
+    const protocol Result<void, web.ServeError<FoundationWebError>> =
+        .Err(.Protocol(.BodyTruncated))
+    expect(continueServing($network))
+    expect(continueServing($protocol))
+}
+
 test "package names match the compiler namespace rules" {
     expect(packageNameValid("foundation.web"))
     expect(packageNameValid("acme.http_2"))

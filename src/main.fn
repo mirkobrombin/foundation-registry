@@ -14,12 +14,22 @@ fn configuredPort() u64 {
     value
 }
 
-fn served($value Result<void, web.ServeError<FoundationWebError>>) bool {
+fn continueServing($value Result<void, web.ServeError<FoundationWebError>>) bool {
     match value {
         Ok: true
-        Err(error): {
-            discard error
-            false
+        Err(error): match error {
+            Network(error): {
+                discard error
+                true
+            }
+            Protocol(error): {
+                discard error
+                true
+            }
+            Handler(error): {
+                discard error
+                false
+            }
         }
     }
 }
@@ -40,7 +50,7 @@ fn main() i32 {
         const outcome = $serving.wait()
         const web.ServeOutcome { Server Value } = outcome
         server = Server
-        if !served($Value) return 1
+        if !continueServing($Value) return 1
     }
     0
 }

@@ -16,6 +16,7 @@ fn processErrorName(error process.Error) String {
         ResourceLimit: "resource limit exceeded"
         Io: "I/O failure"
         Closed: "closed command"
+        Unavailable: "process service unavailable"
     }
 }
 
