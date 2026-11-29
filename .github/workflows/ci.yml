@@ -31,15 +31,13 @@ jobs:
 
       - name: Verify source
         working-directory: source
-        env:
-          FOUNDATION_TEST_COMPILER: foundationc
         run: |
           foundationc package resolve . --target linux
           foundationc imports --check .
           foundationc format --check .
           foundationc check . --target linux
           foundationc lint .
-          foundationc test .
+          FOUNDATION_TEST_COMPILER="$(command -v foundationc)" foundationc test .
           foundationc build . -o build/foundation-registry
 
       - name: Verify service boundary
@@ -79,15 +77,13 @@ jobs:
 
       - name: Verify source
         working-directory: source
-        env:
-          FOUNDATION_TEST_COMPILER: foundationc
         run: |
           foundationc package resolve . --target macos
           foundationc imports --check .
           foundationc format --check .
           foundationc check . --target macos
           foundationc lint .
-          foundationc test .
+          FOUNDATION_TEST_COMPILER="$(command -v foundationc)" foundationc test .
           foundationc build . -o build/foundation-registry
 
       - name: Verify service boundary
