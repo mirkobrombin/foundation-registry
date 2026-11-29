@@ -14,6 +14,10 @@ permissions:
 jobs:
   validate:
     name: Validate catalog submission
+    timeout-minutes: 10
+    concurrency:
+      group: validate-catalog-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-24.04
     steps:
@@ -71,6 +75,7 @@ jobs:
 
   generate:
     name: Generate static catalog
+    timeout-minutes: 20
     if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-24.04
     steps:
