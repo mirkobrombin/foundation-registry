@@ -33,11 +33,13 @@ fn catalogGit(args [String], directory String) Result<String, registryError> {
             "GIT_CONFIG_GLOBAL=/dev/null",
             "GIT_TERMINAL_PROMPT=0",
             "GIT_ALLOW_PROTOCOL=https",
-            "GIT_CONFIG_COUNT=2",
+            "GIT_CONFIG_COUNT=3",
             "GIT_CONFIG_KEY_0=credential.helper",
             "GIT_CONFIG_VALUE_0=",
             "GIT_CONFIG_KEY_1=core.autocrlf",
-            "GIT_CONFIG_VALUE_1=false"
+            "GIT_CONFIG_VALUE_1=false",
+            "GIT_CONFIG_KEY_2=http.followRedirects",
+            "GIT_CONFIG_VALUE_2=false"
         ], $options) else { return .Err(.Storage) }
     if result.ExitCode != 0 {
         const message = result.StderrText() else { return .Err(.InvalidRequest) }
@@ -119,7 +121,10 @@ fn catalogFetch(item catalogEntry, checkout String) Result<void, registryError> 
             "--literal-pathspecs", "ls-tree", "-rl", "FETCH_HEAD", "--", text.Copy(item.directory)
         ], checkout) else error { return .Err(error) }
     catalogSourceSize(listed) else error { return .Err(error) }
-    const updated = catalogGit(["checkout", "--quiet", "--detach", "FETCH_HEAD"], checkout)
+    const updated = catalogGit([
+            "--literal-pathspecs", "checkout", "--quiet", "FETCH_HEAD", "--",
+            text.Copy(item.directory)
+        ], checkout)
     else error { return .Err(error) }
     discard updated
     .Ok
