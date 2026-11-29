@@ -34,7 +34,15 @@ fn continueServing($value Result<void, web.ServeError<FoundationWebError>>) bool
     }
 }
 
-fn main() i32 {
+fn main(args [String]) i32 {
+    if len(args) > 0 && args[0] == "catalog" {
+        catalogCommand(args) else error {
+            discard error
+            print("catalog operation failed")
+            return 1
+        }
+        return 0
+    }
     const application = BuildFoundationApplication()
     const opened = web.NewServer<FoundationWebError>(
         environmentOr("FOUNDATION_REGISTRY_ADDRESS", "127.0.0.1"),

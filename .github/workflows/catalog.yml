@@ -1,0 +1,152 @@
+name: Catalog
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate catalog submission
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
+        with:
+          foundation-version: 1.0.0
+
+      - name: Fetch submitted revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh auth setup-git
+          git fetch --quiet origin "refs/pull/$PR_NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$PR_HEAD"
+
+      - name: Validate submitted records
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          foundationc build . -o "$RUNNER_TEMP/foundation-registry"
+          mkdir "$RUNNER_TEMP/catalog-work"
+          "$RUNNER_TEMP/foundation-registry" catalog verify "$PR_BASE" "$PR_HEAD" \
+            "$PR_AUTHOR" "$REPOSITORY_OWNER" "$RUNNER_TEMP/catalog-work"
+
+  status:
+    name: Report submission status
+    if: always() && github.event_name == 'pull_request_target'
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Report on the submitted commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          VALIDATION: ${{ needs.validate.result }}
+        run: |
+          state=failure
+          if [ "$VALIDATION" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$PR_HEAD" \
+            -f state="$state" -f context=foundation-catalog \
+            -f "target_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  generate:
+    name: Generate static catalog
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
+        with:
+          foundation-version: 1.0.0
+
+      - name: Fetch the previous catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          previous=$(git ls-remote origin refs/heads/catalog | cut -f 1)
+          if [ -n "$previous" ]; then
+            git fetch --quiet --depth=1 origin refs/heads/catalog
+          fi
+          echo "CATALOG_PREVIOUS=$previous" >> "$GITHUB_ENV"
+
+      - name: Generate catalog files
+        run: |
+          foundationc build . -o "$RUNNER_TEMP/foundation-registry"
+          mkdir "$RUNNER_TEMP/catalog-work"
+          "$RUNNER_TEMP/foundation-registry" catalog generate "$GITHUB_SHA" "$RUNNER_TEMP/catalog" \
+            "$RUNNER_TEMP/catalog-work" "$CATALOG_PREVIOUS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: catalog
+          path: ${{ runner.temp }}/catalog
+          if-no-files-found: error
+
+  publish:
+    name: Publish static catalog
+    needs: generate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-catalog
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: catalog
+          path: catalog
+
+      - name: Update catalog branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd catalog
+          git init --quiet --initial-branch=catalog
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          current=$(git ls-remote origin refs/heads/main | cut -f 1)
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo "A newer index revision will publish the catalog"
+            exit 0
+          fi
+          previous=$(git ls-remote origin refs/heads/catalog | cut -f 1)
+          if [ -n "$previous" ]; then
+            git fetch --quiet --depth=1 origin refs/heads/catalog
+            git reset --quiet --mixed FETCH_HEAD
+          fi
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Catalog files are current"
+            exit 0
+          fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "chore: generate package catalog"
+          git push origin HEAD:refs/heads/catalog

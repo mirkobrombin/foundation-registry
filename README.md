@@ -12,6 +12,34 @@ The service stores ordinary Foundation package trees. The compiler remains respo
 manifest syntax, dependency resolution, source digests, and package documentation. A registry
 does not carry a second package model.
 
+## Public catalog
+
+The public index lives under `index/` on `main`. Each pull request adds one version record at
+`index/<package>/<version>.json`. The record pins a public GitHub repository, a full commit,
+the package directory, and the compiler snapshot's SHA-256 digest. Foundation Build creates
+this pull request with `foundation registry publish .`.
+
+The PR author must own the source repository namespace or be listed in
+`owners/<package>.json` on the base branch. Maintainers can add a JSON array of authorized GitHub
+logins there for organization packages. Later releases must come from the same source repository.
+The workflow verifies the snapshot and checks the package for Linux, macOS, and Windows.
+It does not execute package tests, scripts, or workflow files.
+
+Enable the `foundation-catalog` required status on `main`, require a maintainer review,
+and require branches to be up to date before merging. The publication workflow writes version
+records, package lists, and compiler-generated Markdown to the `catalog` branch. Keep that branch
+writable only by the publication workflow and registry maintainers. Run the Catalog workflow on
+`main` once to publish the initial empty index.
+
+A published version never changes. To withdraw a version, the registry owner submits a PR adding
+`yanks/<package>/<version>.txt` with the reason. New resolutions exclude it, while existing locks
+can still download it from its original commit. Installations depend on that commit remaining
+public and available.
+
+## Self-hosted HTTP service
+
+The remaining sections describe the optional HTTP server and its publication protocol.
+
 ## Run
 
 Build the server with a current Foundation SDK:

@@ -1,0 +1,145 @@
+package foundation.registry
+
+import std.json
+import std.text
+
+struct catalogEntry {
+    name String
+    version String
+    repository String
+    commit String
+    directory String
+    digest String
+    description String
+    license String
+}
+
+fn catalogComponent(value String, dots bool) bool {
+    const length = text.ByteLen(value)
+    if length == 0 || value == "." || value == ".." return false
+    var index u64 = 0
+    while index < length {
+        const byte = byteAt(value, index)
+        if !asciiAlpha(byte) && !asciiDigit(byte) && byte != 45 && byte != 95 &&
+            !(dots && byte == 46) {
+            return false
+        }
+        index += 1
+    }
+    true
+}
+
+fn catalogRepository(value String) bool {
+    match text.Find(value, "/") {
+        None: false
+        Some(slash): catalogComponent(slice(value, 0, slash), false) &&
+            catalogComponent(slice(value, slash + 1, text.ByteLen(value)), true)
+    }
+}
+
+fn catalogCommit(value String) bool {
+    if text.ByteLen(value) != 40 return false
+    digestValid("sha256:" + value + "000000000000000000000000")
+}
+
+fn catalogDirectory(value String) bool {
+    if value == "." return true
+    const length = text.ByteLen(value)
+    var start u64 = 0
+    var index u64 = 0
+    while index <= length {
+        if index == length || byteAt(value, index) == 47 {
+            const part = slice(value, start, index)
+            if !catalogComponent(part, true) || folded(part) == ".git" return false
+            start = index + 1
+        }
+        index += 1
+    }
+    true
+}
+
+fn catalogText(value String, limit u64) bool {
+    const length = text.ByteLen(value)
+    if length > limit return false
+    var index u64 = 0
+    while index < length {
+        const byte = byteAt(value, index)
+        if byte < 32 || byte == 127 return false
+        index += 1
+    }
+    true
+}
+
+fn catalogFilename(item catalogEntry) String {
+    "index/" + item.name + "/" + item.version + ".json"
+}
+
+fn catalogObject(
+    &object json.Object,
+    filename String,
+    schemaName String
+) Result<catalogEntry, registryError> {
+    const schema = takeText(object.Take("schema")) else error { return .Err(error) }
+    const name = takeText(object.Take("name")) else error { return .Err(error) }
+    const version = takeText(object.Take("version")) else error { return .Err(error) }
+    const repository = takeText(object.Take("repository")) else error { return .Err(error) }
+    const commit = takeText(object.Take("commit")) else error { return .Err(error) }
+    const directory = takeText(object.Take("directory")) else error { return .Err(error) }
+    const digest = takeText(object.Take("digest")) else error { return .Err(error) }
+    const description = takeText(object.Take("description")) else error { return .Err(error) }
+    const license = takeText(object.Take("license")) else error { return .Err(error) }
+    const item = catalogEntry {
+        name = name version = version repository = repository commit = commit
+        directory = directory digest = digest description = description license = license
+    }
+    if schema != schemaName || !packageNameValid(item.name) ||
+        !semanticVersionValid(item.version) || text.ByteLen(item.version) > 128 ||
+        !catalogRepository(item.repository) || !catalogCommit(item.commit) ||
+        !catalogDirectory(item.directory) || !digestValid(item.digest) ||
+        !catalogText(item.description, 512) || !catalogText(item.license, 128) ||
+        item.license == "" || catalogFilename(item) != filename {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(item)
+}
+
+fn decodeCatalogEntry(value String, filename String) Result<catalogEntry, registryError> {
+    const parsed = parseObject(value) else error { return .Err(error) }
+    var object = parsed
+    const item = catalogObject(&object, filename, "foundation.github.release/v1")
+    else error { return .Err(error) }
+    if object.Len() != 0 return .Err(.InvalidRequest)
+    .Ok(item)
+}
+
+fn encodeCatalogEntry(
+    item catalogEntry,
+    files u64,
+    yanked bool
+) Result<own json.Object, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.github.catalog-release/v1"))
+    else error { return .Err(error) }
+    setField(&object, "name", .Text(text.Copy(item.name))) else error { return .Err(error) }
+    setField(&object, "version", .Text(text.Copy(item.version))) else error { return .Err(error) }
+    setField(&object, "repository", .Text(text.Copy(item.repository)))
+    else error { return .Err(error) }
+    setField(&object, "commit", .Text(text.Copy(item.commit))) else error { return .Err(error) }
+    setField(&object, "directory", .Text(text.Copy(item.directory)))
+    else error { return .Err(error) }
+    setField(&object, "digest", .Text(text.Copy(item.digest))) else error { return .Err(error) }
+    setField(&object, "description", .Text(text.Copy(item.description)))
+    else error { return .Err(error) }
+    setField(&object, "license", .Text(text.Copy(item.license))) else error { return .Err(error) }
+    setField(&object, "files", .Number(formatU64(files))) else error { return .Err(error) }
+    setField(&object, "yanked", .Bool(yanked)) else error { return .Err(error) }
+    .Ok(object)
+}
+
+fn sameCatalogEntry(left catalogEntry, right catalogEntry) bool {
+    left.name == right.name && left.version == right.version &&
+        left.repository == right.repository &&
+        left.commit == right.commit && left.directory == right.directory &&
+        left.digest == right.digest && left.description == right.description &&
+        left.license == right.license
+}

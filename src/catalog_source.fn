@@ -1,0 +1,195 @@
+package foundation.registry
+
+import std.collections
+import std.fs
+import std.parse
+import std.path
+import std.process
+import std.text
+
+fn catalogLines(value String) own collections.List<String> {
+    const length = text.ByteLen(value)
+    var lines = collections.NewList<String>()
+    var start u64 = 0
+    var index u64 = 0
+    while index <= length {
+        if index == length || byteAt(value, index) == 10 {
+            var end = index
+            if end > start && byteAt(value, end - 1) == 13 { end -= 1 }
+            if end > start { lines.PushFront(slice(value, start, end)) }
+            start = index + 1
+        }
+        index += 1
+    }
+    lines
+}
+
+fn catalogGit(args [String], directory String) Result<String, registryError> {
+    var options = process.DefaultOptions()
+    options.WorkingDirectory = .Some(text.Copy(directory))
+    options.OutputLimit = 16777216
+    const result = process.Run("git", args, [
+            "GIT_CONFIG_NOSYSTEM=1",
+            "GIT_CONFIG_GLOBAL=/dev/null",
+            "GIT_TERMINAL_PROMPT=0",
+            "GIT_ALLOW_PROTOCOL=https",
+            "GIT_CONFIG_COUNT=2",
+            "GIT_CONFIG_KEY_0=credential.helper",
+            "GIT_CONFIG_VALUE_0=",
+            "GIT_CONFIG_KEY_1=core.autocrlf",
+            "GIT_CONFIG_VALUE_1=false"
+        ], $options) else { return .Err(.Storage) }
+    if result.ExitCode != 0 {
+        const message = result.StderrText() else { return .Err(.InvalidRequest) }
+        print(message)
+        return .Err(.InvalidRequest)
+    }
+    const source = result.StdoutText() else { return .Err(.InvalidRequest) }
+    .Ok(source)
+}
+
+fn catalogFirstLine(value String) Result<String, registryError> {
+    var lines = catalogLines(value)
+    match lines.PopFront() {
+        Some(line): if lines.IsEmpty() {.Ok(line) } else {.Err(.InvalidRequest) }
+        None: .Err(.InvalidRequest)
+    }
+}
+
+fn catalogTreeBlob(revision String, filename String) Result<String, registryError> {
+    const metadata = catalogGit(
+        ["--literal-pathspecs", "ls-tree", text.Copy(revision), "--", text.Copy(filename)], "."
+    ) else error { return .Err(error) }
+    if !text.StartsWith(metadata, "100644 blob ") return .Err(.InvalidRequest)
+    const location = revision + ":" + filename
+    const rawSize = catalogGit(["cat-file", "-s", text.Copy(location)], ".")
+    else error { return .Err(error) }
+    const sizeText = catalogFirstLine(rawSize) else error { return .Err(error) }
+    const size = parse.U64(sizeText) else { return .Err(.InvalidRequest) }
+    if size > 8192 return .Err(.InvalidRequest)
+    catalogGit(["cat-file", "blob", location], ".")
+}
+
+fn catalogTreeEntries(
+    revision String,
+    prefix String
+) Result<own collections.List<String>, registryError> {
+    const listed = catalogGit(
+        ["ls-tree", "-r", "--name-only", text.Copy(revision), "--", text.Copy(prefix)], "."
+    ) else error { return .Err(error) }
+    .Ok(catalogLines(listed))
+}
+
+fn catalogSourceSize(listed String) Result<void, registryError> {
+    var lines = catalogLines(listed)
+    if lines.IsEmpty() || lines.Len() > 8192 return .Err(.InvalidRequest)
+    var size u64 = 0
+    while !lines.IsEmpty() {
+        const line = requiredListValue(lines.PopFront())
+        if !text.StartsWith(line, "100644 blob ") && !text.StartsWith(line, "100755 blob ") {
+            return .Err(.InvalidRequest)
+        }
+        const tab = match text.Find(line, "\t") {
+            Some(value): value
+            None: { return .Err(.InvalidRequest) }
+        }
+        var first = tab
+        while first > 0 && asciiDigit(byteAt(line, first - 1)) { first -= 1 }
+        const bytes = parse.U64(slice(line, first, tab)) else { return .Err(.InvalidRequest) }
+        if bytes > 268435456 - size return .Err(.InvalidRequest)
+        size += bytes
+    }
+    .Ok
+}
+
+fn catalogFetch(item catalogEntry, checkout String) Result<void, registryError> {
+    const initialized = catalogGit(["init", "--quiet", "--template="], checkout)
+    else error { return .Err(error) }
+    discard initialized
+    const fetched = catalogGit([
+            "fetch", "--quiet", "--depth=1",
+            "https://github.com/" + item.repository + ".git", text.Copy(item.commit)
+        ], checkout) else error { return .Err(error) }
+    discard fetched
+    const revision = catalogGit(["rev-parse", "FETCH_HEAD"], checkout)
+    else error { return .Err(error) }
+    const head = catalogFirstLine(revision) else error { return .Err(error) }
+    if head != item.commit return .Err(.InvalidRequest)
+    const listed = catalogGit([
+            "--literal-pathspecs", "ls-tree", "-rl", "FETCH_HEAD", "--", text.Copy(item.directory)
+        ], checkout) else error { return .Err(error) }
+    catalogSourceSize(listed) else error { return .Err(error) }
+    const updated = catalogGit(["checkout", "--quiet", "--detach", "FETCH_HEAD"], checkout)
+    else error { return .Err(error) }
+    discard updated
+    .Ok
+}
+
+fn catalogReport(
+    item catalogEntry,
+    report String
+) Result<u64, registryError> {
+    const digest = digestFromSnapshot(report) else error { return .Err(error) }
+    if digest != item.digest return .Err(.InvalidRequest)
+    var lines = catalogLines(report)
+    var hasName = false
+    var hasVersion = false
+    var count u64 = 0
+    while !lines.IsEmpty() {
+        const line = requiredListValue(lines.PopFront())
+        if line == "name " + item.name { hasName = true }
+        if line == "version " + item.version { hasVersion = true }
+        if text.StartsWith(line, "files ") {
+            const parsed = parse.U64(slice(line, 6, text.ByteLen(line))) else {
+                return .Err(.Compiler)
+            }
+            count = parsed
+        }
+    }
+    if !hasName || !hasVersion || count == 0 || count > 8192 {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(count)
+}
+
+fn catalogSnapshot(
+    compiler String,
+    item catalogEntry,
+    work String,
+    destination String
+) Result<u64, registryError> {
+    const checkout = fs.CreateTempDirectory(work, "source-")
+    else { return .Err(.Storage) }
+    const result = catalogDownload(compiler, item, checkout, destination)
+    discard fs.RemoveTree(checkout, 262144, 128)
+    result
+}
+
+fn catalogDownload(
+    compiler String,
+    item catalogEntry,
+    checkout String,
+    destination String
+) Result<u64, registryError> {
+    catalogFetch(item, checkout) else error { return .Err(error) }
+    const source = path.Join(checkout, item.directory)
+    const report = compilerRun(compiler, ["package", "snapshot", source,
+            "-o", text.Copy(destination)]) else error { return .Err(error) }
+    catalogReport(item, report)
+}
+
+fn catalogDocument(
+    compiler String,
+    work String,
+    project String,
+    output String
+) Result<void, registryError> {
+    verifyTarget(compiler, work, project, "linux") else error { return .Err(error) }
+    const generated = compilerRun(compiler, ["documentation", text.Copy(project),
+            "-o", text.Copy(output), "--target", "linux"]) else error { return .Err(error) }
+    discard generated
+    verifyTarget(compiler, work, project, "macos") else error { return .Err(error) }
+    verifyTarget(compiler, work, project, "windows") else error { return .Err(error) }
+    fs.RemoveFile(path.Join(project, "foundation.lock")) else { return .Err(.Storage) }
+    .Ok
+}

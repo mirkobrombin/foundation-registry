@@ -1,0 +1,37 @@
+package foundation.registry
+
+test "catalog records pin the source commit and package identity" {
+    const value = "{\"schema\":\"foundation.github.release/v1\"," +
+        "\"name\":\"sample.package\",\"version\":\"1.0.0\",\"repository\":\"owner/project\"," +
+        "\"commit\":\"0123456789abcdef0123456789abcdef01234567\"," +
+        "\"directory\":\"packages/sample\"," +
+        "\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"," +
+        "\"description\":\"Sample package\",\"license\":\"MIT\"}"
+    const item = decodeCatalogEntry(value, "index/sample.package/1.0.0.json") else {
+        fail("valid index record rejected")
+    }
+    expect(item.repository == "owner/project")
+    expect(item.directory == "packages/sample")
+    match decodeCatalogEntry(value, "index/other.package/1.0.0.json") {
+        Err(error): { discard error }
+        Ok(other): { discard other fail("record accepted under another package name") }
+    }
+    expect(!catalogCommit("main"))
+    expect(!catalogDirectory("packages/../sample"))
+    expect(!catalogDirectory("packages/.Git"))
+    expect(!catalogRepository("https://example.org/owner/project"))
+}
+
+test "catalog limits source size and rejects non-blob revisions" {
+    catalogSourceSize("100644 blob first      1\tsrc/main.fn\n") else {
+        fail("regular source was rejected")
+    }
+    match catalogSourceSize("120000 blob first      1\tsrc/main.fn\n") {
+        Err(error): { discard error }
+        Ok: fail("symbolic link accepted")
+    }
+    match catalogSourceSize("100644 blob first      268435457\tsrc/main.fn\n") {
+        Err(error): { discard error }
+        Ok: fail("oversized source accepted")
+    }
+}
