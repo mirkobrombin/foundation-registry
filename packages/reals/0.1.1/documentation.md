@@ -1,0 +1,108 @@
+# Foundation API Reference
+
+## Package `reals`
+
+### Functions
+
+#### `Abs`
+
+Returns a number without its sign.
+
+```foundation
+fn Abs(value f64) f64
+```
+
+#### `Clamped`
+
+Returns a number kept between two bounds.
+
+```foundation
+fn Clamped(value f64, low f64, high f64) f64
+```
+
+#### `Exp`
+
+Returns e raised to a power.
+
+```foundation
+fn Exp(power f64) f64
+```
+
+#### `Fixed`
+
+Writes a number with a fixed count of digits after the point, at most
+17. A number that is infinite or not a number gives an empty text.
+
+```foundation
+fn Fixed(value f64, decimals u32) String
+```
+
+#### `Floor`
+
+Returns the largest whole number that is not above the value.
+
+```foundation
+fn Floor(value f64) f64
+```
+
+#### `Larger`
+
+Returns the larger of two numbers.
+
+```foundation
+fn Larger(left f64, right f64) f64
+```
+
+#### `Of`
+
+Returns a whole number as a real one. Past 2 to the 53rd it is the
+nearest real number, not the same one.
+
+```foundation
+fn Of(value i64) f64
+```
+
+#### `OfUnsigned`
+
+Returns an unsigned whole number as a real one, with the same limit as
+`Of`.
+
+```foundation
+fn OfUnsigned(value u64) f64
+```
+
+#### `Rounded`
+
+Returns the nearest whole number, a half going away from zero.
+
+```foundation
+fn Rounded(value f64) f64
+```
+
+#### `Shortest`
+
+Writes a number with the fewest digits that read back as the same
+number, the way JSON carries it: `0.1`, `97.5`, `1e+21`. A number that
+is infinite or not a number gives an empty text.
+
+```foundation
+fn Shortest(value f64) String
+```
+
+#### `Smaller`
+
+Returns the smaller of two numbers.
+
+```foundation
+fn Smaller(left f64, right f64) f64
+```
+
+#### `Whole`
+
+Returns the whole part of a number, what follows the point dropped. A
+number too large for 64 bits gives the nearest one that fits, and one
+that is not a number gives 0.
+
+```foundation
+fn Whole(value f64) i64
+```
