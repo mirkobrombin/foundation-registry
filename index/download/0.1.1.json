@@ -1,0 +1,1 @@
+{"commit":"81603b815d6552df57f127962da32fc92d66dc2c","description":"Resumable HTTPS downloads for Foundation programs on Linux.","digest":"sha256:2a7e31422dd0624397eae27b3eb96826f61266a691254008a1690c5008d72964","directory":".","license":"MIT OR Apache-2.0","name":"download","repository":"mirkobrombin/foundation-download","schema":"foundation.github.release/v1","version":"0.1.1"}
