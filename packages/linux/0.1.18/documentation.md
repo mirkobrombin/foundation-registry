@@ -1,0 +1,1996 @@
+# Foundation API Reference
+
+## Package `linux`
+
+### Types
+
+#### `Accepted`
+
+A connection taken from a listening socket.
+
+```foundation
+struct Accepted
+```
+
+Fields:
+
+- `Descriptor i32`
+
+  Holds the descriptor of the connection, to read, write and close.
+- `Peer Peer`
+
+  Tells who connected.
+
+#### `Arrived`
+
+A signal taken from a watch.
+
+```foundation
+struct Arrived
+```
+
+Fields:
+
+- `Number i32`
+
+  Holds the signal number; zero means none was waiting.
+- `Sender i32`
+
+  Identifies the process that sent it, when the kernel knows.
+
+#### `Change`
+
+One thing that happened to a watched path.
+
+```foundation
+struct Change
+```
+
+Fields:
+
+- `Watch i32`
+
+  Names the watch it belongs to.
+- `Events u32`
+
+  Holds the events, added together.
+- `Name String`
+
+  Names the file inside a watched directory; empty for the path itself.
+- `Next u64`
+
+  Holds the offset of the change that follows in the same read.
+
+##### Methods
+
+###### `Has`
+
+Reports whether the change includes an event.
+
+```foundation
+fn Has(self, event u32) bool
+```
+
+#### `Datagram`
+
+One datagram and who sent it.
+
+```foundation
+struct Datagram
+```
+
+Fields:
+
+- `Data own Bytes`
+
+  Holds what was sent.
+- `Sender Peer`
+
+  Tells who sent it.
+
+#### `DeviceEvent`
+
+What `DeviceWatch.Next` found.
+
+```foundation
+struct DeviceEvent
+```
+
+Fields:
+
+- `Properties String`
+
+  Holds the properties of the device as `NAME=value` lines, such as
+  `ACTION=add` and `SUBSYSTEM=usb`.
+- `Found bool`
+
+  Tells that an event was taken; false when none was waiting.
+- `Lost bool`
+
+  Tells that the kernel dropped events because they were not taken
+  in time: look at the devices again instead of trusting the events.
+- `Broken bool`
+
+  Tells that the socket is of no use any more.
+
+#### `DeviceWatch`
+
+A watch on the events of some devices. Where a device manager runs,
+the events are the ones it announces once a device is set up, and the
+kernel drops the others before they wake the program; elsewhere they
+are the kernel's own.
+
+```foundation
+struct DeviceWatch
+```
+
+Fields:
+
+- `Descriptor i32`
+
+  Holds the descriptor to wait on.
+
+##### Methods
+
+###### `Close`
+
+Stops watching.
+
+```foundation
+fn Close(&self) void
+```
+
+###### `Managed`
+
+Tells that the events come from a device manager, with the kernel
+doing the choosing.
+
+```foundation
+fn Managed(self) bool
+```
+
+###### `Next`
+
+Takes the next event, without waiting.
+
+```foundation
+fn Next(self) DeviceEvent
+```
+
+#### `Ended`
+
+How a child process ended.
+
+```foundation
+struct Ended
+```
+
+Fields:
+
+- `Process i32`
+
+  Identifies the process; zero means no child has ended.
+- `Code i32`
+
+  Holds the exit status of a program that ended by itself.
+- `Signal i32`
+
+  Holds the signal that ended the program, or zero.
+
+##### Methods
+
+###### `Any`
+
+Reports whether a child was collected.
+
+```foundation
+fn Any(self) bool
+```
+
+###### `Clean`
+
+Reports whether the program ended by itself with status zero.
+
+```foundation
+fn Clean(self) bool
+```
+
+###### `Signaled`
+
+Reports whether a signal ended the program.
+
+```foundation
+fn Signaled(self) bool
+```
+
+#### `File`
+
+An open file or device, closed when its owner goes away.
+
+```foundation
+struct File
+```
+
+##### Methods
+
+###### `Control`
+
+Sends a control request whose argument is a structure in memory.
+
+The structure starts with `payload` and is zero-filled up to `size`
+bytes; what the kernel left in it comes back.
+
+```foundation
+fn Control(self, request u64, payload Bytes, size u64) Result<own Bytes, Error>
+```
+
+###### `ControlValue`
+
+Sends a control request that passes one integer and returns one.
+
+```foundation
+fn ControlValue(self, request u64, value u64) Result<i64, Error>
+```
+
+###### `Descriptor`
+
+Returns the kernel descriptor, for requests that name another file.
+
+```foundation
+fn Descriptor(self) i32
+```
+
+#### `FileStatus`
+
+What the kernel reports about one file.
+
+```foundation
+struct FileStatus
+```
+
+Fields:
+
+- `Mode u32`
+
+  Holds the type and permission bits.
+- `Size u64`
+
+  Counts the bytes of a regular file.
+- `Device u64`
+
+  Identifies the file system the file lives on.
+- `Major u32`
+
+  Holds the major number of a device node.
+- `Minor u32`
+
+  Holds the minor number of a device node.
+
+##### Methods
+
+###### `IsBlockDevice`
+
+Reports whether this is a block device node.
+
+```foundation
+fn IsBlockDevice(self) bool
+```
+
+###### `IsCharacterDevice`
+
+Reports whether this is a character device node.
+
+```foundation
+fn IsCharacterDevice(self) bool
+```
+
+###### `IsDirectory`
+
+Reports whether this is a directory.
+
+```foundation
+fn IsDirectory(self) bool
+```
+
+###### `IsExecutable`
+
+Reports whether any execute permission bit is set.
+
+```foundation
+fn IsExecutable(self) bool
+```
+
+###### `IsRegular`
+
+Reports whether this is a regular file.
+
+```foundation
+fn IsRegular(self) bool
+```
+
+###### `IsSymbolicLink`
+
+Reports whether this is a symbolic link; only `LinkStatus` can see one.
+
+```foundation
+fn IsSymbolicLink(self) bool
+```
+
+#### `Finished`
+
+What a program left when it ended.
+
+```foundation
+struct Finished
+```
+
+Fields:
+
+- `ExitCode i32`
+
+  Holds the exit status, or 128 plus the signal that ended the program.
+- `Output own Bytes`
+
+  Holds standard output followed by standard error, up to the limit.
+
+#### `LocalTime`
+
+A moment as a clock and a calendar show it in the time zone of the
+system.
+
+```foundation
+struct LocalTime
+```
+
+Fields:
+
+- `Year i64`
+
+  Holds the year in full, as in 2026.
+- `Month i64`
+
+  Counts from 1 for January.
+- `Day i64`
+
+  Counts the day of the month from 1.
+- `Hour i64`
+
+  Counts the hour from 0 to 23.
+- `Minute i64`
+
+  Counts the minute from 0 to 59.
+- `Second i64`
+
+  Counts the second from 0 to 59.
+- `Weekday i64`
+
+  Counts from 0 for Sunday.
+- `Offset i64`
+
+  Holds how many seconds local time is ahead of UTC.
+
+#### `Ownership`
+
+Who owns a file.
+
+```foundation
+struct Ownership
+```
+
+Fields:
+
+- `User u32`
+
+  Holds the id of the owning user.
+- `Group u32`
+
+  Holds the id of the owning group.
+
+#### `Peer`
+
+Who is at the other end of a Unix socket.
+
+```foundation
+struct Peer
+```
+
+Fields:
+
+- `Known bool`
+
+  Tells whether the kernel named the peer at all.
+- `Process i32`
+
+  Holds its process id.
+- `User u32`
+
+  Holds the numeric id of its user.
+- `Group u32`
+
+  Holds the numeric id of its group.
+
+#### `PipeEnds`
+
+The two ends of a pipe: what is written to `Writer` is read from
+`Reader`.
+
+```foundation
+struct PipeEnds
+```
+
+Fields:
+
+- `Reader i32`
+
+  Holds the descriptor to read from.
+- `Writer i32`
+
+  Holds the descriptor to write to.
+
+#### `Poller`
+
+Watches descriptors and tells which one has something to read. It is
+closed when its owner goes away.
+
+```foundation
+struct Poller
+```
+
+##### Methods
+
+###### `Forget`
+
+Stops watching a descriptor. Do it before closing the descriptor.
+
+```foundation
+fn Forget(self, descriptor i32) Result<void, Error>
+```
+
+###### `Wait`
+
+Waits until a watched descriptor is ready, at most the given number
+of milliseconds; a negative number waits without limit.
+
+A descriptor stays ready until it is read, so each call reports one.
+
+```foundation
+fn Wait(self, milliseconds i64) Result<Ready, Error>
+```
+
+###### `Watch`
+
+Starts watching a descriptor; `token` comes back when it is ready.
+
+```foundation
+fn Watch(self, descriptor i32, token u64) Result<void, Error>
+```
+
+###### `WatchUrgent`
+
+Starts watching a descriptor for an exceptional condition instead of
+data, as a memory pressure trigger raises.
+
+```foundation
+fn WatchUrgent(self, descriptor i32, token u64) Result<void, Error>
+```
+
+#### `Program`
+
+A program to start and the surroundings it starts in.
+
+```foundation
+struct Program
+```
+
+Fields:
+
+- `Path String`
+
+  Names the executable file.
+- `Arguments String`
+
+  Holds the whole argument vector, program name first, with a NUL byte
+  after every entry.
+- `Environment String`
+
+  Holds the environment as `NAME=value` entries, a NUL byte after each.
+- `Directory String`
+
+  Names the directory to start in; empty keeps the current one.
+- `Input i32`
+
+  Gives the descriptor that becomes standard input; a negative one
+  stands for `/dev/null`.
+- `Output i32`
+
+  Gives the descriptor that becomes standard output, likewise.
+- `Error i32`
+
+  Gives the descriptor that becomes standard error, likewise.
+- `Cgroup i32`
+
+  Gives the descriptor of a cgroup directory to start the program in,
+  or a negative number to start it beside its parent.
+- `NewSession bool`
+
+  Tells to make the program the leader of a session of its own.
+- `HasIdentity bool`
+
+  Tells to run as `User` and `Group` instead of the caller, with the
+  supplementary groups listed in `Groups` as numbers between spaces.
+- `User u32`
+
+  Holds the numeric id of the user to run as.
+- `Group u32`
+
+  Holds the numeric id of the group to run as.
+- `Groups String`
+
+  Lists the supplementary groups as numbers between spaces.
+- `Passed String`
+
+  Lists the descriptors, as numbers between spaces, that the program
+  finds from descriptor 3 on. They are announced in `LISTEN_PID`,
+  `LISTEN_FDS` and `LISTEN_FDNAMES`, the last holding `PassedNames`.
+- `PassedNames String`
+
+  Names the passed descriptors, with a colon between the names.
+- `HasNice bool`
+
+  Tells to run at `Nice` instead of the caller's niceness.
+- `Nice i32`
+
+  Holds the niceness to run at, from -20 to 19.
+- `Policy i32`
+
+  Gives the scheduling policy; a negative one keeps the caller's.
+- `Priority i32`
+
+  Holds the priority that goes with the scheduling policy.
+- `IOPriority i32`
+
+  Gives the I/O priority value; a negative one keeps the caller's.
+
+#### `Ready`
+
+What a poller found.
+
+```foundation
+struct Ready
+```
+
+Fields:
+
+- `Token u64`
+
+  Holds the token the descriptor was watched with.
+- `TimedOut bool`
+
+  Tells that the time ran out with nothing to report.
+- `Closed bool`
+
+  Tells that the other side went away and nothing is left to read.
+
+#### `Socket`
+
+A datagram socket of a kind the standard library does not open: a Unix
+one, a packet one bound to an interface, or a route netlink one. It is
+closed when its owner goes away.
+
+```foundation
+struct Socket
+```
+
+##### Methods
+
+###### `Receive`
+
+Waits up to the given milliseconds for one datagram and returns at
+most limit bytes of it. No datagram in time is reported as an error
+that `TimedOut` recognizes.
+
+```foundation
+fn Receive(self, limit u64, milliseconds u64) Result<own Bytes, Error>
+```
+
+###### `Send`
+
+Sends one datagram: to the peer of a Unix socket, to the kernel on a
+route socket, to every station of the interface on a packet socket.
+
+```foundation
+fn Send(self, data Bytes) Result<void, Error>
+```
+
+#### `Space`
+
+How much room a file system has.
+
+```foundation
+struct Space
+```
+
+Fields:
+
+- `Total u64`
+
+  Holds its whole size in bytes.
+- `Free u64`
+
+  Holds the bytes an ordinary user may still fill.
+
+#### `Tool`
+
+A tool to run and wait for.
+
+```foundation
+struct Tool
+```
+
+Fields:
+
+- `Program String`
+
+  Names the program: a path, or a bare name looked up in PATH.
+- `Arguments String`
+
+  Holds the whole argument vector, program name first, with a NUL
+  byte after every entry.
+- `Environment String`
+
+  Holds the environment the tool starts in, as `NAME=value` entries
+  with a NUL byte after each; empty gives it the one of this program.
+- `Input String`
+
+  Holds what the tool reads from its standard input.
+- `Limit u64`
+
+  Limits the bytes kept of each of what it prints; the rest is read
+  and dropped.
+- `Timeout u64`
+
+  Limits how long it may run, in milliseconds; 0 sets no limit. A
+  tool that runs longer is killed.
+- `Split bool`
+
+  Keeps standard error apart from standard output.
+
+#### `ToolEnd`
+
+What a tool left when it ended.
+
+```foundation
+struct ToolEnd
+```
+
+Fields:
+
+- `ExitCode i32`
+
+  Holds the exit status, or 128 plus the signal that ended the tool.
+- `Output String`
+
+  Holds what it printed: standard output, followed by standard error
+  unless that was kept apart. Bytes that are not text read `?`.
+- `Errors String`
+
+  Holds standard error when it was kept apart.
+- `TimedOut bool`
+
+  Tells that the tool ran out of time and was killed.
+
+##### Methods
+
+###### `Succeeded`
+
+Reports whether the tool ended in time with status zero.
+
+```foundation
+fn Succeeded(self) bool
+```
+
+### Enums
+
+#### `Access`
+
+Tells how a file or device is opened.
+
+```foundation
+enum Access
+```
+
+Variants:
+
+- `Read`
+
+  Open for reading only.
+- `ReadWrite`
+
+  Open for reading and writing.
+
+#### `Error`
+
+Tells why the kernel refused an operation.
+
+```foundation
+enum Error
+```
+
+Variants:
+
+- `NotFound`
+
+  The path or device does not exist.
+- `Permission`
+
+  The caller may not do this.
+- `Busy`
+
+  The target is in use.
+- `Exists`
+
+  The target already exists.
+- `Invalid`
+
+  An argument was not acceptable.
+- `NoDevice`
+
+  The device is not there or not ready.
+- `NoMedium`
+
+  The drive holds no medium.
+- `Other(code i32)`
+
+  Any other failure, with its errno value.
+
+### Functions
+
+#### `Accept`
+
+Takes one waiting connection from a listening descriptor.
+
+```foundation
+fn Accept(descriptor i32) Result<Accepted, Error>
+```
+
+#### `AdoptOrphans`
+
+Makes this process the parent of every descendant whose own parent
+ends, so that it can collect them.
+
+```foundation
+fn AdoptOrphans() Result<void, Error>
+```
+
+#### `Alive`
+
+Reports whether a process id names a process.
+
+```foundation
+fn Alive(process i32) bool
+```
+
+#### `BindInternet`
+
+Binds a UDP socket the way `ListenInternet` binds a TCP one.
+
+```foundation
+fn BindInternet(where String) Result<i32, Error>
+```
+
+#### `BindLocal`
+
+Binds a Unix datagram socket to a path or an abstract name and returns
+the descriptor.
+
+```foundation
+fn BindLocal(path String) Result<i32, Error>
+```
+
+#### `BindMount`
+
+Mount flag: make a directory tree visible at a second place.
+
+```foundation
+fn BindMount() u64
+```
+
+#### `BroadcastUevent`
+
+Announces a device to the programs that listen through libudev. The
+body holds `NAME=value` lines and the tags are listed with a NUL byte
+after each. Nobody listening is not an error.
+
+```foundation
+fn BroadcastUevent(descriptor i32, body String, subsystem String, kind String, tags String) Result<void, Error>
+```
+
+#### `ChangeAt`
+
+Returns the change that starts at an offset of what was read from a
+watcher, or nothing when no whole change is left there.
+
+```foundation
+fn ChangeAt(data Bytes, offset u64) Option<Change>
+```
+
+#### `ChangeDescriptorMode`
+
+Sets the permission bits of the file behind a descriptor.
+
+```foundation
+fn ChangeDescriptorMode(descriptor i32, mode u32) Result<void, Error>
+```
+
+#### `ChangeDescriptorOwner`
+
+Gives the file behind a descriptor to a user and a group; a negative
+number keeps the one it has.
+
+```foundation
+fn ChangeDescriptorOwner(descriptor i32, user i64, group i64) Result<void, Error>
+```
+
+#### `ChangeDirectory`
+
+Makes path the working directory of this process.
+
+```foundation
+fn ChangeDirectory(path String) Result<void, Error>
+```
+
+#### `ChangeLinkOwner`
+
+Changes the owner and the group of a path itself: for a symbolic link,
+the link and not what it points at. A value of -1 leaves that one as it
+is.
+
+```foundation
+fn ChangeLinkOwner(path String, user i64, group i64) Result<void, Error>
+```
+
+#### `ChangeMode`
+
+Sets the permission bits of a file.
+
+```foundation
+fn ChangeMode(path String, mode u32) Result<void, Error>
+```
+
+#### `ChangeOwner`
+
+Changes the owner and the group of a file. A value of -1 leaves that one
+as it is.
+
+```foundation
+fn ChangeOwner(path String, user i64, group i64) Result<void, Error>
+```
+
+#### `ChangeRoot`
+
+Makes path the root directory of this process.
+
+```foundation
+fn ChangeRoot(path String) Result<void, Error>
+```
+
+#### `ClearImmutable`
+
+Clears the immutable attribute of a file, which efivarfs sets on every
+variable. A file that does not exist is reported as `NotFound`.
+
+```foundation
+fn ClearImmutable(path String) Result<void, Error>
+```
+
+#### `ClockMicroseconds`
+
+Returns the time in microseconds since 1970 UTC, or 0 when the clock
+cannot be read.
+
+```foundation
+fn ClockMicroseconds() u64
+```
+
+#### `CloseDescriptor`
+
+Closes a descriptor opened by this package.
+
+```foundation
+fn CloseDescriptor(descriptor i32) void
+```
+
+#### `ConnectLocal`
+
+Connects to a Unix socket somebody listens on, at a path or an abstract
+name, and returns the descriptor.
+
+Reads and writes on it wait, but each gives up with `NothingYet` after
+the given number of milliseconds; zero waits without limit.
+
+```foundation
+fn ConnectLocal(path String, milliseconds u64) Result<i32, Error>
+```
+
+#### `CopyFile`
+
+Copies the bytes of a file into another, which is created or emptied
+first and given a mode.
+
+```foundation
+fn CopyFile(from String, to String, mode u32) Result<void, Error>
+```
+
+#### `CopySome`
+
+Copies up to limit bytes from one open file to the other and returns
+how many went across; none means the first one ended. Calling it in a
+loop copies a large file while telling how far it got.
+
+```foundation
+fn CopySome(from i32, to i32, limit u64) Result<u64, Error>
+```
+
+#### `Created`
+
+Event: a file was created in a watched directory.
+
+```foundation
+fn Created() u32
+```
+
+#### `Describe`
+
+Describes an error in a few words for a log line.
+
+```foundation
+fn Describe(error Error) String
+```
+
+#### `DescriptorSize`
+
+Returns the size in bytes of the file behind a descriptor.
+
+```foundation
+fn DescriptorSize(descriptor i32) Result<u64, Error>
+```
+
+#### `Detach`
+
+Unmount flag: detach now and clean up when the mount is no longer busy.
+
+```foundation
+fn Detach() i32
+```
+
+#### `DoNotWait`
+
+Makes reads of a descriptor return at once when nothing is there.
+
+```foundation
+fn DoNotWait(descriptor i32) Result<void, Error>
+```
+
+#### `Empty`
+
+Empties the file behind a descriptor and goes back to its start.
+
+```foundation
+fn Empty(descriptor i32) Result<void, Error>
+```
+
+#### `EncodeUevent`
+
+Returns the message `BroadcastUevent` sends, for a program that wants
+to look at it.
+
+```foundation
+fn EncodeUevent(body String, subsystem String, kind String, tags String) Result<own Bytes, Error>
+```
+
+#### `End`
+
+Ends a process at once and takes its memory back without waiting for it
+to be collected.
+
+```foundation
+fn End(process i32) Result<void, Error>
+```
+
+#### `Execute`
+
+Replaces this process with a program.
+
+`arguments` is the whole argument vector, program name first, with a NUL
+byte after every entry. The call returns only when it failed.
+
+```foundation
+fn Execute(path String, arguments String) Error
+```
+
+#### `FilesystemMagic`
+
+Returns the magic number of the file system that holds path.
+
+```foundation
+fn FilesystemMagic(path String) Result<u64, Error>
+```
+
+#### `FindProgram`
+
+Returns the file a program name stands for: the first one in PATH that
+can be run, or the name itself when it holds a slash. Nothing when
+there is none.
+
+```foundation
+fn FindProgram(name String) String
+```
+
+#### `FreeSpace`
+
+Returns the bytes an unprivileged process may still write under a path.
+
+```foundation
+fn FreeSpace(path String) Result<u64, Error>
+```
+
+#### `HardLink`
+
+Gives the file at source a second name, path, on the same file system.
+
+```foundation
+fn HardLink(source String, path String) Result<void, Error>
+```
+
+#### `HoldTermination`
+
+Keeps SIGTERM and SIGINT from ending the process until a task waits for
+them.
+
+Call it at the start of `main`, before the first `spawn`: threads created
+later inherit the blocked signals, so only `WaitTermination` sees them.
+
+```foundation
+fn HoldTermination() bool
+```
+
+#### `HostName`
+
+Returns the name the kernel knows this machine by, or nothing when it
+cannot be read.
+
+```foundation
+fn HostName() String
+```
+
+#### `IdlePriority`
+
+Makes this process the last to get the processor and the disk, for work
+that must not slow anything else down.
+
+```foundation
+fn IdlePriority() void
+```
+
+#### `InvokedAs`
+
+Returns the name this program was started under, as its caller wrote
+it. A program installed under several names tells by it which one was
+meant.
+
+```foundation
+fn InvokedAs() String
+```
+
+#### `KeepCtrlAltDel`
+
+Makes Ctrl+Alt+Del send a signal to the first process instead of
+restarting the machine at once.
+
+```foundation
+fn KeepCtrlAltDel() Result<void, Error>
+```
+
+#### `KernelLog`
+
+Returns the end of the kernel log, at most limit bytes, as ASCII.
+
+```foundation
+fn KernelLog(limit u64) String
+```
+
+#### `KernelName`
+
+Returns the name of the running kernel, as `uname -s` prints it.
+
+```foundation
+fn KernelName() String
+```
+
+#### `KernelRelease`
+
+Returns the release of the running kernel, as `uname -r` prints it.
+
+```foundation
+fn KernelRelease() String
+```
+
+#### `KernelVersion`
+
+Returns the build of the running kernel, as `uname -v` prints it.
+
+```foundation
+fn KernelVersion() String
+```
+
+#### `LinkStatus`
+
+Reports on the path itself, without following a final symbolic link.
+
+```foundation
+fn LinkStatus(path String) Result<FileStatus, Error>
+```
+
+#### `ListenInternet`
+
+Listens for TCP connections on `host:port`, `[address]:port` or, for
+every address of the machine, `:port`, and returns the descriptor.
+
+```foundation
+fn ListenInternet(where String) Result<i32, Error>
+```
+
+#### `ListenLocal`
+
+Listens for connections on a Unix socket at a path, or on an abstract
+name written with a leading `@`, and returns the descriptor.
+
+The descriptor does not wait: `Accept` reports `NothingYet` when nobody is
+connecting, so watch it with a `Poller`.
+
+```foundation
+fn ListenLocal(path String) Result<i32, Error>
+```
+
+#### `ListenLocalPackets`
+
+Listens on a Unix socket that carries whole messages in order, at a
+path or an abstract name, and returns the descriptor. It does not
+wait, like the one of `ListenLocal`.
+
+```foundation
+fn ListenLocalPackets(path String) Result<i32, Error>
+```
+
+#### `ListenUevents`
+
+Opens the socket the kernel announces devices on and returns its
+descriptor. It does not wait: watch it with a `Poller` and take the
+events with `NextUevent`.
+
+```foundation
+fn ListenUevents() Result<i32, Error>
+```
+
+#### `LoadModule`
+
+Loads a kernel module from its file.
+
+A module that is already loaded is reported as `Exists`.
+
+```foundation
+fn LoadModule(path String, parameters String) Result<void, Error>
+```
+
+#### `LocalDatagram`
+
+Opens a Unix datagram socket bound to a path of its own and connected to
+the path of a peer, as control sockets of daemons expect.
+
+```foundation
+fn LocalDatagram(path String, peer String) Result<own Socket, Error>
+```
+
+#### `LocalDatagramTo`
+
+Opens a Unix datagram socket with no name of its own, connected to the
+path of a peer that only listens.
+
+```foundation
+fn LocalDatagramTo(peer String) Result<own Socket, Error>
+```
+
+#### `LocalStamp`
+
+Returns the time, in seconds since 1970 UTC, a local date and clock stand
+for. A day past the end of its month, or a month past December, counts
+on into the next.
+
+```foundation
+fn LocalStamp(year i64, month i64, day i64, hour i64, minute i64, second i64) Result<i64, Error>
+```
+
+#### `LocalTimeOf`
+
+Breaks a time, in seconds since 1970 UTC, down in the time zone of the
+system.
+
+```foundation
+fn LocalTimeOf(seconds i64) Result<LocalTime, Error>
+```
+
+#### `LockMemory`
+
+Keeps every page of this process in memory, now and later.
+
+```foundation
+fn LockMemory() Result<void, Error>
+```
+
+#### `LockMemoryOnDemand`
+
+Keeps in memory every page of this process from the moment it is first
+touched, without bringing in the pages it never uses.
+
+```foundation
+fn LockMemoryOnDemand() Result<void, Error>
+```
+
+#### `Machine`
+
+Returns the hardware name of the machine, as `uname -m` prints it.
+
+```foundation
+fn Machine() String
+```
+
+#### `MakeBlockDevice`
+
+Creates a block device node.
+
+```foundation
+fn MakeBlockDevice(path String, permissions u32, major u32, minor u32) Result<void, Error>
+```
+
+#### `MakeCharacterDevice`
+
+Creates a character device node.
+
+```foundation
+fn MakeCharacterDevice(path String, permissions u32, major u32, minor u32) Result<void, Error>
+```
+
+#### `MaxRange`
+
+Largest range `ReadRange` returns in one call.
+
+```foundation
+fn MaxRange() u64
+```
+
+#### `Modified`
+
+Event: something was written to a watched file.
+
+```foundation
+fn Modified() u32
+```
+
+#### `MonotonicMicroseconds`
+
+Returns the microseconds since the machine started, as the clock that
+never goes back counts them.
+
+```foundation
+fn MonotonicMicroseconds() u64
+```
+
+#### `Mount`
+
+Mounts a file system; empty `kind` and `data` are passed as absent.
+
+```foundation
+fn Mount(source String, target String, kind String, flags u64, data String) Result<void, Error>
+```
+
+#### `MoveMount`
+
+Mount flag: move a mount to another place.
+
+```foundation
+fn MoveMount() u64
+```
+
+#### `MovedIn`
+
+Event: a file was moved into a watched directory.
+
+```foundation
+fn MovedIn() u32
+```
+
+#### `NVMeHealthLog`
+
+Reads the 512 byte health log of an NVMe controller such as /dev/nvme0.
+
+```foundation
+fn NVMeHealthLog(controller String) Result<own Bytes, Error>
+```
+
+#### `NewPoller`
+
+Creates a poller that watches nothing yet.
+
+```foundation
+fn NewPoller() Result<own Poller, Error>
+```
+
+#### `NewProgram`
+
+Describes a program that starts in the caller's own surroundings, with
+no standard streams.
+
+```foundation
+fn NewProgram(path String, arguments String) Program
+```
+
+#### `NewTool`
+
+Describes a tool that reads nothing, may print a megabyte and may run
+for as long as it takes.
+
+```foundation
+fn NewTool(program String, arguments String) Tool
+```
+
+#### `NewWatcher`
+
+Opens a watcher of files and directories and returns its descriptor.
+Reads of it never wait; give it to a `Poller` to learn when to read.
+
+```foundation
+fn NewWatcher() Result<i32, Error>
+```
+
+#### `NextSignal`
+
+Takes one signal that arrived on a watch, without waiting.
+
+```foundation
+fn NextSignal(descriptor i32) Result<Arrived, Error>
+```
+
+#### `NextUevent`
+
+Takes one event the kernel sent: `action@path`, then `NAME=value`
+lines, a NUL byte after each. Messages that do not come from the
+kernel are passed over. `NothingYet` tells the error of an empty
+socket.
+
+```foundation
+fn NextUevent(descriptor i32) Result<String, Error>
+```
+
+#### `NoDevices`
+
+Mount flag: do not interpret device nodes.
+
+```foundation
+fn NoDevices() u64
+```
+
+#### `NoExecute`
+
+Mount flag: do not allow programs to run.
+
+```foundation
+fn NoExecute() u64
+```
+
+#### `NoSetUser`
+
+Mount flag: ignore set-user-ID bits.
+
+```foundation
+fn NoSetUser() u64
+```
+
+#### `NothingYet`
+
+Reports whether an error means that nothing is there to read yet.
+
+```foundation
+fn NothingYet(error Error) bool
+```
+
+#### `Open`
+
+Opens a file or device.
+
+```foundation
+fn Open(path String, access Access) Result<own File, Error>
+```
+
+#### `OpenDirectory`
+
+Opens a directory and returns its descriptor, as `Program.Cgroup` takes.
+
+```foundation
+fn OpenDirectory(path String) Result<i32, Error>
+```
+
+#### `OpenToAppend`
+
+Opens a file to add to its end, creating it, and returns its descriptor.
+
+```foundation
+fn OpenToAppend(path String) Result<i32, Error>
+```
+
+#### `OpenToRead`
+
+Opens a file to read and returns its descriptor.
+
+```foundation
+fn OpenToRead(path String) Result<i32, Error>
+```
+
+#### `OpenToReplace`
+
+Opens a file to write it anew, emptied or created, and returns its
+descriptor.
+
+```foundation
+fn OpenToReplace(path String) Result<i32, Error>
+```
+
+#### `OpenToUpdate`
+
+Opens a file or device to read and write and returns its descriptor.
+
+```foundation
+fn OpenToUpdate(path String) Result<i32, Error>
+```
+
+#### `OpenToWrite`
+
+Opens a file or device that is already there to write to it, and returns
+its descriptor.
+
+```foundation
+fn OpenToWrite(path String) Result<i32, Error>
+```
+
+#### `Owner`
+
+Returns the owner and the group of the file a path leads to.
+
+```foundation
+fn Owner(path String) Result<Ownership, Error>
+```
+
+#### `PacketSocket`
+
+Opens a socket that sends and receives IPv4 packets, without their link
+header, on one network interface.
+
+```foundation
+fn PacketSocket(interfaceIndex i32) Result<own Socket, Error>
+```
+
+#### `Pause`
+
+Stops this thread for the given number of milliseconds.
+
+It does not suspend a task: use it only where nothing else has to run.
+
+```foundation
+fn Pause(milliseconds u64) void
+```
+
+#### `PeerUser`
+
+Returns the user at the other end of a connected Unix socket, given the
+runtime handle of the connection (`net.ConnectionRuntimeHandle`).
+
+```foundation
+fn PeerUser(handle u64) Result<u32, Error>
+```
+
+#### `Pipe`
+
+Creates a pipe. Neither end is handed to a started program unless it is
+named in the `Program`.
+
+```foundation
+fn Pipe() Result<PipeEnds, Error>
+```
+
+#### `PowerOff`
+
+Powers the machine off without returning when it succeeds.
+
+```foundation
+fn PowerOff() Result<void, Error>
+```
+
+#### `Process`
+
+Returns the id of this process.
+
+```foundation
+fn Process() u32
+```
+
+#### `ProcessGroup`
+
+Returns the process group a process belongs to.
+
+```foundation
+fn ProcessGroup(process i32) Result<i32, Error>
+```
+
+#### `ReadAt`
+
+Reads from a place in a file, at most limit bytes, without moving where
+the next plain read starts. No bytes and no error mean the file ends
+there.
+
+```foundation
+fn ReadAt(descriptor i32, offset u64, limit u64) Result<own Bytes, Error>
+```
+
+#### `ReadLink`
+
+Returns where a symbolic link points, as written in the link.
+
+```foundation
+fn ReadLink(path String) Result<String, Error>
+```
+
+#### `ReadOnly`
+
+Mount flag: do not allow writes.
+
+```foundation
+fn ReadOnly() u64
+```
+
+#### `ReadRange`
+
+Reads up to length bytes of a file or device starting at offset.
+
+Fewer bytes come back when the file ends first.
+
+```foundation
+fn ReadRange(path String, offset u64, length u64) Result<own Bytes, Error>
+```
+
+#### `ReadSome`
+
+Reads what a descriptor has, at most limit bytes. No bytes and no error
+mean the stream ended; `NothingYet` tells the error of an empty one.
+
+```foundation
+fn ReadSome(descriptor i32, limit u64) Result<own Bytes, Error>
+```
+
+#### `Reap`
+
+Collects one child that has ended, without waiting. The result has no
+process when none has ended or none is left.
+
+```foundation
+fn Reap() Result<Ended, Error>
+```
+
+#### `ReceiveDatagram`
+
+Receives one datagram of at most limit bytes. Descriptors sent along
+with it are closed.
+
+```foundation
+fn ReceiveDatagram(descriptor i32, limit u64) Result<Datagram, Error>
+```
+
+#### `ReloadZone`
+
+Reads the time zone of the system again, after it was changed while
+this program runs.
+
+```foundation
+fn ReloadZone() void
+```
+
+#### `Remount`
+
+Mount flag: change the options of an existing mount.
+
+```foundation
+fn Remount() u64
+```
+
+#### `RemoveEmptyDirectory`
+
+Removes a directory that holds nothing. One that holds something, or
+that a file system is mounted on, is left as it is and reported.
+
+```foundation
+fn RemoveEmptyDirectory(path String) Result<void, Error>
+```
+
+#### `RenameInterface`
+
+Gives a network interface another name.
+
+```foundation
+fn RenameInterface(from String, to String) Result<void, Error>
+```
+
+#### `RequestTermination`
+
+Asks this process to end, waking a pending `WaitTermination`.
+
+```foundation
+fn RequestTermination() bool
+```
+
+#### `ResolvePath`
+
+Returns the absolute path a path leads to once every symbolic link on the
+way is followed. The file must exist.
+
+```foundation
+fn ResolvePath(path String) Result<String, Error>
+```
+
+#### `Restart`
+
+Restarts the machine without returning when it succeeds.
+
+```foundation
+fn Restart() Result<void, Error>
+```
+
+#### `RouteSocket`
+
+Opens a route netlink socket, to configure addresses and routes.
+
+```foundation
+fn RouteSocket() Result<own Socket, Error>
+```
+
+#### `RunAttached`
+
+Runs a program on this process's own terminal and waits for it to end.
+
+`arguments` is the whole argument vector, program name first, with a NUL
+byte after every entry. The result is the exit status, or 128 plus the
+signal that ended the program.
+
+```foundation
+fn RunAttached(path String, arguments String) Result<i32, Error>
+```
+
+#### `RunFed`
+
+Runs a program, writes input to its standard input and collects what it
+prints, at most limit bytes.
+
+`arguments` is the whole argument vector, program name first, with a NUL
+byte after every entry. The input is at most 4096 bytes.
+
+```foundation
+fn RunFed(path String, arguments String, input Bytes, limit u64) Result<Finished, Error>
+```
+
+#### `RunTool`
+
+Runs a tool, writes its input, keeps what it prints and waits for it
+to end. A tool that cannot be started is an error, not an exit status.
+
+It stops this thread until the tool ends or runs out of time.
+
+```foundation
+fn RunTool(tool Tool) Result<ToolEnd, Error>
+```
+
+#### `SameContent`
+
+Reports whether two files hold the same bytes.
+
+```foundation
+fn SameContent(first String, second String) Result<bool, Error>
+```
+
+#### `SameFile`
+
+Reports whether two paths name the same file: one file system and one
+file number.
+
+```foundation
+fn SameFile(left String, right String) bool
+```
+
+#### `SeekToEnd`
+
+Moves to the end of what a descriptor holds, so the next read returns
+only what arrives from now on.
+
+```foundation
+fn SeekToEnd(descriptor i32) Result<void, Error>
+```
+
+#### `SelfDeleted`
+
+Event: the watched file or directory itself was deleted.
+
+```foundation
+fn SelfDeleted() u32
+```
+
+#### `SetClock`
+
+Sets the clock of the system to a time since 1970 UTC.
+
+```foundation
+fn SetClock(seconds i64, nanoseconds i64) Result<void, Error>
+```
+
+#### `SetEnvironment`
+
+Gives a variable of the environment a value, for this program and the
+ones it starts.
+
+```foundation
+fn SetEnvironment(name String, value String) Result<void, Error>
+```
+
+#### `SetHostName`
+
+Gives the machine a name in the kernel. It lasts until the next boot.
+
+```foundation
+fn SetHostName(name String) Result<void, Error>
+```
+
+#### `Signal`
+
+Sends a signal to a process, or to a process group when the id is
+negative. Signal zero only checks that the target is there.
+
+```foundation
+fn Signal(process i32, number i32) Result<void, Error>
+```
+
+#### `SpaceOf`
+
+Returns the room of the file system that holds a path.
+
+```foundation
+fn SpaceOf(path String) Result<Space, Error>
+```
+
+#### `StandardStreams`
+
+Points standard input, output and error at a device such as the console.
+
+```foundation
+fn StandardStreams(path String) Result<void, Error>
+```
+
+#### `Start`
+
+Starts a program and returns its process id. A program that cannot be
+run, a directory that cannot be entered or an identity that cannot be
+taken is reported here, not as an exit status.
+
+```foundation
+fn Start(program Program) Result<i32, Error>
+```
+
+#### `Status`
+
+Reports on the file a path leads to, following symbolic links.
+
+```foundation
+fn Status(path String) Result<FileStatus, Error>
+```
+
+#### `Subdirectories`
+
+Returns the names of the directories inside a directory, a NUL byte
+after each, in the order the kernel lists them. It asks the kernel for
+the kind of each entry along with its name, so a large directory costs
+one pass. Symbolic links are not followed, and a name that is not UTF-8
+is left out.
+
+```foundation
+fn Subdirectories(path String) Result<String, Error>
+```
+
+#### `SymbolicLink`
+
+Creates a symbolic link at path that points to target.
+
+```foundation
+fn SymbolicLink(target String, path String) Result<void, Error>
+```
+
+#### `Sync`
+
+Writes every cached change to its device.
+
+```foundation
+fn Sync() void
+```
+
+#### `SyncData`
+
+Waits until the content written through a descriptor has reached the
+disk.
+
+```foundation
+fn SyncData(descriptor i32) Result<void, Error>
+```
+
+#### `SyncDescriptor`
+
+Waits until what was written to an open file, and what describes the
+file, is on the device.
+
+```foundation
+fn SyncDescriptor(descriptor i32) Result<void, Error>
+```
+
+#### `SyncPath`
+
+Waits until the file or directory at path has reached the disk.
+
+```foundation
+fn SyncPath(path String) Result<void, Error>
+```
+
+#### `TimedOut`
+
+Reports whether an error means that nothing arrived in time.
+
+```foundation
+fn TimedOut(error Error) bool
+```
+
+#### `UTCStamp`
+
+Returns the time, in seconds since 1970 UTC, a date and clock in UTC
+stand for.
+
+```foundation
+fn UTCStamp(year i64, month i64, day i64, hour i64, minute i64, second i64) Result<i64, Error>
+```
+
+#### `UTCTimeOf`
+
+Breaks a time, in seconds since 1970 UTC, down in UTC. `Offset` is 0.
+
+```foundation
+fn UTCTimeOf(seconds i64) Result<LocalTime, Error>
+```
+
+#### `UeventSender`
+
+Opens a socket to announce devices to libudev clients with.
+
+```foundation
+fn UeventSender() Result<i32, Error>
+```
+
+#### `Unmount`
+
+Unmounts the file system at target.
+
+```foundation
+fn Unmount(target String, flags i32) Result<void, Error>
+```
+
+#### `User`
+
+Returns the numeric id of the user running this process.
+
+```foundation
+fn User() u32
+```
+
+#### `WaitFor`
+
+Waits for one child to end and collects it.
+
+It stops this thread until then: use it only where nothing else has to
+run.
+
+```foundation
+fn WaitFor(process i32) Result<Ended, Error>
+```
+
+#### `WaitTermination`
+
+Waits until the process is asked to end and returns the signal number.
+
+A negative value reports that waiting failed.
+
+```foundation
+task WaitTermination() i32
+```
+
+#### `WantSenders`
+
+Asks a Unix datagram socket to name the sender of every datagram.
+
+```foundation
+fn WantSenders(descriptor i32) Result<void, Error>
+```
+
+#### `WatchDevices`
+
+Watches the events of the devices of some subsystems. Each line of
+`matches` names a subsystem and, after a space, may name a device
+type: `power_supply`, or `usb usb_device`. No line watches them all.
+
+```foundation
+fn WatchDevices(matches String) Result<DeviceWatch, Error>
+```
+
+#### `WatchPath`
+
+Starts watching a path for the given events, added together, and
+returns the number that names the watch in each `Change`.
+
+```foundation
+fn WatchPath(watcher i32, path String, events u32) Result<i32, Error>
+```
+
+#### `WatchSignals`
+
+Holds back the listed signals, numbers between spaces, for the whole
+process, and returns a descriptor that is ready to read when one arrives.
+
+Call it at the start of `main`, before the first `spawn`: threads created
+later inherit the blocked signals, so only `NextSignal` sees them.
+
+```foundation
+fn WatchSignals(numbers String) Result<i32, Error>
+```
+
+#### `WriteRange`
+
+Writes the bytes at an offset of a file, creating the file when it does
+not exist and leaving the rest of it alone.
+
+```foundation
+fn WriteRange(path String, offset u64, data Bytes) Result<void, Error>
+```
+
+#### `WriteSome`
+
+Writes bytes to a descriptor and returns how many it took.
+
+```foundation
+fn WriteSome(descriptor i32, data Bytes) Result<u64, Error>
+```
+
+#### `WriteWhole`
+
+Creates or truncates a file and writes the bytes with a single write, as
+file systems such as efivarfs require.
+
+```foundation
+fn WriteWhole(path String, data Bytes) Result<void, Error>
+```
+
+#### `ZoneName`
+
+Returns the abbreviation of the time zone of the system in force at a
+time, such as `CET` or `CEST`, or nothing when it cannot be told.
+
+```foundation
+fn ZoneName(seconds i64) String
+```
