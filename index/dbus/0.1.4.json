@@ -1,0 +1,1 @@
+{"commit":"9e5d8081b4627541c635429f8b6c15ba5b40e747","description":"A D-Bus client for Foundation, written in Foundation.","digest":"sha256:c59768dbce11f6f46ffa0274d26b6bbf73e5770f62c09678ac0f9d2e5eebc447","directory":".","license":"MIT OR Apache-2.0","name":"dbus","repository":"mirkobrombin/foundation-dbus","schema":"foundation.github.release/v1","version":"0.1.4"}
