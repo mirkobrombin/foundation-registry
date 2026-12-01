@@ -1,0 +1,1 @@
+{"commit":"72468f497215c9072da5f90eb5d55938deba530e","description":"Deflate, zlib and gzip through zlib","digest":"sha256:c27b081dc87824a38e01c1075ab69d756f8d7f76d071d084018f286e7dedfa04","directory":".","license":"MIT OR Apache-2.0","name":"flate","repository":"mirkobrombin/foundation-flate","schema":"foundation.github.release/v1","version":"0.1.0"}
