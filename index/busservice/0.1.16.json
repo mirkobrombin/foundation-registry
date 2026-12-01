@@ -1,0 +1,1 @@
+{"commit":"f8411da745cfcd09d8480d03c5a6bc68f5528fdf","description":"D-Bus services for single-threaded Foundation programs","digest":"sha256:1e3e237fccd399449c349a73b85ba44799606960ec5a2a24e07577dc8381ccb9","directory":".","license":"MIT OR Apache-2.0","name":"busservice","repository":"mirkobrombin/foundation-busservice","schema":"foundation.github.release/v1","version":"0.1.16"}
