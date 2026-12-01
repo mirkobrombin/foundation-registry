@@ -1,0 +1,1 @@
+{"commit":"f2f491af60daa4d321d764b2312a9129292eee15","description":"Tar archives read and written as Go's archive/tar does","digest":"sha256:c872ccf30ca9d97bfb3c3e2fddca6be032ced1812220767a8cc76edf8f419ff7","directory":".","license":"MIT OR Apache-2.0","name":"tar","repository":"mirkobrombin/foundation-tar","schema":"foundation.github.release/v1","version":"0.1.0"}
