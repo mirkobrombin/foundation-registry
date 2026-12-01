@@ -1,0 +1,1 @@
+{"commit":"349c5be5571066d2b74ccc3a6685b4abc6dde093","description":"wpa_supplicant control socket client","digest":"sha256:5ebeb6762ac5727f752c7e9a3abfd2ba3ba8b01aec13d3f021d8b178b8f66844","directory":".","license":"MIT OR Apache-2.0","name":"wpactl","repository":"mirkobrombin/foundation-wpactl","schema":"foundation.github.release/v1","version":"0.1.0"}
