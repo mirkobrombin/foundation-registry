@@ -1,0 +1,1 @@
+{"commit":"f400a8d1ed6794d3f98ae6c6849fe16eedb646b5","description":"The TPM of a Sinty device for Foundation programs","digest":"sha256:8d4c3d7e512d7baa05e730a759944cfb08c4c34e16c5f8e1e3498934afe31b8e","directory":".","license":"MIT OR Apache-2.0","name":"sintytpm","repository":"singularityos-lab/sinty-tpm","schema":"foundation.github.release/v1","version":"0.1.1"}
