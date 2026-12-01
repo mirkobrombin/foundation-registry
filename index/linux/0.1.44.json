@@ -1,0 +1,1 @@
+{"commit":"dbc08e74011aa5ff131d3d2739a8d10b7ed49d74","description":"Linux system calls for Foundation","digest":"sha256:ff39fd663f8b118f82a1c74a94284b00689b8ee04edde1ade920d7c11f540e69","directory":".","license":"MIT OR Apache-2.0","name":"linux","repository":"mirkobrombin/foundation-linux","schema":"foundation.github.release/v1","version":"0.1.44"}
