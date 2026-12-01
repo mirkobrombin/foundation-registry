@@ -1,0 +1,1 @@
+{"commit":"37e994fe8be523947988c1ebdd28a328d15a68e6","description":"ReceiveLocalFrom and SendLocalTo for Unix datagram sockets","digest":"sha256:cfd25871735c00d083596fa07ee87df71d57ab39e2208bb71e282df93138b701","directory":".","license":"MIT OR Apache-2.0","name":"linux","repository":"mirkobrombin/foundation-linux","schema":"foundation.github.release/v1","version":"0.1.39"}
