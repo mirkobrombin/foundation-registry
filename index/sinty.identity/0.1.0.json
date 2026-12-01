@@ -1,0 +1,1 @@
+{"commit":"4eb95b58dd4b6d8930ef21402e5f90c1b032c179","description":"Sinty identity sign-in messages","digest":"sha256:c9f399902c0e8ed85f169b30abeeec6aaaa7a5ea5fb8a3552fe47129440c2337","directory":"core","license":"GPL-3.0-only","name":"sinty.identity","repository":"singularityos-lab/sinty-identity","schema":"foundation.github.release/v1","version":"0.1.0"}
