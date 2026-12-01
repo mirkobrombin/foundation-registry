@@ -1,0 +1,1 @@
+{"commit":"21aec88a30ab37e1e92ece75bd90e5f01f939e06","description":"The Wayland wire protocol without libwayland","digest":"sha256:f4c0609bf94f97f02ea0f6582b78910bd73eb1282f7dd090d9f68d85a26e70ce","directory":".","license":"MIT OR Apache-2.0","name":"wayland","repository":"mirkobrombin/foundation-wayland","schema":"foundation.github.release/v1","version":"0.1.2"}
