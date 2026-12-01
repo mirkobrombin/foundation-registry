@@ -1,0 +1,1 @@
+{"commit":"ab39613710a8bdb9d3038deab902dbda41a6c581","description":"Kind of network of a Sinty device","digest":"sha256:0de01539f663ed01969a35585be396eabb23d9096a55dd9774d85c6a6204df2c","directory":".","license":"MIT OR Apache-2.0","name":"netkind","repository":"singularityos-lab/sinty-netkind","schema":"foundation.github.release/v1","version":"0.1.0"}
