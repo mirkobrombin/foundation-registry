@@ -1,0 +1,1 @@
+{"commit":"2653b56d3930c45526d80156029600b936a65e0f","description":"User and group lookups as Go's os/user","digest":"sha256:c49e201170e92bc241fa47b3794a78b3bee413973f971b485d143d3a47a9635c","directory":".","license":"MIT OR Apache-2.0","name":"users","repository":"mirkobrombin/foundation-users","schema":"foundation.github.release/v1","version":"0.1.0"}
