@@ -1,0 +1,1 @@
+{"commit":"a69e29642c07d9286da24fdf42f6c3ec088308b0","description":"Ed25519, X25519 and AES-256-GCM","digest":"sha256:2c7ac841d0842e56b7af64fe2b4f42439a434c3202967a3ae72bcb4babe7788e","directory":".","license":"MIT OR Apache-2.0","name":"crypto","repository":"mirkobrombin/foundation-crypto","schema":"foundation.github.release/v1","version":"0.1.1"}
