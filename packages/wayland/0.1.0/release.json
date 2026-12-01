@@ -1,0 +1,1 @@
+{"commit":"14e20bcc88b20424de524d34a19fbfcbc9688cda","description":"Wayland wire protocol","digest":"sha256:56337de24212bd1fe06101eca20c5265afdb77937d0aeb3755754b1a99cdced5","directory":".","files":5,"license":"MIT OR Apache-2.0","name":"wayland","repository":"mirkobrombin/foundation-wayland","schema":"foundation.github.catalog-release/v1","version":"0.1.0","yanked":false}
