@@ -1,0 +1,1 @@
+{"commit":"cc0c516d66cffef64a380ec51701f23ae57b8909","description":"Arithmetic and text for real numbers","digest":"sha256:ff4baa3e7e3e3c7e963f0d016fac9bfda77aea7fbc4105cd24ccb1773ed8786c","directory":".","license":"MIT OR Apache-2.0","name":"reals","repository":"mirkobrombin/foundation-reals","schema":"foundation.github.release/v1","version":"0.1.4"}
