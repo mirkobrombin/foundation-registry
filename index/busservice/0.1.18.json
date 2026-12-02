@@ -1,0 +1,1 @@
+{"commit":"f02e259ef50b2412aac8a8119092d32871be05cb","description":"Writable descriptors in the bus loop","digest":"sha256:a3706b028000340d348800f3f10ed89b9061939977410e3b2c61c7d64e1409b8","directory":".","license":"MIT OR Apache-2.0","name":"busservice","repository":"mirkobrombin/foundation-busservice","schema":"foundation.github.release/v1","version":"0.1.18"}
