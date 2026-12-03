@@ -189,12 +189,5 @@ fn catalogDocument(
     project String,
     output String
 ) Result<void, registryError> {
-    verifyTarget(compiler, work, project, "linux") else error { return .Err(error) }
-    const generated = compilerRun(compiler, ["documentation", text.Copy(project),
-            "-o", text.Copy(output), "--target", "linux"]) else error { return .Err(error) }
-    discard generated
-    verifyTarget(compiler, work, project, "macos") else error { return .Err(error) }
-    verifyTarget(compiler, work, project, "windows") else error { return .Err(error) }
-    fs.RemoveFile(path.Join(project, "foundation.lock")) else { return .Err(.Storage) }
-    .Ok
+    verifyDeclaredTargets(compiler, work, project, output)
 }

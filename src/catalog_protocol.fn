@@ -112,10 +112,44 @@ fn decodeCatalogEntry(value String, filename String) Result<catalogEntry, regist
     .Ok(item)
 }
 
+fn encodeTargets(value packageTargets) own json.Array {
+    const names = targetNames(value)
+    var targets = json.NewArray()
+    var index usize = 0
+    while index < 4 {
+        if names[index] != "" { targets.Add(.Text(text.Copy(names[index]))) }
+        index += 1
+    }
+    targets
+}
+
+fn decodeTargets($value Option<json.Value>) Result<packageTargets, registryError> {
+    const selected = match value {
+        None: {
+            return .Ok(hostedTargets())
+        }
+        Some(found): found
+    }
+    var values = match selected {
+        Array(array): array
+        _: { return .Err(.InvalidRequest) }
+    }
+    if values.Len() == 0 return .Err(.InvalidRequest)
+    var targets = noTargets()
+    while values.Len() > 0 {
+        const name = takeText(values.PopFront()) else error { return .Err(error) }
+        if name == "hosted" return .Err(.InvalidRequest)
+        const next = declareTarget(targets, name) else error { return .Err(error) }
+        targets = next
+    }
+    .Ok(targets)
+}
+
 fn encodeCatalogEntry(
     item catalogEntry,
     files u64,
-    yanked bool
+    yanked bool,
+    targets packageTargets
 ) Result<own json.Object, registryError> {
     var object = json.NewObject()
     setField(&object, "schema", .Text("foundation.github.catalog-release/v1"))
@@ -132,6 +166,7 @@ fn encodeCatalogEntry(
     else error { return .Err(error) }
     setField(&object, "license", .Text(text.Copy(item.license))) else error { return .Err(error) }
     setField(&object, "files", .Number(formatU64(files))) else error { return .Err(error) }
+    setField(&object, "targets", .Array(encodeTargets(targets))) else error { return .Err(error) }
     setField(&object, "yanked", .Bool(yanked)) else error { return .Err(error) }
     .Ok(object)
 }

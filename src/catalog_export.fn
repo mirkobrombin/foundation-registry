@@ -63,16 +63,21 @@ fn catalogHydrate(compiler String, revision String, work String) Result<void, re
     .Ok
 }
 
-fn catalogOldCount(
+struct catalogFacts {
+    files u64
+    targets packageTargets
+}
+
+fn catalogOldFacts(
     previous String,
     item catalogEntry,
     output String
-) Result<u64, registryError> {
-    if previous == "" return .Ok(0)
+) Result<Option<catalogFacts>, registryError> {
+    if previous == "" return .Ok(.None)
     const directory = "packages/" + item.name + "/" + item.version
     const file = directory + "/release.json"
     const exists = catalogExists(previous, file) else error { return .Err(error) }
-    if !exists return .Ok(0)
+    if !exists return .Ok(.None)
     const data = catalogTreeBlob(previous, file) else error { return .Err(error) }
     const parsed = parseObject(data) else error { return .Err(error) }
     var object = parsed
@@ -83,6 +88,7 @@ fn catalogOldCount(
     const count = takeU64(object.Take("files")) else error { return .Err(error) }
     const yanked = takeBool(object.Take("yanked")) else error { return .Err(error) }
     discard yanked
+    const targets = decodeTargets(object.Take("targets")) else error { return .Err(error) }
     if !sameCatalogEntry(old, item) || object.Len() != 0 || count == 0 || count > 8192 {
         return .Err(.Conflict)
     }
@@ -90,24 +96,30 @@ fn catalogOldCount(
             "cat-file", "blob", previous + ":" + directory + "/documentation.md"
         ], ".") else error { return .Err(error) }
     catalogWrite(output, documentation, 16777216) else error { return .Err(error) }
-    .Ok(count)
+    .Ok(.Some(catalogFacts { files = count targets = targets }))
 }
 
-fn catalogCount(
+fn catalogFactsFor(
     compiler String,
     previous String,
     item catalogEntry,
     output String,
     work String
-) Result<u64, registryError> {
-    const old = catalogOldCount(previous, item, output) else error { return .Err(error) }
-    if old != 0 return .Ok(old)
+) Result<catalogFacts, registryError> {
+    const old = catalogOldFacts(previous, item, output) else error { return .Err(error) }
+    match old {
+        Some(facts): {
+            return .Ok(facts)
+        }
+        None: {}
+    }
     const countPath = path.Join(path.Join(path.Join(work, "counts"), item.name), item.version)
     const value = fs.ReadTextSync(countPath, 32) else { return .Err(.NotFound) }
     const count = parse.U64(value) else { return .Err(.Storage) }
-    catalogDocument(compiler, work, releaseRoot(work, item.name, item.version), output)
-    else error { return .Err(error) }
-    .Ok(count)
+    const project = releaseRoot(work, item.name, item.version)
+    const targets = releaseTargets(project) else error { return .Err(error) }
+    catalogDocument(compiler, work, project, output) else error { return .Err(error) }
+    .Ok(catalogFacts { files = count targets = targets })
 }
 
 fn catalogArray(file String, $values own json.Array) Result<void, registryError> {
@@ -140,18 +152,19 @@ fn catalogGenerate(
         packageName = text.Copy(item.name)
         const parent = path.Join(path.Join(path.Join(output, "packages"), item.name), item.version)
         fs.CreateDirectory(parent) else { return .Err(.Storage) }
-        const files = catalogCount(compiler, previous, item, path.Join(parent, "documentation.md"),
-            work) else error { return .Err(error) }
+        const facts = catalogFactsFor(compiler, previous, item,
+            path.Join(parent, "documentation.md"), work) else error { return .Err(error) }
         const yanked = catalogExists(revision, catalogYankPath(item))
         else error { return .Err(error) }
-        const record = encodeCatalogEntry(item, files, yanked) else error { return .Err(error) }
+        const record = encodeCatalogEntry(item, facts.files, yanked, facts.targets)
+        else error { return .Err(error) }
         const data = encodeObject($record) else error { return .Err(error) }
         catalogWrite(path.Join(parent, "release.json"), data + "\n", 8192)
         else error { return .Err(error) }
         if !yanked {
-            const searchable = encodeCatalogEntry(item, files, false)
+            const searchable = encodeCatalogEntry(item, facts.files, false, facts.targets)
             else error { return .Err(error) }
-            const version = encodeCatalogEntry(item, files, false)
+            const version = encodeCatalogEntry(item, facts.files, false, facts.targets)
             else error { return .Err(error) }
             all.Add(.Object(searchable))
             versions.Add(.Object(version))

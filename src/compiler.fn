@@ -174,6 +174,161 @@ fn verifyTarget(
     .Ok
 }
 
+struct packageTargets {
+    linux bool
+    macos bool
+    windows bool
+    freestanding bool
+}
+
+struct manifestWord {
+    found bool
+    value String
+    next u64
+}
+
+fn manifestSpace(byte u64) bool {
+    byte == 32 || byte == 9
+}
+
+fn manifestWordAt(line String, start u64) manifestWord {
+    const length = text.ByteLen(line)
+    var index = start
+    while index < length && manifestSpace(byteAt(line, index)) { index += 1 }
+    if index == length || byteAt(line, index) == 35 {
+        return manifestWord { found = false value = "" next = length }
+    }
+    if byteAt(line, index) == 34 {
+        var end = index + 1
+        while end < length && byteAt(line, end) != 34 {
+            if byteAt(line, end) == 92 { end += 1 }
+            end += 1
+        }
+        if end >= length return manifestWord { found = true value = "\"" next = length }
+        return manifestWord { found = true value = slice(line, index + 1, end) next = end + 1 }
+    }
+    var end = index
+    while end < length && !manifestSpace(byteAt(line, end)) && byteAt(line, end) != 35 {
+        end += 1
+    }
+    manifestWord { found = true value = slice(line, index, end) next = end }
+}
+
+fn noTargets() packageTargets {
+    packageTargets { linux = false macos = false windows = false freestanding = false }
+}
+
+fn hostedTargets() packageTargets {
+    packageTargets { linux = true macos = true windows = true freestanding = false }
+}
+
+fn targetsDeclared(value packageTargets) bool {
+    value.linux || value.macos || value.windows || value.freestanding
+}
+
+fn declareTarget(value packageTargets, selector String) Result<packageTargets, registryError> {
+    var result = value
+    if selector == "linux" {
+        result.linux = true
+        return .Ok(result)
+    }
+    if selector == "macos" {
+        result.macos = true
+        return .Ok(result)
+    }
+    if selector == "windows" {
+        result.windows = true
+        return .Ok(result)
+    }
+    if selector == "freestanding" {
+        result.freestanding = true
+        return .Ok(result)
+    }
+    if selector == "hosted" {
+        result.linux = true
+        result.macos = true
+        result.windows = true
+        return .Ok(result)
+    }
+    .Err(.InvalidRequest)
+}
+
+fn manifestTargets(manifest String) Result<packageTargets, registryError> {
+    var declared = noTargets()
+    var lines = catalogLines(manifest)
+    while !lines.IsEmpty() {
+        const line = requiredListValue(lines.PopFront())
+        const directive = manifestWordAt(line, 0)
+        if !directive.found || directive.value != "target" continue
+        const selector = manifestWordAt(line, directive.next)
+        const extra = manifestWordAt(line, selector.next)
+        if !selector.found || extra.found return .Err(.InvalidRequest)
+        const next = declareTarget(declared, selector.value) else error { return .Err(error) }
+        declared = next
+    }
+    if !targetsDeclared(declared) return .Ok(hostedTargets())
+    .Ok(declared)
+}
+
+fn targetNames(value packageTargets) [4]String {
+    [
+        if value.linux { "linux" } else { "" },
+        if value.macos { "macos" } else { "" },
+        if value.windows { "windows" } else { "" },
+        if value.freestanding { "freestanding" } else { "" }
+    ]
+}
+
+fn releaseTargets(releasePath String) Result<packageTargets, registryError> {
+    const manifest = fs.ReadTextSync(path.Join(releasePath, "foundation.package"), 1048576) else {
+        return .Err(.InvalidRequest)
+    }
+    manifestTargets(manifest)
+}
+
+fn verifyDeclaredTargets(
+    compiler String,
+    root String,
+    releasePath String,
+    documentation String
+) Result<void, registryError> {
+    const targets = releaseTargets(releasePath) else error {
+        return .Err(error)
+    }
+    const names = targetNames(targets)
+    var documented = false
+    var index usize = 0
+    while index < 4 {
+        const target = text.Copy(names[index])
+        index += 1
+        if target == "" continue
+        verifyTarget(compiler, root, releasePath, target) else error {
+            return .Err(error)
+        }
+        if !documented {
+            const generated = compilerRun(
+                compiler,
+                [
+                    "documentation",
+                    text.Copy(releasePath),
+                    "-o",
+                    text.Copy(documentation),
+                    "--target",
+                    text.Copy(target)
+                ]
+            ) else error {
+                return .Err(error)
+            }
+            discard generated
+            documented = true
+        }
+    }
+    fs.RemoveFile(path.Join(releasePath, "foundation.lock")) else {
+        return .Err(.Storage)
+    }
+    .Ok
+}
+
 fn verifyRelease(
     compiler String,
     root String,
@@ -191,32 +346,9 @@ fn verifyRelease(
     ) else error {
         return .Err(error)
     }
-    verifyTarget(compiler, root, releasePath, "linux") else error {
-        return .Err(error)
-    }
     const documentation = path.Join(sessionRoot(root, value.id), "documentation.md")
-    const documented = compilerRun(
-        compiler,
-        [
-            "documentation",
-            text.Copy(releasePath),
-            "-o",
-            documentation,
-            "--target",
-            "linux"
-        ]
-    ) else error {
+    verifyDeclaredTargets(compiler, root, releasePath, documentation) else error {
         return .Err(error)
-    }
-    discard documented
-    verifyTarget(compiler, root, releasePath, "macos") else error {
-        return .Err(error)
-    }
-    verifyTarget(compiler, root, releasePath, "windows") else error {
-        return .Err(error)
-    }
-    fs.RemoveFile(path.Join(releasePath, "foundation.lock")) else {
-        return .Err(.Storage)
     }
     .Ok(digest)
 }

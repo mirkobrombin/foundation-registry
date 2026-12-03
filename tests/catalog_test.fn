@@ -1,5 +1,7 @@
 package foundation.registry
 
+import std.text
+
 test "catalog records pin the source commit and package identity" {
     const value = "{\"schema\":\"foundation.github.release/v1\"," +
         "\"name\":\"sample.package\",\"version\":\"1.0.0\",\"repository\":\"owner/project\"," +
@@ -34,4 +36,64 @@ test "catalog limits source size and rejects non-blob revisions" {
         Err(error): { discard error }
         Ok: fail("oversized source accepted")
     }
+}
+
+test "package targets follow the manifest target directives" {
+    const portable = manifestTargets(
+        "format foundation.package/v1\nname sample.portable\nversion 1.0.0\nlanguage 1\n" +
+        "source src\n"
+    ) else {
+        fail("manifest without targets rejected")
+    }
+    expect(portable.linux && portable.macos && portable.windows && !portable.freestanding)
+    const linux = manifestTargets(
+        "format foundation.package/v1\nname foundation.linux\nversion 0.1.49\nlanguage 1\n" +
+        "target linux # system calls\nsource src\n"
+    ) else {
+        fail("linux-only manifest rejected")
+    }
+    expect(linux.linux && !linux.macos && !linux.windows && !linux.freestanding)
+    const names = targetNames(linux)
+    expect(names[0] == "linux" && names[1] == "" && names[2] == "" && names[3] == "")
+    const hosted = manifestTargets("target \"hosted\"\ntarget freestanding\n") else {
+        fail("hosted and freestanding targets rejected")
+    }
+    expect(hosted.linux && hosted.macos && hosted.windows && hosted.freestanding)
+    match manifestTargets("target plan9\n") {
+        Err(error): { discard error }
+        Ok(value): { discard value fail("unknown target accepted") }
+    }
+    match manifestTargets("target linux windows\n") {
+        Err(error): { discard error }
+        Ok(value): { discard value fail("two selectors in one directive accepted") }
+    }
+}
+
+test "catalog releases record their supported targets" {
+    const item = catalogEntry {
+        name = "foundation.linux" version = "0.1.49" repository = "owner/project"
+        commit = "0123456789abcdef0123456789abcdef01234567" directory = "packages/linux"
+        digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        description = "Linux system interface" license = "MIT"
+    }
+    const linux = packageTargets { linux = true macos = false windows = false freestanding = false }
+    const record = encodeCatalogEntry(item, 3, false, linux) else {
+        fail("catalog release was not encoded")
+    }
+    const encoded = encodeObject($record) else {
+        fail("catalog release was not serialized")
+    }
+    expect(text.Contains(encoded, "\"targets\":[\"linux\"]"))
+    const parsed = parseObject(encoded) else {
+        fail("catalog release did not parse")
+    }
+    var object = parsed
+    const decoded = decodeTargets(object.Take("targets")) else {
+        fail("catalog targets did not decode")
+    }
+    expect(decoded.linux && !decoded.macos && !decoded.windows)
+    const previous = decodeTargets(.None) else {
+        fail("catalog release without targets rejected")
+    }
+    expect(previous.linux && previous.macos && previous.windows && !previous.freestanding)
 }
