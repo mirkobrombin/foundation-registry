@@ -171,9 +171,8 @@ fn encodeCatalogEntry(
     .Ok(object)
 }
 
-fn sameCatalogEntry(left catalogEntry, right catalogEntry) bool {
+fn sameCatalogRelease(left catalogEntry, right catalogEntry) bool {
     left.name == right.name && left.version == right.version &&
-        left.repository == right.repository &&
         left.commit == right.commit && left.directory == right.directory &&
         left.digest == right.digest && left.description == right.description &&
         left.license == right.license

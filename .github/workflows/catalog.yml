@@ -29,7 +29,7 @@ jobs:
 
       - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.1.0
+          foundation-version: 1.2.0
 
       - name: Fetch submitted revision
         env:
@@ -48,7 +48,7 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
-          foundationc build . -o "$RUNNER_TEMP/foundation-registry"
+          foundationc build . --backend c -o "$RUNNER_TEMP/foundation-registry"
           mkdir "$RUNNER_TEMP/catalog-work"
           "$RUNNER_TEMP/foundation-registry" catalog verify "$PR_BASE" "$PR_HEAD" \
             "$PR_AUTHOR" "$REPOSITORY_OWNER" "$RUNNER_TEMP/catalog-work"
@@ -85,7 +85,7 @@ jobs:
 
       - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.1.0
+          foundation-version: 1.2.0
 
       - name: Fetch the previous catalog
         env:
@@ -102,7 +102,7 @@ jobs:
 
       - name: Generate catalog files
         run: |
-          foundationc build . -o "$RUNNER_TEMP/foundation-registry"
+          foundationc build . --backend c -o "$RUNNER_TEMP/foundation-registry"
           mkdir "$RUNNER_TEMP/catalog-work"
           "$RUNNER_TEMP/foundation-registry" catalog generate "$GITHUB_SHA" "$RUNNER_TEMP/catalog" \
             "$RUNNER_TEMP/catalog-work" "$CATALOG_PREVIOUS"

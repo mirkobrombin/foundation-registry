@@ -89,9 +89,10 @@ fn catalogOldFacts(
     const yanked = takeBool(object.Take("yanked")) else error { return .Err(error) }
     discard yanked
     const targets = decodeTargets(object.Take("targets")) else error { return .Err(error) }
-    if !sameCatalogEntry(old, item) || object.Len() != 0 || count == 0 || count > 8192 {
+    if !sameCatalogRelease(old, item) || object.Len() != 0 || count == 0 || count > 8192 {
         return .Err(.Conflict)
     }
+    if old.repository != item.repository return .Ok(.None)
     const documentation = catalogGit([
             "cat-file", "blob", previous + ":" + directory + "/documentation.md"
         ], ".") else error { return .Err(error) }

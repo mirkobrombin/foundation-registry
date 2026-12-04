@@ -97,3 +97,26 @@ test "catalog releases record their supported targets" {
     }
     expect(previous.linux && previous.macos && previous.windows && !previous.freestanding)
 }
+
+test "catalog relocation preserves release identity" {
+    const item = catalogEntry {
+        name = "sample" version = "1.0.0" repository = "owner/old"
+        commit = "0123456789abcdef0123456789abcdef01234567" directory = "."
+        digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        description = "Sample package" license = "MIT"
+    }
+    const moved = catalogEntry {
+        name = "sample" version = "1.0.0" repository = "owner/new"
+        commit = "0123456789abcdef0123456789abcdef01234567" directory = "."
+        digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        description = "Sample package" license = "MIT"
+    }
+    const changed = catalogEntry {
+        name = "sample" version = "1.0.0" repository = "owner/new"
+        commit = "1123456789abcdef0123456789abcdef01234567" directory = "."
+        digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        description = "Sample package" license = "MIT"
+    }
+    expect(sameCatalogRelease(item, moved))
+    expect(!sameCatalogRelease(item, changed))
+}
