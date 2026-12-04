@@ -136,7 +136,7 @@ jobs:
           & $compiler lint .
           & $compiler test .
           New-Item -ItemType Directory -Force build | Out-Null
-          & $compiler build . -o build/foundation-registry.exe
+          & $compiler build . --backend c -o build/foundation-registry.exe
 
       - name: Verify service boundary
         working-directory: source
