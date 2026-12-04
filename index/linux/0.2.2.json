@@ -1,0 +1,1 @@
+{"commit":"ae1d71ac06e67818a7de443f6668f072b1a965cb","description":"Linux system interfaces for Foundation programs","digest":"sha256:45c26a5bd9ce0e536c848e3bca060f889c8860f775abb878321ef9964eaf094f","directory":".","license":"MIT OR Apache-2.0","name":"linux","repository":"mirkobrombin/foundation-linux","schema":"foundation.github.release/v1","version":"0.2.2"}
