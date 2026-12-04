@@ -33,22 +33,18 @@ fn compilerRun(
         environment,
         $options
     ) else error {
-        print("foundationc process failure: " + processErrorName(error))
-        return .Err(.Compiler)
+        panic("registry diagnostic: process capture failed: " + processErrorName(error))
     }
     const process.Output { ExitCode Stdout Stderr } = output
     const standardOutput = Stdout.Text() else {
         discard Stderr
-        return .Err(.Compiler)
+        panic("registry diagnostic: compiler stdout was not text")
     }
     const standardError = Stderr.Text() else {
-        return .Err(.Compiler)
+        panic("registry diagnostic: compiler stderr was not text")
     }
     if ExitCode != 0 {
-        if standardError != "" {
-            print(standardError)
-        }
-        return .Err(.Compiler)
+        panic("registry diagnostic:\n" + standardOutput + "\n" + standardError)
     }
     .Ok(standardOutput)
 }
@@ -58,13 +54,13 @@ fn digestFromSnapshot(report String) Result<String, registryError> {
     const found = text.Find(report, prefix)
     const offset = match found {
         None: {
-            return .Err(.Compiler)
+            panic("registry diagnostic: snapshot digest missing: " + report)
         }
         Some(value): value + text.ByteLen(prefix)
     }
-    if offset + 71 > text.ByteLen(report) return .Err(.Compiler)
+    if offset + 71 > text.ByteLen(report) panic("registry diagnostic: truncated snapshot digest")
     const digest = slice(report, offset, offset + 71)
-    if !digestValid(digest) return .Err(.Compiler)
+    if !digestValid(digest) panic("registry diagnostic: invalid snapshot digest")
     .Ok(digest)
 }
 
