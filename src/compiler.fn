@@ -58,9 +58,13 @@ fn digestFromSnapshot(report String) Result<String, registryError> {
         }
         Some(value): value + text.ByteLen(prefix)
     }
-    if offset + 71 > text.ByteLen(report) panic("registry diagnostic: truncated snapshot digest")
+    if offset + 71 > text.ByteLen(report) {
+        panic("registry diagnostic: truncated snapshot digest")
+    }
     const digest = slice(report, offset, offset + 71)
-    if !digestValid(digest) panic("registry diagnostic: invalid snapshot digest")
+    if !digestValid(digest) {
+        panic("registry diagnostic: invalid snapshot digest")
+    }
     .Ok(digest)
 }
 
