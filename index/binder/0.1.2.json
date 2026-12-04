@@ -1,0 +1,1 @@
+{"commit":"64de27a04e29f98c9a2ee19d3706f6eb25660f7f","description":"Android binder IPC: services, calls, parcels and shell commands","digest":"sha256:3bdc21c63003f4e9c9ed82c452ae984c9a6e6b7d4d2a40e8670e4fe17a161553","directory":".","license":"MIT OR Apache-2.0","name":"binder","repository":"mirkobrombin/foundation-binder","schema":"foundation.github.release/v1","version":"0.1.2"}
