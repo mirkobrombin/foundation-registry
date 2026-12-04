@@ -90,13 +90,10 @@ fn inspectRelease(
 fn snapshotDigest(
     compiler String,
     root String,
-    value session,
     releasePath String
 ) Result<String, registryError> {
-    const verification = fs.CreateTempDirectory(
-        sessionRoot(root, value.id),
-        "verify-"
-    ) else {
+    // The compiler creates another staging directory inside this one.
+    const verification = fs.CreateTempDirectory(root, "verify-") else {
         return .Err(.Storage)
     }
     const output = path.Join(verification, "package")
@@ -338,12 +335,7 @@ fn verifyRelease(
     inspectRelease(compiler, value, releasePath) else error {
         return .Err(error)
     }
-    const digest = snapshotDigest(
-        compiler,
-        root,
-        value,
-        releasePath
-    ) else error {
+    const digest = snapshotDigest(compiler, root, releasePath) else error {
         return .Err(error)
     }
     const documentation = path.Join(sessionRoot(root, value.id), "documentation.md")
