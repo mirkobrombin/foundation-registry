@@ -1,0 +1,1 @@
+{"commit":"737d2c206e64326286f1f71ea2105136d1b435bb","description":"Go os file semantics for Foundation programs","digest":"sha256:ef3fd058f1b6b1bb710e8caf260c857ff53e68900a666602bbdf1e2a6214d483","directory":".","license":"MIT OR Apache-2.0","name":"gofiles","repository":"mirkobrombin/foundation-gofiles","schema":"foundation.github.release/v1","version":"0.1.3"}
