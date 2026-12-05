@@ -1,0 +1,1 @@
+{"commit":"e0b02b18d1d3e13565eca338042d67bb239b34fb","description":"Android binder IPC for Foundation programs on Linux.","digest":"sha256:a379c747a7338d628934849187cb9e2b84ca0de445016d8e34beb1d51905e39c","directory":".","license":"MIT OR Apache-2.0","name":"binder","repository":"mirkobrombin/foundation-binder","schema":"foundation.github.release/v1","version":"0.1.5"}
