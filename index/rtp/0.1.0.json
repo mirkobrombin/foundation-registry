@@ -1,0 +1,1 @@
+{"commit":"87d1791f6247e655826a275aca22e9375c3176e8","description":"RTP packetization of H.264 and RTCP feedback","digest":"sha256:2086ea0ac3a4255614ad16fe4cc37affbd9b14fae17bca4327aa8eb288daa080","directory":".","license":"MIT OR Apache-2.0","name":"rtp","repository":"mirkobrombin/foundation-rtp","schema":"foundation.github.release/v1","version":"0.1.0"}
