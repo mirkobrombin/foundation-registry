@@ -1,0 +1,1 @@
+{"commit":"83ba8888c988f522ace23d7c347caf6d7a4f86d9","description":"Linux DRM/KMS display access for Foundation programs","digest":"sha256:d9b595fb06d43a0660e0144509378ad79e539c541a77a66cf869afcea4e806e3","directory":".","license":"MIT OR Apache-2.0","name":"drm","repository":"mirkobrombin/foundation-drm","schema":"foundation.github.release/v1","version":"0.2.1"}
