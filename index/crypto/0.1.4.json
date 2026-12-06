@@ -1,0 +1,1 @@
+{"commit":"5e2830f20507bfdcde1658fb7c3e822f601083ce","description":"Cryptography for Foundation through OpenSSL","digest":"sha256:ba323472bf47e44f918573ebc11708a70e1eddadc55b640b4823f37afd8da624","directory":".","license":"MIT OR Apache-2.0","name":"crypto","repository":"mirkobrombin/foundation-crypto","schema":"foundation.github.release/v1","version":"0.1.4"}
