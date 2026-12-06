@@ -1,0 +1,1 @@
+{"commit":"a1669c9339c3f54918a8eb2acd54b142f6bc6e41","description":"Cryptography through OpenSSL libcrypto","digest":"sha256:1d6b32828ab7123a275dab5c54a85d03ff40cbbc66310a841e2bae04d293bdb8","directory":".","license":"MIT OR Apache-2.0","name":"crypto","repository":"mirkobrombin/foundation-crypto","schema":"foundation.github.release/v1","version":"0.1.3"}
