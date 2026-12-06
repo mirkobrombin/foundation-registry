@@ -1,0 +1,1 @@
+{"commit":"a9fc732c4f5554f3f79f2237755483294dcea65c","description":"H.264 encoding on the GPU through VA-API","digest":"sha256:280d78bb9a8e465533ad4b38fd69a6f6d6c11f6ef429c92ad407774e84b382ae","directory":".","license":"MIT OR Apache-2.0","name":"vaapi","repository":"mirkobrombin/foundation-vaapi","schema":"foundation.github.release/v1","version":"0.1.1"}
