@@ -1,0 +1,1 @@
+{"commit":"f665fc9bfb92c4b30de3489e9e71c5f4f9406eb0","description":"Video4Linux memory-to-memory codecs","digest":"sha256:dd62a5fdeb593f4b8b619b4adaeb8d1028f2f2156abddf8c3d371e596142b5c0","directory":".","license":"MIT OR Apache-2.0","name":"v4l2","repository":"mirkobrombin/foundation-v4l2","schema":"foundation.github.release/v1","version":"0.1.6"}
