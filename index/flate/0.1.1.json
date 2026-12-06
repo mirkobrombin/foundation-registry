@@ -1,0 +1,1 @@
+{"commit":"88115647b857622fc8a8898793fc4fb68dbfeb7d","description":"Deflate compression and CRC-32 through zlib","digest":"sha256:f670de26aafe0de584df875ce61570b9b48595ad9c57fe83b0854ea620362630","directory":".","license":"MIT OR Apache-2.0","name":"flate","repository":"mirkobrombin/foundation-flate","schema":"foundation.github.release/v1","version":"0.1.1"}
