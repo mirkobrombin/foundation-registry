@@ -1,0 +1,1 @@
+{"commit":"ecdeff50b81b7699e53fac61147f539f43dfd84e","description":"Box, center, overlay and grid layout for SIT","digest":"sha256:755b738ed473fac85beeff69093ee53ebec8cef7182572b6d2e0eee2c7ef0970","directory":"foundation/layout","license":"LGPL-2.1-or-later","name":"sit.layout","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.0"}
