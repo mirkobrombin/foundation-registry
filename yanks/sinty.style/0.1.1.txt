@@ -1,0 +1,1 @@
+Its embedded style sheets do not build with the C backend under GCC; use 0.1.2 or later.
