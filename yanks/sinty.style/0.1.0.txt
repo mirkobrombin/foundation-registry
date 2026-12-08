@@ -1,0 +1,1 @@
+Published without the style sheets its native source embeds, so it does not build; use 0.1.1 or later.
