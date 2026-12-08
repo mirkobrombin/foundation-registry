@@ -1,5 +1,7 @@
 package foundation.registry
 
+import std.fs
+import std.path
 import std.text
 
 test "catalog records pin the source commit and package identity" {
@@ -119,4 +121,61 @@ test "catalog relocation preserves release identity" {
     }
     expect(sameCatalogRelease(item, moved))
     expect(!sameCatalogRelease(item, changed))
+}
+
+test "yanked releases keep catalog facts outside the resolvable registry" {
+    fs.CreateDirectory("build") else error {
+        discard error
+        fail("build directory was not created")
+    }
+    const work = fs.CreateTempDirectory("build", "registry-catalog-") else error {
+        discard error
+        fail("catalog work directory was not created")
+    }
+    const item = catalogEntry {
+        name = "linux" version = "0.2.0" repository = "mirkobrombin/foundation-linux"
+        commit = "38e676fb553dc4495ac60257f1c0f893529d95a8" directory = "."
+        digest = "sha256:277e8381e0aa9aa454c559fe90ec32394464764f6ad09c0df7019ce538b4e010"
+        description = "Linux system calls for Foundation programs." license = "MIT OR Apache-2.0"
+    }
+    const yanked = releaseRoot(catalogStageRoot(work, true), item.name, item.version)
+    expect(yanked != releaseRoot(catalogStageRoot(work, false), item.name, item.version))
+    expect(!text.StartsWith(yanked, registryRoot(work) + "/"))
+    const stage = catalogStageRoot(work, true)
+    const counts = path.Join(work, "counts")
+    for directory in [
+        text.Copy(stage), registryRoot(stage), packageRoot(stage, item.name), text.Copy(yanked),
+        text.Copy(counts), path.Join(counts, item.name)
+    ] {
+        fs.CreateDirectory(directory) else error {
+            discard error
+            fail("catalog directory was not created")
+        }
+    }
+    fs.WriteTextAtomic(path.Join(path.Join(path.Join(work, "counts"), item.name), item.version),
+        "12", 32) else error {
+        discard error
+        fail("release count was not written")
+    }
+    fs.WriteTextAtomic(path.Join(yanked, "foundation.package"),
+        "format foundation.package/v1\nname linux\nversion 0.2.0\nlanguage 1\n" +
+        "target linux\nsource src\n", 1024) else error {
+        discard error
+        fail("release manifest was not written")
+    }
+    const facts = catalogStagedFacts(work, item, yanked) else error {
+        discard error
+        fail("yanked release facts were not found")
+    }
+    expect(facts.files == 12)
+    expect(facts.targets.linux && !facts.targets.macos && !facts.targets.windows)
+    const kind = fs.Kind(releaseRoot(work, item.name, item.version)) else error {
+        discard error
+        fail("resolvable registry was not inspected")
+    }
+    match kind {
+        Missing: {}
+        _: fail("yanked release was staged in the resolvable registry")
+    }
+    discard fs.RemoveTree(work, 1024, 32)
 }

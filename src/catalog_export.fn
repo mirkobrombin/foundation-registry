@@ -11,13 +11,19 @@ fn catalogWrite(file String, value String, limit u64) Result<void, registryError
     .Ok
 }
 
+fn catalogStageRoot(work String, yanked bool) String {
+    if yanked return path.Join(work, "yanked")
+    text.Copy(work)
+}
+
 fn catalogStage(
     compiler String,
     item catalogEntry,
-    work String
+    work String,
+    root String
 ) Result<u64, registryError> {
     const scratch = fs.CreateTempDirectory(work, "snapshot-") else { return .Err(.Storage) }
-    const result = catalogInstallSnapshot(compiler, item, work, scratch)
+    const result = catalogInstallSnapshot(compiler, item, work, root, scratch)
     discard fs.RemoveTree(scratch, 262144, 128)
     result
 }
@@ -26,13 +32,15 @@ fn catalogInstallSnapshot(
     compiler String,
     item catalogEntry,
     work String,
+    root String,
     scratch String
 ) Result<u64, registryError> {
     const destination = path.Join(scratch, "package")
     const count = catalogSnapshot(compiler, item, scratch, destination)
     else error { return .Err(error) }
-    fs.CreateDirectory(packageRoot(work, item.name)) else { return .Err(.Storage) }
-    fs.Rename(destination, releaseRoot(work, item.name, item.version)) else {
+    fs.CreateDirectory(registryRoot(root)) else { return .Err(.Storage) }
+    fs.CreateDirectory(packageRoot(root, item.name)) else { return .Err(.Storage) }
+    fs.Rename(destination, releaseRoot(root, item.name, item.version)) else {
         return .Err(.Storage)
     }
     const counts = path.Join(path.Join(work, "counts"), item.name)
@@ -51,8 +59,7 @@ fn catalogHydrate(compiler String, revision String, work String) Result<void, re
         const item = catalogRecord(revision, file) else error { return .Err(error) }
         const yanked = catalogExists(revision, catalogYankPath(item))
         else error { return .Err(error) }
-        if yanked continue
-        match catalogStage(compiler, item, work) {
+        match catalogStage(compiler, item, work, catalogStageRoot(work, yanked)) {
             Ok(count): { discard count }
             Err(error): {
                 discard error
@@ -104,6 +111,7 @@ fn catalogFactsFor(
     compiler String,
     previous String,
     item catalogEntry,
+    yanked bool,
     output String,
     work String
 ) Result<catalogFacts, registryError> {
@@ -114,12 +122,21 @@ fn catalogFactsFor(
         }
         None: {}
     }
+    const project = releaseRoot(catalogStageRoot(work, yanked), item.name, item.version)
+    const facts = catalogStagedFacts(work, item, project) else error { return .Err(error) }
+    catalogDocument(compiler, work, project, output) else error { return .Err(error) }
+    .Ok(facts)
+}
+
+fn catalogStagedFacts(
+    work String,
+    item catalogEntry,
+    project String
+) Result<catalogFacts, registryError> {
     const countPath = path.Join(path.Join(path.Join(work, "counts"), item.name), item.version)
     const value = fs.ReadTextSync(countPath, 32) else { return .Err(.NotFound) }
     const count = parse.U64(value) else { return .Err(.Storage) }
-    const project = releaseRoot(work, item.name, item.version)
     const targets = releaseTargets(project) else error { return .Err(error) }
-    catalogDocument(compiler, work, project, output) else error { return .Err(error) }
     .Ok(catalogFacts { files = count targets = targets })
 }
 
@@ -153,10 +170,10 @@ fn catalogGenerate(
         packageName = text.Copy(item.name)
         const parent = path.Join(path.Join(path.Join(output, "packages"), item.name), item.version)
         fs.CreateDirectory(parent) else { return .Err(.Storage) }
-        const facts = catalogFactsFor(compiler, previous, item,
-            path.Join(parent, "documentation.md"), work) else error { return .Err(error) }
         const yanked = catalogExists(revision, catalogYankPath(item))
         else error { return .Err(error) }
+        const facts = catalogFactsFor(compiler, previous, item, yanked,
+            path.Join(parent, "documentation.md"), work) else error { return .Err(error) }
         const record = encodeCatalogEntry(item, facts.files, yanked, facts.targets)
         else error { return .Err(error) }
         const data = encodeObject($record) else error { return .Err(error) }
