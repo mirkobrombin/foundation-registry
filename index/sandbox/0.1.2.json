@@ -1,0 +1,1 @@
+{"commit":"7a7fdf25b1c9d0c4147e721a68c7b62e361afa7f","description":"Set PWD to the starting directory as bubblewrap does","digest":"sha256:b956360b8f14994042d6b0c304259c9c6529cb004f11cf7733e691d88af23afb","directory":".","license":"MIT OR Apache-2.0","name":"sandbox","repository":"mirkobrombin/foundation-sandbox","schema":"foundation.github.release/v1","version":"0.1.2"}
