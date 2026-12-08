@@ -1,0 +1,136 @@
+# Foundation API Reference
+
+## Package `sinty.json`
+
+### Types
+
+#### `Writer`
+
+Writes JSON the way json-glib's JsonBuilder and JsonGenerator do
+together, in the pretty form with two-space indentation or in the
+compact form, keeping members in the order they are written.
+
+```foundation
+struct Writer
+```
+
+##### Methods
+
+###### `AddBooleanValue`
+
+Writes a boolean value.
+
+```foundation
+fn AddBooleanValue(&self, value bool) void
+```
+
+###### `AddIntValue`
+
+Writes an integer value.
+
+```foundation
+fn AddIntValue(&self, value i64) void
+```
+
+###### `AddNullValue`
+
+Writes a null value.
+
+```foundation
+fn AddNullValue(&self) void
+```
+
+###### `AddStringValue`
+
+Writes a string value.
+
+```foundation
+fn AddStringValue(&self, value String) void
+```
+
+###### `BeginArray`
+
+Starts an array, as a value or as the root.
+
+```foundation
+fn BeginArray(&self) void
+```
+
+###### `BeginObject`
+
+Starts an object, as a value or as the root.
+
+```foundation
+fn BeginObject(&self) void
+```
+
+###### `EndArray`
+
+Closes the innermost array.
+
+```foundation
+fn EndArray(&self) void
+```
+
+###### `EndObject`
+
+Closes the innermost object.
+
+```foundation
+fn EndObject(&self) void
+```
+
+###### `SetMemberName`
+
+Names the member the next value belongs to.
+
+```foundation
+fn SetMemberName(&self, name String) void
+```
+
+###### `Text`
+
+Returns the text written so far.
+
+```foundation
+fn Text(self) String
+```
+
+### Functions
+
+#### `BoolOf`
+
+Reads a value as a boolean the way json-glib's json_node_get_boolean
+does: numbers are true when they are not zero and anything other than
+a boolean or a number is false.
+
+```foundation
+fn BoolOf(value Value) bool
+```
+
+#### `IntOf`
+
+Reads a value as an integer the way json-glib's json_node_get_int
+does: integers saturate at the i64 range, fractions truncate toward
+zero, booleans give 0 or 1 and anything else gives 0.
+
+```foundation
+fn IntOf(value Value) i64
+```
+
+#### `NewWriter`
+
+Returns a writer for the pretty or the compact form.
+
+```foundation
+fn NewWriter(pretty bool) Writer
+```
+
+#### `TextOf`
+
+Returns a copy of the text of a value, or nothing when the value is
+not a string, as json-glib's json_node_get_string does.
+
+```foundation
+fn TextOf(value Value) Option<String>
+```
