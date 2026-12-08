@@ -1,0 +1,1 @@
+{"commit":"13f27c6bd8c3ac14a398d55aed7b850bed377b8d","description":"A terminal emulator in Foundation, with a GTK 4 widget","digest":"sha256:9d5df43f08d0b995b0d7ac3758a899228b5eb3d7ce075283bda1b0935d454feb","directory":"vt","license":"MIT OR Apache-2.0","name":"vt","repository":"mirkobrombin/foundation-vt","schema":"foundation.github.release/v1","version":"0.1.0"}
