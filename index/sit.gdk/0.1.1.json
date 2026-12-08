@@ -1,0 +1,1 @@
+{"commit":"c29da713ee4141a7868d96e495257de269743a56","description":"GDK bindings from libsit for Foundation programs","digest":"sha256:d1ad8070d6e6e8b01acd671be05c988d0a1b68ecebef20448becb7593c5b4d3a","directory":"foundation/gdk","license":"LGPL-2.1-or-later","name":"sit.gdk","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.1"}
