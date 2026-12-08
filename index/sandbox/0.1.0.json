@@ -1,0 +1,1 @@
+{"commit":"9c71c83992a372c3685681199dbeeaaa2b4f0003","description":"Run a program in a namespace sandbox built from host paths","digest":"sha256:e3168e522beb0ecb2def62d17ef2519ef14439058060039d9f07d8d95885a57a","directory":".","license":"MIT OR Apache-2.0","name":"sandbox","repository":"mirkobrombin/foundation-sandbox","schema":"foundation.github.release/v1","version":"0.1.0"}
