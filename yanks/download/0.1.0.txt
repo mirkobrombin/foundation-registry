@@ -1,0 +1,1 @@
+Published with a snapshot digest that Foundation 1.2 and later no longer reproduce; use 0.1.2 or later.
