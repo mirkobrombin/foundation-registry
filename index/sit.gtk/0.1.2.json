@@ -1,0 +1,1 @@
+{"commit":"3fcf4714659b29afdab2d8f1b13b638e2f907bb2","description":"SIT toolkit bindings for Foundation programs","digest":"sha256:03f25a3e94d8fb48746151a175e1dae68403f2b38d508c9f733c87cbb3b6cc7f","directory":"foundation/gtk","license":"LGPL-2.1-or-later","name":"sit.gtk","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.2"}
