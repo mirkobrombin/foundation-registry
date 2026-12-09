@@ -1,0 +1,1 @@
+{"commit":"409807635feb51c595af283b4d8e187283f6e238","description":"Cairo bindings for Foundation programs on SIT","digest":"sha256:cd1bf5843b1a634d1157c2790c947bf488524d50be0a7fc18e6f234d1ac20c70","directory":"foundation/cairo","license":"LGPL-2.1-or-later","name":"sit.cairo","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.2"}
