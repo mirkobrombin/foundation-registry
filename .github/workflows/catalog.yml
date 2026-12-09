@@ -75,7 +75,7 @@ jobs:
 
   generate:
     name: Generate static catalog
-    timeout-minutes: 20
+    timeout-minutes: 120
     if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-24.04
     steps:
