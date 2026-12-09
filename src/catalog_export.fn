@@ -96,7 +96,15 @@ fn catalogOldFacts(
     const yanked = takeBool(object.Take("yanked")) else error { return .Err(error) }
     discard yanked
     const targets = decodeTargets(object.Take("targets")) else error { return .Err(error) }
-    if !sameCatalogRelease(old, item) || object.Len() != 0 || count == 0 || count > 8192 {
+    const change = catalogReleaseChange(old, item)
+    if change != "" {
+        print("release " + item.name + " " + item.version + " changed its " + change +
+            " since the previous catalog")
+        return .Err(.Conflict)
+    }
+    if object.Len() != 0 || count == 0 || count > 8192 {
+        print("release " + item.name + " " + item.version +
+            " has an invalid record in the previous catalog")
         return .Err(.Conflict)
     }
     if old.repository != item.repository return .Ok(.None)

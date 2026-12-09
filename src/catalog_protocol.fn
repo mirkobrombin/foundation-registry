@@ -171,9 +171,17 @@ fn encodeCatalogEntry(
     .Ok(object)
 }
 
+fn catalogReleaseChange(left catalogEntry, right catalogEntry) String {
+    if left.name != right.name return "name"
+    if left.version != right.version return "version"
+    if left.commit != right.commit return "commit"
+    if left.directory != right.directory return "directory"
+    if left.digest != right.digest return "digest"
+    if left.description != right.description return "description"
+    if left.license != right.license return "license"
+    ""
+}
+
 fn sameCatalogRelease(left catalogEntry, right catalogEntry) bool {
-    left.name == right.name && left.version == right.version &&
-        left.commit == right.commit && left.directory == right.directory &&
-        left.digest == right.digest && left.description == right.description &&
-        left.license == right.license
+    catalogReleaseChange(left, right) == ""
 }

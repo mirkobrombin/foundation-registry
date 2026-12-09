@@ -119,8 +119,17 @@ test "catalog relocation preserves release identity" {
         digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         description = "Sample package" license = "MIT"
     }
+    const relicensed = catalogEntry {
+        name = "sample" version = "1.0.0" repository = "owner/old"
+        commit = "0123456789abcdef0123456789abcdef01234567" directory = "."
+        digest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        description = "Sample package" license = "LGPL-2.1-or-later"
+    }
     expect(sameCatalogRelease(item, moved))
     expect(!sameCatalogRelease(item, changed))
+    expect(catalogReleaseChange(item, moved) == "")
+    expect(catalogReleaseChange(item, changed) == "commit")
+    expect(catalogReleaseChange(item, relicensed) == "license")
 }
 
 test "yanked releases keep catalog facts outside the resolvable registry" {
