@@ -1,0 +1,1 @@
+{"commit":"e46320eed9f63698a6bbb16ddd19bc5e382bf1c9","description":"Deprecated: use sit / sit.display","digest":"sha256:546a08b8552871d68093948d8a57b0cd5ec0d9067a075ee03b78d4af5ff06b02","directory":"foundation/gdk","license":"LGPL-2.1-or-later","name":"sit.gdk","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.2"}
