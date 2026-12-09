@@ -1,0 +1,1 @@
+{"commit":"409807635feb51c595af283b4d8e187283f6e238","description":"GObject bindings for Foundation programs on SIT","digest":"sha256:96009c3b7328e9beefbbd8623348eefb5884e66c2d3ef82e542408231794e59f","directory":"foundation/gobject","license":"LGPL-2.1-or-later","name":"sit.gobject","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.5"}
