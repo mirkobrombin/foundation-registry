@@ -128,10 +128,9 @@ fn catalogVerify(
     if !text.StartsWith(filename, "index/") return .Err(.InvalidRequest)
     const item = catalogRecord(head, filename) else error { return .Err(error) }
     catalogCheckOwner(base, item, actor) else error { return .Err(error) }
-    catalogHydrate(compiler, base, work) else error { return .Err(error) }
-    const files = catalogStage(compiler, item, work, work) else error { return .Err(error) }
-    discard files
-    catalogDocument(compiler, work, releaseRoot(work, item.name, item.version),
+    const project = catalogPrepareRelease(compiler, base, item, work, false)
+    else error { return .Err(error) }
+    catalogDocument(compiler, work, project,
         path.Join(work, "documentation.md")) else error { return .Err(error) }
     print("verified " + item.name + " " + item.version + " at " + item.commit)
     .Ok

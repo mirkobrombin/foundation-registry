@@ -100,9 +100,11 @@ jobs:
           fi
           echo "CATALOG_PREVIOUS=$previous" >> "$GITHUB_ENV"
 
+      - name: Build catalog generator
+        run: foundationc build . --backend c -o "$RUNNER_TEMP/foundation-registry"
+
       - name: Generate catalog files
         run: |
-          foundationc build . --backend c -o "$RUNNER_TEMP/foundation-registry"
           mkdir "$RUNNER_TEMP/catalog-work"
           "$RUNNER_TEMP/foundation-registry" catalog generate "$GITHUB_SHA" "$RUNNER_TEMP/catalog" \
             "$RUNNER_TEMP/catalog-work" "$CATALOG_PREVIOUS"

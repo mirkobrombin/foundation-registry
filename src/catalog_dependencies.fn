@@ -1,0 +1,128 @@
+package foundation.registry
+
+import std.fs
+import std.process
+import std.text
+
+fn catalogVersionMatches(
+    compiler String,
+    requirement String,
+    version String
+) Result<bool, registryError> {
+    const result = process.Run(compiler, [
+            "package", "select", text.Copy(requirement), text.Copy(version)
+        ], [], $process.DefaultOptions()) else { return .Err(.Compiler) }
+    const process.Output { ExitCode Stdout Stderr } = result
+    discard Stdout
+    discard Stderr
+    if ExitCode == 0 return .Ok(true)
+    if ExitCode == 1 return .Ok(false)
+    .Err(.Compiler)
+}
+
+fn catalogStageOnce(
+    compiler String,
+    item catalogEntry,
+    work String,
+    root String
+) Result<bool, registryError> {
+    const kind = fs.Kind(releaseRoot(root, item.name, item.version))
+    else { return .Err(.Storage) }
+    match kind {
+        Directory: { return .Ok(false) }
+        Missing: {}
+        _: { return .Err(.Storage) }
+    }
+    print("staging " + item.name + " " + item.version)
+    const files = catalogStage(compiler, item, work, root) else error {
+        return .Err(error)
+    }
+    discard files
+    .Ok(true)
+}
+
+fn catalogStageRequirement(
+    compiler String,
+    revision String,
+    name String,
+    requirement String,
+    work String
+) Result<void, registryError> {
+    const selected = catalogTreeEntries(revision, "index/" + name + "/")
+    else error { return .Err(error) }
+    var entries = selected
+    while !entries.IsEmpty() {
+        const file = requiredListValue(entries.PopFront())
+        const item = catalogRecord(revision, file) else error { return .Err(error) }
+        const yanked = catalogExists(revision, catalogYankPath(item))
+        else error { return .Err(error) }
+        if yanked continue
+        const matches = catalogVersionMatches(compiler, requirement, item.version)
+        else error { return .Err(error) }
+        if !matches continue
+        const staged = catalogStageOnce(compiler, item, work, work) else {
+            print("source unavailable for " + item.name + " " + item.version)
+            continue
+        }
+        if staged {
+            catalogStageDependencies(compiler, revision,
+                releaseRoot(work, item.name, item.version), work)
+            else error { return .Err(error) }
+        }
+    }
+    .Ok
+}
+
+fn catalogStageDependencies(
+    compiler String,
+    revision String,
+    project String,
+    work String
+) Result<void, registryError> {
+    const targets = releaseTargets(project) else error { return .Err(error) }
+    for target in targetNames(targets) {
+        if target == "" continue
+        const report = compilerRun(compiler, [
+                "package", "requirements", text.Copy(project), "--target", text.Copy(target)
+            ]) else error { return .Err(error) }
+        const header = "format foundation.package.requirements/v1
+"
+        if !text.StartsWith(report, header) return .Err(.Compiler)
+        var lines = catalogLines(slice(report, text.ByteLen(header), text.ByteLen(report)))
+        while !lines.IsEmpty() {
+            const line = requiredListValue(lines.PopFront())
+            const directive = manifestWordAt(line, 0)
+            const registry = manifestWordAt(line, directive.next)
+            const name = manifestWordAt(line, registry.next)
+            const requirement = manifestWordAt(line, name.next)
+            if directive.value != "registry" || !registry.found ||
+                !packageNameValid(name.value) || !requirement.found ||
+                manifestWordAt(line, requirement.next).found {
+                return .Err(.Compiler)
+            }
+            if registry.value != "foundation" continue
+            catalogStageRequirement(compiler, revision, name.value, requirement.value, work)
+            else error { return .Err(error) }
+        }
+    }
+    .Ok
+}
+
+fn catalogPrepareRelease(
+    compiler String,
+    revision String,
+    item catalogEntry,
+    work String,
+    yanked bool
+) Result<String, registryError> {
+    const root = catalogStageRoot(work, yanked)
+    const staged = catalogStageOnce(compiler, item, work, root) else error {
+        return .Err(error)
+    }
+    const project = releaseRoot(root, item.name, item.version)
+    if staged {
+        catalogStageDependencies(compiler, revision, project, work)
+        else error { return .Err(error) }
+    }
+    .Ok(project)
+}

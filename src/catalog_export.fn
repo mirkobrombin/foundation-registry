@@ -50,26 +50,6 @@ fn catalogInstallSnapshot(
     .Ok(count)
 }
 
-fn catalogHydrate(compiler String, revision String, work String) Result<void, registryError> {
-    fs.CreateDirectory(registryRoot(work)) else { return .Err(.Storage) }
-    const entries = catalogTreeEntries(revision, "index") else error { return .Err(error) }
-    var filenames = entries
-    while !filenames.IsEmpty() {
-        const file = requiredListValue(filenames.PopFront())
-        const item = catalogRecord(revision, file) else error { return .Err(error) }
-        const yanked = catalogExists(revision, catalogYankPath(item))
-        else error { return .Err(error) }
-        match catalogStage(compiler, item, work, catalogStageRoot(work, yanked)) {
-            Ok(count): { discard count }
-            Err(error): {
-                discard error
-                print("source unavailable for " + item.name + " " + item.version)
-            }
-        }
-    }
-    .Ok
-}
-
 struct catalogFacts {
     files u64
     targets packageTargets
@@ -117,6 +97,7 @@ fn catalogOldFacts(
 
 fn catalogFactsFor(
     compiler String,
+    revision String,
     previous String,
     item catalogEntry,
     yanked bool,
@@ -130,7 +111,8 @@ fn catalogFactsFor(
         }
         None: {}
     }
-    const project = releaseRoot(catalogStageRoot(work, yanked), item.name, item.version)
+    const project = catalogPrepareRelease(compiler, revision, item, work, yanked)
+    else error { return .Err(error) }
     const facts = catalogStagedFacts(work, item, project) else error { return .Err(error) }
     catalogDocument(compiler, work, project, output) else error { return .Err(error) }
     .Ok(facts)
@@ -161,7 +143,6 @@ fn catalogGenerate(
     previous String
 ) Result<void, registryError> {
     const entries = catalogTreeEntries(revision, "index") else error { return .Err(error) }
-    catalogHydrate(compiler, revision, work) else error { return .Err(error) }
     fs.CreateDirectory(output) else { return .Err(.Storage) }
     var filenames = entries
     var all = json.NewArray()
@@ -180,7 +161,7 @@ fn catalogGenerate(
         fs.CreateDirectory(parent) else { return .Err(.Storage) }
         const yanked = catalogExists(revision, catalogYankPath(item))
         else error { return .Err(error) }
-        const facts = catalogFactsFor(compiler, previous, item, yanked,
+        const facts = catalogFactsFor(compiler, revision, previous, item, yanked,
             path.Join(parent, "documentation.md"), work) else error { return .Err(error) }
         const record = encodeCatalogEntry(item, facts.files, yanked, facts.targets)
         else error { return .Err(error) }
