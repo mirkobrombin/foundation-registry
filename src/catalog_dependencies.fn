@@ -9,9 +9,10 @@ fn catalogVersionMatches(
     requirement String,
     version String
 ) Result<bool, registryError> {
+    const environment [0]String = []
     const result = process.Run(compiler, [
             "package", "select", text.Copy(requirement), text.Copy(version)
-        ], [], $process.DefaultOptions()) else { return .Err(.Compiler) }
+        ], environment, $process.DefaultOptions()) else { return .Err(.Compiler) }
     const process.Output { ExitCode Stdout Stderr } = result
     discard Stdout
     discard Stderr
