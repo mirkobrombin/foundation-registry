@@ -29,7 +29,7 @@ jobs:
 
       - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.4.4
+          foundation-version: 1.4.6
 
       - name: Fetch submitted revision
         env:
@@ -85,7 +85,7 @@ jobs:
 
       - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.4.4
+          foundation-version: 1.4.6
 
       - name: Fetch the previous catalog
         env:
