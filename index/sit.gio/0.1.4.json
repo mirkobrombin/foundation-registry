@@ -1,0 +1,1 @@
+{"commit":"a2ff9d5d34aa52fce963cd9c0b8f9498fcf6063a","description":"GIO bindings for Foundation programs on SIT","digest":"sha256:d918b032d182eb60d12e6dfd7fc795bd0639c276822e7c7b3de159a4eef1be6b","directory":"foundation/gio","license":"LGPL-2.1-or-later","name":"sit.gio","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.4"}
