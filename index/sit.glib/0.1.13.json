@@ -1,0 +1,1 @@
+{"commit":"0ca464538b83d9e67ca5404d0b2e24c68df9d2fd","description":"GLib bindings for Foundation programs on SIT","digest":"sha256:a5c150d759eeaa12065e18543c6da16837c28751626952cf94b34d16abdaf998","directory":"foundation/glib","license":"LGPL-2.1-or-later","name":"sit.glib","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.13"}
