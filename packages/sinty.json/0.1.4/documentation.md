@@ -1,0 +1,215 @@
+# Foundation API Reference
+
+## Package `sinty.json`
+
+### Types
+
+#### `Writer`
+
+Writes JSON the way json-glib's JsonBuilder and JsonGenerator do
+together, in the pretty form with two-space indentation or in the
+compact form, keeping members in the order they are written.
+
+```foundation
+struct Writer
+```
+
+##### Methods
+
+###### `AddBooleanValue`
+
+Writes a boolean value.
+
+```foundation
+fn AddBooleanValue(&self, value bool) void
+```
+
+###### `AddDoubleValue`
+
+Writes a floating point value as JsonGenerator does: %.17g in the C
+locale, with ".0" added when that leaves no point and no exponent.
+
+```foundation
+fn AddDoubleValue(&self, value f64) void
+```
+
+###### `AddIntValue`
+
+Writes an integer value.
+
+```foundation
+fn AddIntValue(&self, value i64) void
+```
+
+###### `AddNullValue`
+
+Writes a null value.
+
+```foundation
+fn AddNullValue(&self) void
+```
+
+###### `AddRawValue`
+
+Writes JSON text produced by another Writer as one value, the way
+JsonBuilder takes a finished node: every token goes through this
+writer again, so separators and indentation follow its own form.
+
+```foundation
+fn AddRawValue(&self, json String) void
+```
+
+###### `AddStringValue`
+
+Writes a string value.
+
+```foundation
+fn AddStringValue(&self, value String) void
+```
+
+###### `BeginArray`
+
+Starts an array, as a value or as the root.
+
+```foundation
+fn BeginArray(&self) void
+```
+
+###### `BeginObject`
+
+Starts an object, as a value or as the root.
+
+```foundation
+fn BeginObject(&self) void
+```
+
+###### `EndArray`
+
+Closes the innermost array.
+
+```foundation
+fn EndArray(&self) void
+```
+
+###### `EndObject`
+
+Closes the innermost object.
+
+```foundation
+fn EndObject(&self) void
+```
+
+###### `SetMemberName`
+
+Names the member the next value belongs to.
+
+```foundation
+fn SetMemberName(&self, name String) void
+```
+
+###### `Text`
+
+Returns the text written so far.
+
+```foundation
+fn Text(self) String
+```
+
+### Functions
+
+#### `BoolOf`
+
+Reads a value as a boolean the way json-glib's json_node_get_boolean
+does: numbers are true when they are not zero and anything other than
+a boolean or a number is false.
+
+```foundation
+fn BoolOf(value Value) bool
+```
+
+#### `DoubleText`
+
+Returns a floating point value spelled the way JsonGenerator writes it.
+
+```foundation
+fn DoubleText(value f64) String
+```
+
+#### `ErrorText`
+
+Describes a parse error the way json-glib words its messages: the
+line and column of the offending byte in source, then the reason.
+
+```foundation
+fn ErrorText(source String, error Error) String
+```
+
+#### `IntOf`
+
+Reads a value as an integer the way json-glib's json_node_get_int
+does: integers saturate at the i64 range, fractions truncate toward
+zero, booleans give 0 or 1 and anything else gives 0.
+
+```foundation
+fn IntOf(value Value) i64
+```
+
+#### `NewWriter`
+
+Returns a writer for the pretty or the compact form.
+
+```foundation
+fn NewWriter(pretty bool) Writer
+```
+
+#### `TakeArray`
+
+Takes a member out of an object when it is an array.
+
+```foundation
+fn TakeArray(&object Object, key String) Option<own Array>
+```
+
+#### `TakeBool`
+
+Takes a member out of an object and returns it as a boolean when it is
+one, otherwise the fallback.
+
+```foundation
+fn TakeBool(&object Object, key String, fallback bool) bool
+```
+
+#### `TakeInt`
+
+Takes a member out of an object and reads it as IntOf does, or returns
+the fallback when it is missing.
+
+```foundation
+fn TakeInt(&object Object, key String, fallback i64) i64
+```
+
+#### `TakeObject`
+
+Takes a member out of an object when it is itself an object.
+
+```foundation
+fn TakeObject(&object Object, key String) Option<own Object>
+```
+
+#### `TakeText`
+
+Takes a member out of an object and returns a copy of its text, or the
+fallback when it is missing or not a string.
+
+```foundation
+fn TakeText(&object Object, key String, fallback String) String
+```
+
+#### `TextOf`
+
+Returns a copy of the text of a value, or nothing when the value is
+not a string, as json-glib's json_node_get_string does.
+
+```foundation
+fn TextOf(value Value) Option<String>
+```
