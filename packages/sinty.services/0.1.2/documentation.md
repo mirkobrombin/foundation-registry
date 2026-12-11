@@ -1,0 +1,3884 @@
+# Foundation API Reference
+
+## Package `sinty.services`
+
+### Types
+
+#### `AccountUser`
+
+Describes a user of the accounts service.
+
+```foundation
+struct AccountUser
+```
+
+Fields:
+
+- `Path String`
+
+  Holds the object path of the user.
+- `UserName String`
+
+  Holds the login name.
+- `RealName String`
+
+  Holds the full name.
+- `AccountType i32`
+
+  Holds 0 for a standard user and 1 for an administrator.
+- `AutomaticLogin bool`
+
+  Tells whether the user logs in without a password.
+- `HomeDirectory String`
+
+  Holds the home directory.
+- `Shell String`
+
+  Holds the login shell.
+- `IconFile String`
+
+  Holds the picture file.
+- `Locked bool`
+
+  Tells whether the account is locked.
+- `Uid u64`
+
+  Holds the user id.
+
+#### `Ago`
+
+Tells how long ago something was used, as a unit and an amount.
+
+```foundation
+struct Ago
+```
+
+Fields:
+
+- `Unit AgoUnit`
+
+  Holds the unit.
+- `Amount i64`
+
+  Holds the amount of units.
+
+#### `BackgroundApp`
+
+Describes an app running in the background.
+
+```foundation
+struct BackgroundApp
+```
+
+Fields:
+
+- `AppId String`
+
+  Holds the app id.
+- `Instance String`
+
+  Holds the sandbox instance id.
+- `Message String`
+
+  Holds what the app says it does.
+
+#### `CarAccess`
+
+Describes what a car may read.
+
+```foundation
+struct CarAccess
+```
+
+Fields:
+
+- `Address String`
+
+  Holds the Bluetooth address of the car.
+- `Name String`
+
+  Holds the car name.
+- `Contacts String`
+
+  Holds the contacts state.
+- `Messages String`
+
+  Holds the messages state.
+
+#### `CarLinkState`
+
+Describes the link with a car head unit.
+
+```foundation
+struct CarLinkState
+```
+
+Fields:
+
+- `Connected bool`
+
+  Tells whether a head unit is connected.
+- `HeadUnit String`
+
+  Holds the name of the head unit.
+- `Identity String`
+
+  Holds the certificate fingerprint of this phone.
+- `IdentityName String`
+
+  Holds the name in the certificate.
+- `IdentityEnds String`
+
+  Holds when the certificate ends.
+- `TrustMode String`
+
+  Holds open, known or certificate.
+- `LastRefusal String`
+
+  Holds why the last radio was refused.
+- `PairingCode String`
+
+  Holds the code a radio asks to confirm, or an empty text.
+- `PairingName String`
+
+  Holds the name of the radio asking to pair.
+
+#### `CarRadio`
+
+Describes a paired radio.
+
+```foundation
+struct CarRadio
+```
+
+Fields:
+
+- `Fingerprint String`
+
+  Holds the certificate fingerprint.
+- `Name String`
+
+  Holds the radio name.
+- `Added String`
+
+  Holds when it was paired.
+
+#### `FanControlChannel`
+
+Describes one fan the fan control service can drive.
+
+```foundation
+struct FanControlChannel
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the channel id.
+- `Hwmon String`
+
+  Holds the hwmon chip path.
+- `PwmChannel i32`
+
+  Holds the PWM channel number.
+- `Label String`
+
+  Holds the label.
+- `Method String`
+
+  Names the control method, empty when the fan is not tunable.
+- `Active String`
+
+  Names who drives the fan now, such as firmware.
+- `Reason String`
+
+  Explains why the fan is not tunable.
+- `CritMillidegrees i32`
+
+  Holds the critical temperature in millidegrees.
+- `MinPercent i32`
+
+  Holds the lowest duty in percent.
+- `MaxPoints i32`
+
+  Holds the most curve points.
+- `Temps Ints`
+
+  Holds the curve temperatures in degrees.
+- `Percents Ints`
+
+  Holds the curve duties in percent.
+
+##### Methods
+
+###### `Tunable`
+
+Tells whether the curve of the fan can change.
+
+```foundation
+fn Tunable(self) bool
+```
+
+#### `FirewallStatus`
+
+Holds what the firewall reports.
+
+```foundation
+struct FirewallStatus
+```
+
+Fields:
+
+- `Enabled bool`
+
+  Tells whether the firewall filters traffic.
+- `CanToggle bool`
+
+  Tells whether the desktop may switch it.
+- `Profile FirewallProfile`
+
+  Holds the profile.
+- `Zone String`
+
+  Holds the zone name.
+- `Rules own Queue<FirewallRule>`
+
+  Holds the rules.
+
+#### `GameMode`
+
+Drives game mode: Feral GameMode on the session bus when it runs, else a
+held performance profile of the power profiles daemon.
+
+```foundation
+struct GameMode
+```
+
+Fields:
+
+- `Available bool`
+
+  Tells whether game mode can be turned on.
+- `Active bool`
+
+  Tells whether game mode is on, by this desktop or another client.
+- `Requested bool`
+
+  Tells whether this desktop asked for game mode.
+- `HeldElsewhere bool`
+
+  Tells whether another client holds game mode.
+
+##### Methods
+
+###### `Activate`
+
+Turns game mode on; tells whether the state changed.
+
+```foundation
+fn Activate(&self, reason String) bool
+```
+
+###### `Deactivate`
+
+Turns game mode off; tells whether the state changed.
+
+```foundation
+fn Deactivate(&self) bool
+```
+
+###### `OnFullscreenApp`
+
+Follows a full screen app when automatic game mode is on.
+
+```foundation
+fn OnFullscreenApp(&self, appId String, fullscreen bool) bool
+```
+
+###### `Probe`
+
+Finds a GameMode daemon or a power profiles daemon; tells whether
+the state changed.
+
+```foundation
+fn Probe(&self) bool
+```
+
+###### `ReadClients`
+
+Reads how many clients hold Feral GameMode; tells whether the state
+changed.
+
+```foundation
+fn ReadClients(&self) bool
+```
+
+#### `Grant`
+
+Describes what one app was granted.
+
+```foundation
+struct Grant
+```
+
+Fields:
+
+- `Category String`
+
+  Holds the category name.
+- `AppId String`
+
+  Holds the app id.
+- `Key String`
+
+  Holds what identifies the grant: store tokens joined by new lines,
+  an autostart file or a shortcut id.
+- `Description String`
+
+  Holds the shortcut description, or an empty text.
+- `Accelerator String`
+
+  Holds the shortcut accelerator, or an empty text.
+- `HasSwitch bool`
+
+  Tells whether the grant can be switched on and off.
+- `Active bool`
+
+  Tells whether the grant is on.
+- `Count i32`
+
+  Holds how many saved sessions a screen cast grant restores.
+- `LastUsed i64`
+
+  Holds the wall clock time of the last use in microseconds, or 0.
+- `UsedMonotonic i64`
+
+  Holds the monotonic time of the last use the store keeps, or 0.
+
+#### `HistoryPoint`
+
+Holds one point of the charge history of a battery.
+
+```foundation
+struct HistoryPoint
+```
+
+Fields:
+
+- `Time u32`
+
+  Holds the time in seconds since 1970.
+- `Value f64`
+
+  Holds the charge in percent.
+
+#### `HomeBridge`
+
+Describes a bridge to another home system.
+
+```foundation
+struct HomeBridge
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the bridge id.
+- `Kind String`
+
+  Holds the bridge kind.
+- `Address String`
+
+  Holds the bridge address.
+- `Status String`
+
+  Holds connected, connecting, rejected or offline with a reason.
+
+##### Methods
+
+###### `Connected`
+
+Tells whether the bridge is connected.
+
+```foundation
+fn Connected(self) bool
+```
+
+#### `HomeDevice`
+
+Describes a device and its last known state.
+
+```foundation
+struct HomeDevice
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the device id.
+- `Name String`
+
+  Holds the device name.
+- `Room String`
+
+  Holds the room id.
+- `Kind HomeDeviceKind`
+
+  Holds the kind.
+- `On bool`
+
+  Tells whether it is on, locked or open.
+- `Level f64`
+
+  Holds the level from 0 to 1, or -1 without one.
+- `HasTemperature bool`
+
+  Tells whether a temperature is known.
+- `Temperature f64`
+
+  Holds the temperature.
+- `HasTarget bool`
+
+  Tells whether a target temperature is known.
+- `Target f64`
+
+  Holds the target temperature.
+- `HasHumidity bool`
+
+  Tells whether a humidity is known.
+- `Humidity f64`
+
+  Holds the humidity in percent.
+- `Snapshot String`
+
+  Holds the path of the latest camera snapshot.
+- `Reachable bool`
+
+  Tells whether the hub reaches the device.
+
+##### Methods
+
+###### `LevelPercent`
+
+Returns the level in percent, rounded.
+
+```foundation
+fn LevelPercent(self) i64
+```
+
+#### `HomeRoom`
+
+Describes a room.
+
+```foundation
+struct HomeRoom
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the room id.
+- `Name String`
+
+  Holds the room name.
+
+#### `HomeScene`
+
+Describes a scene.
+
+```foundation
+struct HomeScene
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the scene id.
+- `Name String`
+
+  Holds the scene name.
+- `Icon String`
+
+  Holds the scene icon.
+
+#### `HomeState`
+
+Holds what the home hub reported.
+
+```foundation
+struct HomeState
+```
+
+Fields:
+
+- `Rooms own Queue<HomeRoom>`
+
+  Holds the rooms.
+- `Devices own Queue<HomeDevice>`
+
+  Holds the devices.
+- `Scenes own Queue<HomeScene>`
+
+  Holds the scenes.
+
+#### `HostnameState`
+
+Holds the computer names and how they can change.
+
+```foundation
+struct HostnameState
+```
+
+Fields:
+
+- `Hostname String`
+
+  Holds the static host name.
+- `PrettyName String`
+
+  Holds the pretty name, possibly empty.
+- `Backend String`
+
+  Names the backend: hostnamed or none.
+- `CanChange bool`
+
+  Tells whether the names can change.
+
+#### `HubAccount`
+
+Describes an account that feeds the hub.
+
+```foundation
+struct HubAccount
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the account id.
+- `Name String`
+
+  Holds the name shown.
+- `Detail String`
+
+  Holds a second line, such as the address.
+- `IconName String`
+
+  Holds the icon.
+- `Kind HubAccountKind`
+
+  Tells what the account feeds.
+- `AppId String`
+
+  Holds the app behind the account.
+
+##### Methods
+
+###### `ToVariant`
+
+Returns the account as an a{sv} dictionary.
+
+```foundation
+fn ToVariant(self) Variant
+```
+
+#### `HubAction`
+
+Describes an action offered on an item.
+
+```foundation
+struct HubAction
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the action id passed back to the app.
+- `Label String`
+
+  Holds the label; empty for the default actions, which the interface
+  names from the id.
+- `IconName String`
+
+  Holds the icon.
+
+##### Methods
+
+###### `Encode`
+
+Returns the action as id, label and icon separated by tabs.
+
+```foundation
+fn Encode(self) String
+```
+
+#### `HubItem`
+
+Describes one item in the hub.
+
+```foundation
+struct HubItem
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the item id within its account.
+- `Account String`
+
+  Holds the account id.
+- `Kind HubItemKind`
+
+  Tells what the item is.
+- `Sender String`
+
+  Holds the sender.
+- `Subject String`
+
+  Holds the subject.
+- `Preview String`
+
+  Holds a short preview.
+- `Timestamp i64`
+
+  Holds the time in seconds since 1970.
+- `Unread bool`
+
+  Tells whether it was not read yet.
+- `Priority bool`
+
+  Tells whether it is important.
+- `Flagged bool`
+
+  Tells whether it is flagged.
+- `Attachment bool`
+
+  Tells whether it carries files.
+- `Count i32`
+
+  Counts the grouped items, at least 1.
+- `AppId String`
+
+  Holds the app that opens it.
+- `Target String`
+
+  Holds what the app opens.
+- `Icon String`
+
+  Holds an icon.
+- `Body String`
+
+  Holds the plain body.
+- `Markup String`
+
+  Holds the body as markup.
+- `Files List`
+
+  Holds attached file addresses.
+- `Actions List`
+
+  Holds encoded actions, see HubAction.
+
+##### Methods
+
+###### `Key`
+
+Returns the key that tells items apart across accounts.
+
+```foundation
+fn Key(self) String
+```
+
+###### `ToVariant`
+
+Returns the item as an a{sv} dictionary.
+
+```foundation
+fn ToVariant(self) Variant
+```
+
+#### `Ints`
+
+Holds a list of i32 values.
+
+```foundation
+struct Ints
+```
+
+##### Methods
+
+###### `Append`
+
+Appends a value.
+
+```foundation
+fn Append(&self, value i32) void
+```
+
+###### `At`
+
+Returns the value at a position, or 0.
+
+```foundation
+fn At(self, index i32) i32
+```
+
+###### `Len`
+
+Counts the values.
+
+```foundation
+fn Len(self) i32
+```
+
+#### `LocationRequest`
+
+Holds a running GeoClue request of the position.
+
+Keep it until done ran; dropping it earlier cancels the request.
+
+```foundation
+struct LocationRequest
+```
+
+#### `ManagedPolicy`
+
+Reads the policy an organization sets on a managed device: a JSON
+object of text values, followed as the file changes.
+
+```foundation
+struct ManagedPolicy
+```
+
+##### Methods
+
+###### `Has`
+
+Tells whether a key is set.
+
+```foundation
+fn Has(self, key String) bool
+```
+
+###### `Int`
+
+Returns a key as a 32-bit number, or the fallback when it is not set
+or not a number in range.
+
+```foundation
+fn Int(self, key String, fallback i32) i32
+```
+
+###### `Managed`
+
+Tells whether any policy is set.
+
+```foundation
+fn Managed(self) bool
+```
+
+###### `OnChanged`
+
+Calls a handler whenever the policy changes.
+
+```foundation
+fn OnChanged(self, $handler fn() void) void
+```
+
+###### `Text`
+
+Returns the text of a key, or nothing when it is not set.
+
+```foundation
+fn Text(self, key String) Option<String>
+```
+
+#### `MinuteClock`
+
+Holds a timer that fires at the start of every minute.
+
+Keep it while the clock is shown; dropping it stops the timer.
+
+```foundation
+struct MinuteClock
+```
+
+#### `NavigationState`
+
+Holds the turn-by-turn state an app shares.
+
+```foundation
+struct NavigationState
+```
+
+Fields:
+
+- `Active bool`
+
+  Tells whether a route is running.
+- `Maneuver String`
+
+  Names the next maneuver, such as turn-left.
+- `ManeuverDistance f64`
+
+  Holds the distance to the maneuver in metres.
+- `Instruction String`
+
+  Holds the spoken instruction.
+- `Street String`
+
+  Holds the current street.
+- `Destination String`
+
+  Holds the destination.
+- `RemainingDistance f64`
+
+  Holds the distance left in metres.
+- `Arrival i64`
+
+  Holds the arrival time in seconds since 1970, 0 when unknown.
+- `AppId String`
+
+  Holds the id of the navigating app.
+
+##### Methods
+
+###### `Apply`
+
+Applies changed properties of the service.
+
+```foundation
+fn Apply(&self, values Variant) void
+```
+
+###### `ArrivalLabel`
+
+Returns the local arrival time as HH:MM, or an empty text.
+
+```foundation
+fn ArrivalLabel(self) String
+```
+
+###### `ManeuverIcon`
+
+Returns the symbolic icon of the next maneuver.
+
+```foundation
+fn ManeuverIcon(self) String
+```
+
+#### `NightLightPlan`
+
+Holds what night light should show now, as the settings say.
+
+```foundation
+struct NightLightPlan
+```
+
+Fields:
+
+- `Active bool`
+
+  Tells whether night light is on now.
+- `Temperature i32`
+
+  Holds the temperature to show, neutral when off.
+- `NightTemperature i32`
+
+  Holds the temperature chosen for the night.
+- `Adaptive bool`
+
+  Tells whether night light follows a schedule.
+- `RecheckSeconds i32`
+
+  Holds the seconds until the plan must be read again, 0 when it
+  does not change by itself.
+
+#### `NowPlaying`
+
+Describes what a media player plays.
+
+```foundation
+struct NowPlaying
+```
+
+Fields:
+
+- `Player String`
+
+  Holds the bus name of the player, or an empty text when none plays.
+- `AppId String`
+
+  Holds the desktop entry of the player.
+- `Title String`
+
+  Holds the title of the track.
+- `Artist String`
+
+  Holds the artists, joined by commas.
+- `Playing bool`
+
+  Tells whether the player is playing.
+- `LengthMicroseconds i64`
+
+  Holds the length of the track in microseconds, or 0.
+- `PositionMicroseconds i64`
+
+  Holds the position read from the player in microseconds.
+- `SampledMicroseconds i64`
+
+  Holds the monotonic time the position was read at.
+- `ArtUrl String`
+
+  Holds the address of the cover art, or an empty text.
+
+##### Methods
+
+###### `Active`
+
+Tells whether a player is followed.
+
+```foundation
+fn Active(self) bool
+```
+
+###### `Differs`
+
+Tells whether another reading shows a different track or state.
+
+```foundation
+fn Differs(self, other NowPlaying) bool
+```
+
+###### `Position`
+
+Returns the position now, moving on while the track plays.
+
+```foundation
+fn Position(self) i64
+```
+
+#### `OrganizationState`
+
+Describes the organization that manages this device.
+
+```foundation
+struct OrganizationState
+```
+
+Fields:
+
+- `Available bool`
+
+  Tells whether the agent is installed.
+- `Enrolled bool`
+
+  Tells whether the device is enrolled.
+- `Server String`
+
+  Holds the address of the management server.
+- `Device String`
+
+  Holds the device name the server knows.
+- `Group String`
+
+  Holds the group the device belongs to.
+
+#### `PermissionEntry`
+
+Holds the values one app has for a permission entry.
+
+```foundation
+struct PermissionEntry
+```
+
+Fields:
+
+- `AppId String`
+
+  Holds the app id.
+- `Values List`
+
+  Holds the values, such as yes or no.
+
+##### Methods
+
+###### `Allowed`
+
+Tells whether the entry grants the permission.
+
+```foundation
+fn Allowed(self) bool
+```
+
+###### `First`
+
+Returns the first value, or an empty text.
+
+```foundation
+fn First(self) String
+```
+
+#### `PolicyValues`
+
+Holds the text values of a policy, key by key.
+
+```foundation
+struct PolicyValues
+```
+
+Fields:
+
+- `Keys List`
+
+  Holds the keys, in file order.
+- `Values List`
+
+  Holds the value of each key.
+
+#### `PowerProfileState`
+
+Holds the power profile and the daemon that serves it.
+
+```foundation
+struct PowerProfileState
+```
+
+Fields:
+
+- `Available bool`
+
+  Tells whether a power profiles daemon answered.
+- `ActiveProfile String`
+
+  Holds the active profile: power-saver, balanced or performance.
+- `ServiceName String`
+
+  Holds the bus name of the daemon that answered, or an empty text.
+
+#### `PowerState`
+
+Holds the battery state the panel shows.
+
+```foundation
+struct PowerState
+```
+
+Fields:
+
+- `Percentage f64`
+
+  Holds the charge in percent.
+- `IsCharging bool`
+
+  Tells whether the batteries charge.
+- `IsPresent bool`
+
+  Tells whether a battery or UPS is present.
+- `IconName String`
+
+  Holds the symbolic icon.
+- `TimeToEmpty i64`
+
+  Holds the seconds left on battery, 0 when unknown.
+- `TimeToFull i64`
+
+  Holds the seconds to a full charge, 0 when unknown.
+
+#### `Remote`
+
+Addresses one interface of one object on a bus.
+
+```foundation
+struct Remote
+```
+
+Fields:
+
+- `Name String`
+
+  Holds the bus name of the service.
+- `Path String`
+
+  Holds the object path.
+- `Interface String`
+
+  Holds the interface name.
+
+#### `Session`
+
+Locks, ends and powers off the session of the user.
+
+A plain value callbacks can capture: the lock screen it starts belongs to
+the process, so every copy sees it.
+
+```foundation
+struct Session
+```
+
+##### Methods
+
+###### `LockScreen`
+
+Locks the screen with the Singularity lock screen, else the login
+manager, the screen saver or a known external locker; tells whether
+one of them took it.
+
+```foundation
+fn LockScreen(self) bool
+```
+
+###### `Lockdown`
+
+Drops the quick unlock and locks the screen, so only the password
+opens it again.
+
+```foundation
+fn Lockdown(self) bool
+```
+
+###### `Locked`
+
+Tells whether the Singularity lock screen this process started runs.
+
+```foundation
+fn Locked(self) bool
+```
+
+###### `LockscreenPid`
+
+Returns the process id of the running lock screen, or 0.
+
+```foundation
+fn LockscreenPid(self) i32
+```
+
+###### `Logout`
+
+Ends the session through the login manager.
+
+```foundation
+fn Logout(self) String
+```
+
+###### `Reboot`
+
+Restarts the machine, as Shutdown does.
+
+```foundation
+fn Reboot(self) String
+```
+
+###### `Shutdown`
+
+Powers the machine off: through the session broker on Sinty OS,
+else the login manager. Returns an empty text or the error.
+
+```foundation
+fn Shutdown(self) String
+```
+
+#### `SunPlace`
+
+Holds where the sun schedule takes the position from.
+
+```foundation
+struct SunPlace
+```
+
+Fields:
+
+- `Known bool`
+
+  Tells whether a position is known.
+- `Latitude f64`
+
+  Holds the latitude.
+- `Longitude f64`
+
+  Holds the longitude.
+- `Source String`
+
+  Names the source: location, timezone or an empty text.
+
+#### `TimedateState`
+
+Holds the clock settings of timedated.
+
+```foundation
+struct TimedateState
+```
+
+Fields:
+
+- `Timezone String`
+
+  Holds the time zone id, such as Europe/Rome.
+- `NtpActive bool`
+
+  Tells whether the clock follows network time.
+- `LocalRtc bool`
+
+  Tells whether the hardware clock keeps local time.
+
+#### `UpdateRecord`
+
+Describes one past update.
+
+```foundation
+struct UpdateRecord
+```
+
+Fields:
+
+- `Version String`
+
+  Holds the version.
+- `Summary String`
+
+  Holds what happened.
+- `Time i64`
+
+  Holds the time in seconds since 1970.
+- `Success bool`
+
+  Tells whether the update went in.
+
+#### `UpdateStatus`
+
+Holds what an update provider reports.
+
+```foundation
+struct UpdateStatus
+```
+
+Fields:
+
+- `Name String`
+
+  Holds the provider name; empty means the system image.
+- `CurrentVersion String`
+
+  Holds the running version.
+- `State UpdateState`
+
+  Holds the state.
+- `AvailableVersion String`
+
+  Holds the version on offer.
+- `ReleaseNotes String`
+
+  Holds the release notes.
+- `DownloadSize u64`
+
+  Holds the download size in bytes.
+- `Progress f64`
+
+  Holds the progress from 0 to 1, or -1.
+- `LastError String`
+
+  Holds the last error.
+- `LastCheck i64`
+
+  Holds the last check in seconds since 1970.
+- `CanDownload bool`
+
+  Tells whether downloading is a step of its own.
+- `CanUnschedule bool`
+
+  Tells whether a scheduled update can be cancelled.
+- `HasHistory bool`
+
+  Tells whether the provider keeps a history.
+
+#### `UsageEntry`
+
+Describes the last time an app used a kind of access.
+
+```foundation
+struct UsageEntry
+```
+
+Fields:
+
+- `AppId String`
+
+  Holds the app id.
+- `Category String`
+
+  Holds the category name.
+- `When i64`
+
+  Holds the wall clock time in microseconds.
+
+### Enums
+
+#### `AgoUnit`
+
+Names the unit of a time since a use.
+
+```foundation
+enum AgoUnit
+```
+
+Variants:
+
+- `Never`
+
+  Not used, or the time is in the future.
+- `JustNow`
+
+  Less than a minute ago.
+- `Minutes`
+
+  Minutes ago.
+- `Hours`
+
+  Hours ago.
+- `Days`
+
+  Days ago.
+
+#### `ColorBackend`
+
+Names where color profiles are kept.
+
+```foundation
+enum ColorBackend
+```
+
+Variants:
+
+- `Files`
+
+  Profiles are plain files and assignments live in the settings.
+- `Colord`
+
+  colord keeps profiles and devices.
+
+#### `CoverSource`
+
+Names where the cover of a track comes from.
+
+```foundation
+enum CoverSource
+```
+
+Variants:
+
+- `Missing`
+
+  There is no cover.
+- `Local`
+
+  The cover is a local file, copied to the cache.
+- `Remote`
+
+  The cover must be fetched over the network with FetchCover.
+
+#### `DeviceAnswer`
+
+Names what an app was allowed for a device such as camera, microphone
+or speakers.
+
+```foundation
+enum DeviceAnswer
+```
+
+Variants:
+
+- `Allowed`
+
+  Was allowed.
+- `Refused`
+
+  Was refused.
+- `Unknown`
+
+  Was never asked, or the store does not answer.
+
+#### `FirewallBackend`
+
+Names the firewall serviceName the desktop drives.
+
+```foundation
+enum FirewallBackend
+```
+
+Variants:
+
+- `Missing`
+
+  No firewall serviceName.
+- `Sinty`
+
+  The Sinty firewall, dev.sinty.Firewall1.
+- `Firewalld`
+
+  firewalld.
+
+#### `HomeDeviceKind`
+
+Names what a home device is.
+
+```foundation
+enum HomeDeviceKind
+```
+
+Variants:
+
+- `Light`
+
+  Is a light.
+- `Plug`
+
+  Is a smart plug.
+- `Thermostat`
+
+  Is a thermostat.
+- `Lock`
+
+  Is a door lock.
+- `Camera`
+
+  Is a camera.
+- `Cover`
+
+  Is a blind or shutter.
+- `Sensor`
+
+  Is a sensor.
+- `Speaker`
+
+  Is a speaker.
+- `Other`
+
+  Is anything else.
+
+#### `HubAccountKind`
+
+Names what an account feeds into the hub.
+
+```foundation
+enum HubAccountKind
+```
+
+Variants:
+
+- `Notifications`
+
+  Notifications.
+- `Messaging`
+
+  Messaging.
+- `TextMessages`
+
+  Text messages.
+- `Email`
+
+  Mail.
+- `Social`
+
+  Social updates.
+- `Calls`
+
+  Calls.
+- `Voicemail`
+
+  Voicemail.
+
+#### `HubItemKind`
+
+Names what a hub item is.
+
+```foundation
+enum HubItemKind
+```
+
+Variants:
+
+- `Email`
+
+  A mail.
+- `TextMessage`
+
+  A text message.
+- `Chat`
+
+  A chat message.
+- `Call`
+
+  A call.
+- `MissedCall`
+
+  A missed call.
+- `Voicemail`
+
+  A voicemail.
+- `Invite`
+
+  A calendar invitation.
+- `Social`
+
+  A social update.
+- `Notification`
+
+  Any other notification.
+
+#### `ModemProblem`
+
+Names why a modem call failed, so the interface can explain it.
+
+```foundation
+enum ModemProblem
+```
+
+Variants:
+
+- `Unauthorized`
+
+  The user did not give permission.
+- `NotRegistered`
+
+  No mobile network is registered.
+- `IncorrectPassword`
+
+  A code was wrong.
+- `NoEsimChip`
+
+  The eSIM chip did not answer.
+- `NoEsimProfile`
+
+  The eSIM profile is gone.
+- `EsimActive`
+
+  The eSIM profile is active and cannot be deleted.
+- `InvalidActivationCode`
+
+  The text is not an activation code.
+- `ConfirmationNeeded`
+
+  The carrier asks for a confirmation code.
+- `InvalidName`
+
+  The profile name is too long.
+- `InvalidAccessPoint`
+
+  The access point name is not valid.
+- `ServiceMissing`
+
+  The modem service does not run.
+- `TimedOut`
+
+  The modem took too long.
+- `Other`
+
+  Another error; its text is in the message.
+
+#### `OrganizationProblem`
+
+Names why the agent refused a request.
+
+```foundation
+enum OrganizationProblem
+```
+
+Variants:
+
+- `NotAvailable`
+
+  The agent is not installed.
+- `Invalid`
+
+  The request was malformed.
+- `Refused`
+
+  The organization did not accept the enrollment code.
+- `Denied`
+
+  The user may not change management.
+- `Failed`
+
+  Anything else.
+
+#### `PermissionTable`
+
+Names the permission store tables the desktop uses.
+
+```foundation
+enum PermissionTable
+```
+
+Variants:
+
+- `Devices`
+
+  Holds camera, microphone and speaker grants.
+- `Location`
+
+  Holds location grants.
+- `Background`
+
+  Holds background running grants.
+- `Notifications`
+
+  Holds notification grants.
+- `Screencast`
+
+  Holds screen cast grants.
+- `RemoteDesktop`
+
+  Holds remote desktop grants.
+- `GlobalShortcuts`
+
+  Holds global shortcut grants.
+- `Screenshot`
+
+  Holds screenshot grants.
+
+#### `PrivacyCategory`
+
+Names a kind of access the privacy page lists.
+
+```foundation
+enum PrivacyCategory
+```
+
+Variants:
+
+- `Camera`
+
+  Uses the camera.
+- `Microphone`
+
+  Uses the microphone.
+- `Location`
+
+  Reads the location.
+- `Screenshot`
+
+  Takes screenshots.
+- `Screencast`
+
+  Records or shares the screen.
+- `Background`
+
+  Runs in the background.
+- `Autostart`
+
+  Starts at login.
+- `Shortcuts`
+
+  Holds global shortcuts.
+- `Notifications`
+
+  Sends notifications.
+
+#### `UpdateState`
+
+Names where an update stands.
+
+```foundation
+enum UpdateState
+```
+
+Variants:
+
+- `Unknown`
+
+  Not known yet.
+- `Idle`
+
+  Nothing happening.
+- `Checking`
+
+  Looking for updates.
+- `UpToDate`
+
+  Nothing new.
+- `Available`
+
+  An update can be fetched.
+- `Downloading`
+
+  Fetching an update.
+- `Ready`
+
+  Fetched and ready to apply.
+- `Scheduled`
+
+  Set to apply at the next restart.
+- `Failed`
+
+  The last step failed.
+- `Held`
+
+  Held back by policy.
+
+### Functions
+
+#### `AccountUserRemote`
+
+Returns the address of one user object of the accounts service.
+
+```foundation
+fn AccountUserRemote(path String) Remote
+```
+
+#### `AccountsRemote`
+
+Returns the address of the accounts service manager.
+
+```foundation
+fn AccountsRemote() Remote
+```
+
+#### `ActivateHomeScene`
+
+Activates a scene.
+
+```foundation
+fn ActivateHomeScene(bus Bus, id String) String
+```
+
+#### `AddHomeBridge`
+
+Adds a bridge; returns its id, or the error.
+
+```foundation
+fn AddHomeBridge(bus Bus, kind String, address String, token String) Result<String, String>
+```
+
+#### `AgoOf`
+
+Returns how long ago a use was, both times in microseconds.
+
+```foundation
+fn AgoOf(then i64, now i64) Ago
+```
+
+#### `AllowFirewallApp`
+
+Opens ports for an app; returns an empty text or the error. The id must
+pass ValidFirewallId and the ports ValidFirewallPorts.
+
+```foundation
+fn AllowFirewallApp(bus Bus, backend FirewallBackend, id String, label String, ports List, publicToo bool) String
+```
+
+#### `ApplyAtomicUpdate`
+
+Applies atomic provider properties to a status; the first time, a
+provider without Capabilities offers download, unschedule and history.
+
+```foundation
+fn ApplyAtomicUpdate(&status UpdateStatus, properties Variant, configuredName String, initial bool) void
+```
+
+#### `ApplyCarLink`
+
+Applies changed car link properties to a state.
+
+```foundation
+fn ApplyCarLink(state CarLinkState, values Variant) CarLinkState
+```
+
+#### `ApplyHomeAttributes`
+
+Applies an a{sv} of device attributes to a device.
+
+```foundation
+fn ApplyHomeAttributes($device HomeDevice, values Variant) HomeDevice
+```
+
+#### `ApplyTimezone`
+
+Makes the process follow a time zone, as the clock settings change.
+
+```foundation
+fn ApplyTimezone(zone String) void
+```
+
+#### `AssignColorProfile`
+
+Assigns a profile to a display, an empty path removing it, and
+remembers it in the settings; returns an empty text or the error.
+
+```foundation
+fn AssignColorProfile(bus Bus, backend ColorBackend, displayKey String, vendor String, model String, serial String, path String) String
+```
+
+#### `AssignedColorProfile`
+
+Returns the profile assigned to a display, or an empty text.
+
+```foundation
+fn AssignedColorProfile(bus Bus, backend ColorBackend, displayKey String) String
+```
+
+#### `AtomicUpdateHistory`
+
+Reads the update history of the atomic provider, newest first.
+
+```foundation
+fn AtomicUpdateHistory(bus Bus, config UpdateConfig) own Queue<UpdateRecord>
+```
+
+#### `BackgroundMonitorRemote`
+
+Returns the address of the background apps monitor of the portal.
+
+```foundation
+fn BackgroundMonitorRemote() Remote
+```
+
+#### `BackgroundStopArguments`
+
+Returns the stop command of an app as program and arguments.
+
+```foundation
+fn BackgroundStopArguments(template String, app BackgroundApp) List
+```
+
+#### `BackgroundStopTemplate`
+
+Returns the command that stops a background app, from the [Stop] group
+of singularity/background-apps.conf, with {instance} and {app_id}.
+
+```foundation
+fn BackgroundStopTemplate() String
+```
+
+#### `BatteryHistory`
+
+Reads the charge history of a battery, oldest first; done gets nothing
+when UPower does not know the battery.
+
+```foundation
+fn BatteryHistory(bus Bus, batteryName String, seconds u32, points u32, $done fn($Option<own Queue<HistoryPoint>>) void) void
+```
+
+#### `BatterySysfsPath`
+
+Returns the power_supply directory power.conf points batteries at.
+
+```foundation
+fn BatterySysfsPath() String
+```
+
+#### `BoolOf`
+
+Returns a boolean property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn BoolOf(properties Variant, key String, fallback bool) bool
+```
+
+#### `CacheLocalCover`
+
+Copies a local cover, a file:// address, into the cache; tells whether
+the cache now holds it.
+
+```foundation
+fn CacheLocalCover(url String) bool
+```
+
+#### `CalibrateCommand`
+
+Returns the calibration command from singularity/color.conf, Command in
+[Calibrate], when its program is installed; else an empty text.
+
+```foundation
+fn CalibrateCommand() String
+```
+
+#### `CallMethod`
+
+Calls a method; done gets the reply, or nothing and the error.
+
+```foundation
+fn CallMethod(bus Bus, remote Remote, method String, parameters Variant, $done fn(Option<Variant>, String) void) void
+```
+
+#### `CanSuspend`
+
+Tells whether power.conf and the login manager allow suspending.
+
+```foundation
+fn CanSuspend(bus Bus, $done fn(bool) void) void
+```
+
+#### `CarAccesses`
+
+Lists the cars the car kit knows.
+
+```foundation
+fn CarAccesses(bus Bus) own Queue<CarAccess>
+```
+
+#### `CarKitRemote`
+
+Returns the address of the car kit, which shares contacts and messages.
+
+```foundation
+fn CarKitRemote() Remote
+```
+
+#### `CarLinkRemote`
+
+Returns the address of the car link service on the session bus.
+
+```foundation
+fn CarLinkRemote() Remote
+```
+
+#### `CarRadios`
+
+Lists the paired radios.
+
+```foundation
+fn CarRadios(bus Bus) own Queue<CarRadio>
+```
+
+#### `ChargeLimitAllowed`
+
+Tells whether power.conf lets the desktop set charge limits.
+
+```foundation
+fn ChargeLimitAllowed() bool
+```
+
+#### `ChooseColorBackend`
+
+Picks the backend from singularity/color.conf, Backend in [Profiles]:
+files, colord or auto.
+
+```foundation
+fn ChooseColorBackend(bus Bus) ColorBackend
+```
+
+#### `ClearCover`
+
+Removes the cached cover.
+
+```foundation
+fn ClearCover() void
+```
+
+#### `ColordAvailable`
+
+Tells whether colord runs or can be started on the system bus.
+
+```foundation
+fn ColordAvailable(bus Bus) bool
+```
+
+#### `ColordDeviceId`
+
+Returns the colord device id of a display.
+
+```foundation
+fn ColordDeviceId(displayKey String) String
+```
+
+#### `ColordProfiles`
+
+Lists the display profiles colord knows plus those in the user
+directory, sorted by title.
+
+```foundation
+fn ColordProfiles(bus Bus) own Queue<ColorProfile>
+```
+
+#### `CommissionHomeDevice`
+
+Commissions a device through a bridge with its pairing code.
+
+```foundation
+fn CommissionHomeDevice(bus Bus, bridge String, code String) String
+```
+
+#### `ConfigValue`
+
+Reads a value of a Singularity configuration file, such as the Backend
+of the [Suspend] group of singularity/power.conf.
+
+Looks in the system configuration directories, then in the extra one,
+and uses the first file that can be read; returns the fallback when it
+has no such value.
+
+```foundation
+fn ConfigValue(file String, group String, key String, fallback String, extraDirectory String) String
+```
+
+#### `ConfiguredKeyboardLayouts`
+
+Lists the configured layouts, the one in use first when it is missing.
+
+```foundation
+fn ConfiguredKeyboardLayouts() List
+```
+
+#### `ConfirmCarPairing`
+
+Confirms the code a radio shows; tells whether the service accepted it.
+
+```foundation
+fn ConfirmCarPairing(bus Bus, code String) bool
+```
+
+#### `ControlMediaPlayer`
+
+Sends PlayPause, Next or Previous to a media player.
+
+```foundation
+fn ControlMediaPlayer(bus Bus, player String, method String) void
+```
+
+#### `CoverCachePath`
+
+Returns where the cover of the playing track is kept.
+
+```foundation
+fn CoverCachePath() String
+```
+
+#### `CoverSourceOf`
+
+Tells where a cover address points.
+
+```foundation
+fn CoverSourceOf(url String) CoverSource
+```
+
+#### `CreateAccountUser`
+
+Creates a user; done gets its object path, or an empty path and the error.
+
+```foundation
+fn CreateAccountUser(bus Bus, name String, fullName String, accountType i32, $done fn(String, String) void) void
+```
+
+#### `CurrentKeyboardLayout`
+
+Returns the keyboard layout in use, such as it or us+intl.
+
+```foundation
+fn CurrentKeyboardLayout() String
+```
+
+#### `CurrentUserName`
+
+Returns the login name of the process user.
+
+```foundation
+fn CurrentUserName() String
+```
+
+#### `DefaultHubActions`
+
+Returns the actions an item kind offers when its app names none: reply,
+reply-all, forward, call, message, accept or decline.
+
+```foundation
+fn DefaultHubActions(kind HubItemKind) own Queue<HubAction>
+```
+
+#### `DeleteAccountUser`
+
+Deletes a user, and its files when asked.
+
+```foundation
+fn DeleteAccountUser(bus Bus, uid u64, removeFiles bool, $done fn(String) void) void
+```
+
+#### `DeletePermission`
+
+Removes the values of an app for an id of a table.
+
+```foundation
+fn DeletePermission(bus Bus, table String, id String, appId String, $done fn(bool) void) void
+```
+
+#### `DeletePermissionEntry`
+
+Removes an id and all its app entries from a table.
+
+```foundation
+fn DeletePermissionEntry(bus Bus, table String, id String, $done fn(bool) void) void
+```
+
+#### `DeliverHubAction`
+
+Sends an item action to the app that owns the item, through its
+hub-action application action.
+
+```foundation
+fn DeliverHubAction(bus Bus, appId String, account String, id String, actionName String) void
+```
+
+#### `DetectFirewall`
+
+Picks the firewall from Backend in singularity/firewall.conf: none,
+sinty, firewalld or auto, which prefers the Sinty firewall.
+
+```foundation
+fn DetectFirewall(bus Bus) FirewallBackend
+```
+
+#### `DeviceAnswerOf`
+
+Reads what an app was allowed in an a{sas} permissions value.
+
+```foundation
+fn DeviceAnswerOf(permissions Variant, appId String) DeviceAnswer
+```
+
+#### `DisplayDeviceRemote`
+
+Returns the address of the UPower display device, the summary of the
+batteries the panel shows.
+
+```foundation
+fn DisplayDeviceRemote() Remote
+```
+
+#### `DoorFor`
+
+Finds the door to open for a doorbell camera: an unlocked-capable lock
+in the camera's room, else the first reachable locked one.
+
+```foundation
+fn DoorFor($devices own Queue<HomeDevice>, cameraRoom String) Option<HomeDevice>
+```
+
+#### `DoubleOf`
+
+Returns an f64 property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn DoubleOf(properties Variant, key String, fallback f64) f64
+```
+
+#### `EnrollOrganization`
+
+Enrolls the device with a server, an enrollment code and a device name.
+
+Done gets nothing on success, else the problem and the agent message.
+
+```foundation
+fn EnrollOrganization(bus Bus, server String, token String, name String, $done fn(Option<OrganizationProblem>, String) void) void
+```
+
+#### `FanControlRemote`
+
+Returns the address of the Sinty fan control service.
+
+```foundation
+fn FanControlRemote() Remote
+```
+
+#### `FetchAccountUser`
+
+Reads one user by object path; done gets nothing when it is gone.
+
+```foundation
+fn FetchAccountUser(bus Bus, path String, $done fn(Option<AccountUser>) void) void
+```
+
+#### `FetchCover`
+
+Fetches a remote cover, an http or https address, into the cache;
+tells whether the cache now holds it. Run it off the main loop.
+
+```foundation
+task FetchCover($url String) bool
+```
+
+#### `FindAccountUserById`
+
+Finds the object path of a user by user id.
+
+```foundation
+fn FindAccountUserById(bus Bus, id i64, $done fn(String, String) void) void
+```
+
+#### `FindAccountUserByName`
+
+Finds the object path of a user by login name.
+
+Done gets the path, or an empty path and the error.
+
+```foundation
+fn FindAccountUserByName(bus Bus, name String, $done fn(String, String) void) void
+```
+
+#### `ForgetCar`
+
+Forgets a car; returns an empty text or the error.
+
+```foundation
+fn ForgetCar(bus Bus, address String) String
+```
+
+#### `ForgetCarRadio`
+
+Forgets a paired radio; returns an empty text or the error.
+
+```foundation
+fn ForgetCarRadio(bus Bus, fingerprint String) String
+```
+
+#### `FormatDistance`
+
+Formats a distance in metres as "120 m" or "1.4 km".
+
+```foundation
+fn FormatDistance(meters f64) String
+```
+
+#### `GetAllProperties`
+
+Reads every property of an interface as an a{sv} dictionary.
+
+```foundation
+fn GetAllProperties(bus Bus, remote Remote, $done fn(Option<Variant>) void) void
+```
+
+#### `GetProperty`
+
+Reads one property, unboxed.
+
+```foundation
+fn GetProperty(bus Bus, remote Remote, property String, $done fn(Option<Variant>) void) void
+```
+
+#### `HandsFreeCallActive`
+
+Tells whether a Bluetooth headset microphone is open, which means a
+call runs when there is no modem: the audio sources include a
+bluez_input one.
+
+```foundation
+fn HandsFreeCallActive(sourceNames List) bool
+```
+
+#### `HapticKeyPress`
+
+Plays the haptic tick of a key press when the user wants one.
+
+```foundation
+fn HapticKeyPress() void
+```
+
+#### `HomeBridges`
+
+Lists the bridges.
+
+```foundation
+fn HomeBridges(bus Bus) own Queue<HomeBridge>
+```
+
+#### `HomeDeviceKindOf`
+
+Reads a device kind the hub names.
+
+```foundation
+fn HomeDeviceKindOf(id String) HomeDeviceKind
+```
+
+#### `HomeHubRemote`
+
+Returns the address of the home hub on the system bus.
+
+```foundation
+fn HomeHubRemote() Remote
+```
+
+#### `HomeStateOf`
+
+Reads a GetState reply, (a(ss)a(ssssa{sv})a(sss)).
+
+```foundation
+fn HomeStateOf(reply Variant) own HomeState
+```
+
+#### `HostDisplayName`
+
+Returns the name a computer shows: the pretty name, else the host name.
+
+```foundation
+fn HostDisplayName(pretty String, hostname String) String
+```
+
+#### `HostnameBackendChoice`
+
+Reads the Backend choice of the [Hostname] group of sharing.conf.
+
+Looks in the system configuration directories, then in the extra one.
+
+```foundation
+fn HostnameBackendChoice(extraDirectory String) String
+```
+
+#### `HostnameRemote`
+
+Returns the address of systemd-hostnamed on the system bus.
+
+```foundation
+fn HostnameRemote() Remote
+```
+
+#### `HubAccountKindOf`
+
+Reads an account kind key; unknown keys are voicemail.
+
+```foundation
+fn HubAccountKindOf(key String) HubAccountKind
+```
+
+#### `HubAccountOf`
+
+Reads an account from an a{sv} dictionary; none without an id.
+
+```foundation
+fn HubAccountOf(value Variant) Option<HubAccount>
+```
+
+#### `HubActionName`
+
+Returns the action name apps install to receive hub actions.
+
+```foundation
+fn HubActionName() String
+```
+
+#### `HubActionOf`
+
+Reads an encoded action; none without an id and a label field.
+
+```foundation
+fn HubActionOf(spec String) Option<HubAction>
+```
+
+#### `HubAppAddress`
+
+Returns the bus name and object path of an app id.
+
+```foundation
+fn HubAppAddress(appId String) List
+```
+
+#### `HubItemKindOf`
+
+Reads an item kind key; unknown keys are notifications.
+
+```foundation
+fn HubItemKindOf(key String) HubItemKind
+```
+
+#### `HubItemOf`
+
+Reads an item from an a{sv} dictionary; none without id or account.
+
+```foundation
+fn HubItemOf(value Variant) Option<HubItem>
+```
+
+#### `ImportCarCertificate`
+
+Installs a certificate and its key; returns an empty text or the error.
+
+```foundation
+fn ImportCarCertificate(bus Bus, certificate String, key String) String
+```
+
+#### `ImportColorProfile`
+
+Imports a profile file into the user directory and registers it with
+the backend; nothing when the file is not a display profile.
+
+```foundation
+fn ImportColorProfile(bus Bus, backend ColorBackend, source String) Option<ColorProfile>
+```
+
+#### `Int32Of`
+
+Returns an i32 property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn Int32Of(properties Variant, key String, fallback i32) i32
+```
+
+#### `Int64Of`
+
+Returns an i64 property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn Int64Of(properties Variant, key String, fallback i64) i64
+```
+
+#### `IntsOf`
+
+Returns an "ai" property of an a{sv} dictionary, or an empty list.
+
+```foundation
+fn IntsOf(properties Variant, key String) Ints
+```
+
+#### `KeyHapticsEnabled`
+
+Tells whether keys give haptic feedback, as the desktop settings say.
+
+```foundation
+fn KeyHapticsEnabled() bool
+```
+
+#### `LastPrivacyUsage`
+
+Returns the last time an app used a kind of access, or 0.
+
+```foundation
+fn LastPrivacyUsage(path String, appId String, category String) i64
+```
+
+#### `LeaveOrganization`
+
+Removes the device from its organization, as EnrollOrganization reports.
+
+```foundation
+fn LeaveOrganization(bus Bus, $done fn(Option<OrganizationProblem>, String) void) void
+```
+
+#### `ListAccountUsers`
+
+Lists the object paths of the cached users.
+
+```foundation
+fn ListAccountUsers(bus Bus, $done fn(List) void) void
+```
+
+#### `ListColorProfiles`
+
+Lists the display profiles of a backend, sorted by title.
+
+```foundation
+fn ListColorProfiles(bus Bus, backend ColorBackend) own Queue<ColorProfile>
+```
+
+#### `ListPermissionIds`
+
+Lists the ids of a table; done gets nothing when the store is absent.
+
+```foundation
+fn ListPermissionIds(bus Bus, table String, $done fn(Option<List>) void) void
+```
+
+#### `LoadGrants`
+
+Lists the grants of a category; store categories read the portal
+permission store on the session bus.
+
+```foundation
+fn LoadGrants(bus Bus, category PrivacyCategory) own Queue<Grant>
+```
+
+#### `LocalHostName`
+
+Returns the host name of the machine as the kernel knows it.
+
+```foundation
+fn LocalHostName() String
+```
+
+#### `LocaleRemote`
+
+Returns the address of systemd-localed on the system bus.
+
+```foundation
+fn LocaleRemote() Remote
+```
+
+#### `LocateForNightLight`
+
+Asks GeoClue for the position, for the sun schedule.
+
+Done runs once, when a position arrives; nothing runs when GeoClue does
+not answer within 30 seconds or the user turned location off.
+
+```foundation
+fn LocateForNightLight(bus Bus, $done fn(SunPlace) void) own LocationRequest
+```
+
+#### `LocationAllowed`
+
+Tells whether the user lets the desktop use the location.
+
+```foundation
+fn LocationAllowed() bool
+```
+
+#### `LockOnSuspend`
+
+Tells whether the screen locks before the machine suspends.
+
+```foundation
+fn LockOnSuspend() bool
+```
+
+#### `LoginManagerName`
+
+Names the init that runs login sessions: logind or elogind.
+
+```foundation
+fn LoginManagerName() String
+```
+
+#### `LoginManagerRemote`
+
+Returns the address of the login manager on the system bus.
+
+```foundation
+fn LoginManagerRemote() Remote
+```
+
+#### `LookupPermissions`
+
+Reads the app entries of an id of a table.
+
+```foundation
+fn LookupPermissions(bus Bus, table String, id String, $done fn($Option<own Queue<PermissionEntry>>) void) void
+```
+
+#### `ManagedPolicyDefault`
+
+Returns the policy of the device, read from the file the environment
+names or the default one, and followed for good.
+
+```foundation
+fn ManagedPolicyDefault() ManagedPolicy
+```
+
+#### `ManagedPolicyDefaultPath`
+
+Returns the policy file an organization installs on a managed device.
+
+```foundation
+fn ManagedPolicyDefaultPath() String
+```
+
+#### `ManagedPolicyEnv`
+
+Returns the variable that points the policy at another file.
+
+```foundation
+fn ManagedPolicyEnv() String
+```
+
+#### `MediaPlayerAppId`
+
+Reads the desktop entry a media player names.
+
+```foundation
+fn MediaPlayerAppId(bus Bus, name String) String
+```
+
+#### `MediaPlayerRemote`
+
+Returns the address of the player interface of a media player.
+
+```foundation
+fn MediaPlayerRemote(name String) Remote
+```
+
+#### `ModemProblemOf`
+
+Sorts a modem D-Bus error message by what the user can do about it.
+
+```foundation
+fn ModemProblemOf(message String) ModemProblem
+```
+
+#### `ModemSettingsPage`
+
+Returns the Settings page that fixes a modem error, or an empty text.
+
+```foundation
+fn ModemSettingsPage(message String) String
+```
+
+#### `MoveHomeDevice`
+
+Moves a device to a room.
+
+```foundation
+fn MoveHomeDevice(bus Bus, device HomeDevice, room String) String
+```
+
+#### `NavigationRemote`
+
+Returns the address of the Sinty navigation status service.
+
+```foundation
+fn NavigationRemote() Remote
+```
+
+#### `NewGameMode`
+
+Returns game mode over a session and a system bus, probed once.
+
+```foundation
+fn NewGameMode(session Bus, systemBus Bus) GameMode
+```
+
+#### `NewHubItem`
+
+Returns a new unread item.
+
+```foundation
+fn NewHubItem(account String, id String, kind HubItemKind) HubItem
+```
+
+#### `NewInts`
+
+Returns an empty list of i32 values.
+
+```foundation
+fn NewInts() Ints
+```
+
+#### `NewRemote`
+
+Makes the address of an interface of an object.
+
+```foundation
+fn NewRemote(name String, path String, iface String) Remote
+```
+
+#### `NewSession`
+
+Returns the session of the user over its session and system buses.
+
+```foundation
+fn NewSession(session Bus, systemBus Bus) Session
+```
+
+#### `NewUpdateStatus`
+
+Returns the status before the provider answered.
+
+```foundation
+fn NewUpdateStatus() UpdateStatus
+```
+
+#### `NextKeyboardLayout`
+
+Returns the layout after the one in use, wrapping around.
+
+```foundation
+fn NextKeyboardLayout() String
+```
+
+#### `NightLightFromKey`
+
+Names the setting that holds the start of the night.
+
+```foundation
+fn NightLightFromKey() String
+```
+
+#### `NightLightNeedsSun`
+
+Tells whether the sun schedule has to be brought up to date.
+
+```foundation
+fn NightLightNeedsSun() bool
+```
+
+#### `NightLightToKey`
+
+Names the setting that holds the end of the night.
+
+```foundation
+fn NightLightToKey() String
+```
+
+#### `NoCarLink`
+
+Returns the state before the service answers.
+
+```foundation
+fn NoCarLink() CarLinkState
+```
+
+#### `NoNavigation`
+
+Returns an idle navigation state.
+
+```foundation
+fn NoNavigation() NavigationState
+```
+
+#### `NoOrganization`
+
+Returns the state of a device without management.
+
+```foundation
+fn NoOrganization() OrganizationState
+```
+
+#### `NoPowerState`
+
+Returns the state shown when UPower does not answer.
+
+```foundation
+fn NoPowerState() PowerState
+```
+
+#### `NothingPlaying`
+
+Returns the state when no player is followed.
+
+```foundation
+fn NothingPlaying() NowPlaying
+```
+
+#### `NowPlayingOf`
+
+Reads the player properties, an a{sv}, into what is playing.
+
+```foundation
+fn NowPlayingOf(player String, appId String, values Variant) NowPlaying
+```
+
+#### `OfonoCallCount`
+
+Counts the voice calls oFono reports across all modems.
+
+```foundation
+fn OfonoCallCount(bus Bus) i32
+```
+
+#### `OfonoHasModems`
+
+Tells whether oFono runs on the system bus with at least one modem.
+
+```foundation
+fn OfonoHasModems(bus Bus) bool
+```
+
+#### `OpenSettingsPage`
+
+Asks the desktop shell to open a Settings page.
+
+```foundation
+fn OpenSettingsPage(bus Bus, page String) void
+```
+
+#### `OrganizationProblemOf`
+
+Sorts an agent error into a problem.
+
+```foundation
+fn OrganizationProblemOf(failure String) OrganizationProblem
+```
+
+#### `OrganizationRemote`
+
+Returns the address of the device management agent on the system bus.
+
+```foundation
+fn OrganizationRemote() Remote
+```
+
+#### `ParseBackgroundApps`
+
+Reads the apps of an aa{sv} BackgroundApps value, skipping those
+without an app id.
+
+```foundation
+fn ParseBackgroundApps(list Variant) own Queue<BackgroundApp>
+```
+
+#### `ParsePermissions`
+
+Reads the entries of an a{sas} permissions value.
+
+```foundation
+fn ParsePermissions(permissions Variant) own Queue<PermissionEntry>
+```
+
+#### `PermissionStoreRemote`
+
+Returns the address of the portal permission store.
+
+```foundation
+fn PermissionStoreRemote() Remote
+```
+
+#### `PickMediaPlayer`
+
+Picks the media player to follow: the first that plays, else the first
+one on the bus; an empty text when there is none.
+
+```foundation
+fn PickMediaPlayer(bus Bus) String
+```
+
+#### `PolicyKioskApp`
+
+Returns the key with the app a kiosk runs.
+
+```foundation
+fn PolicyKioskApp() String
+```
+
+#### `PolicyScreenLockAfter`
+
+Returns the key with the longest screen lock delay allowed, in seconds.
+
+```foundation
+fn PolicyScreenLockAfter() String
+```
+
+#### `PolicySigninNoticeText`
+
+Returns the key with the text of the sign-in notice.
+
+```foundation
+fn PolicySigninNoticeText() String
+```
+
+#### `PolicySigninNoticeTitle`
+
+Returns the key with the title of the sign-in notice.
+
+```foundation
+fn PolicySigninNoticeTitle() String
+```
+
+#### `PolicyUpdatesDeferDays`
+
+Returns the key with the days updates are deferred.
+
+```foundation
+fn PolicyUpdatesDeferDays() String
+```
+
+#### `PolicyUpdatesWindow`
+
+Returns the key with the window updates are installed in.
+
+```foundation
+fn PolicyUpdatesWindow() String
+```
+
+#### `PolicyUsbStorage`
+
+Returns the key that allows or blocks USB storage.
+
+```foundation
+fn PolicyUsbStorage() String
+```
+
+#### `PortalAutostartApp`
+
+Returns the app an autostart entry was made for by a portal, or an
+empty text.
+
+```foundation
+fn PortalAutostartApp(file KeyFile) String
+```
+
+#### `PowerConfigValue`
+
+Reads a value of singularity/power.conf.
+
+```foundation
+fn PowerConfigValue(group String, key String, fallback String) String
+```
+
+#### `PowerProfilesBackend`
+
+Returns the address of a power profiles daemon: 0 is the current
+UPower name, 1 the older net.hadess one.
+
+```foundation
+fn PowerProfilesBackend(index usize) Remote
+```
+
+#### `PowerStateOf`
+
+Reads a power state out of the display device properties.
+
+```foundation
+fn PowerStateOf(values Variant) PowerState
+```
+
+#### `PrivacyCategories`
+
+Lists the categories in the order the privacy page shows them.
+
+```foundation
+fn PrivacyCategories() [9]PrivacyCategory
+```
+
+#### `PrivacyUsagePath`
+
+Returns where privacy usage is recorded.
+
+```foundation
+fn PrivacyUsagePath() String
+```
+
+#### `PrivacyUsageWindow`
+
+Returns how long privacy usage is listed, a week in microseconds.
+
+```foundation
+fn PrivacyUsageWindow() i64
+```
+
+#### `ProbePermissionStore`
+
+Tells whether the permission store answers.
+
+```foundation
+fn ProbePermissionStore(bus Bus, $done fn(bool) void) void
+```
+
+#### `PublishHubItem`
+
+Publishes an item to the hub, when the hub runs.
+
+```foundation
+fn PublishHubItem(bus Bus, item HubItem) void
+```
+
+#### `QuitApp`
+
+Asks an app to quit through its quit action; done tells whether it
+answered.
+
+```foundation
+fn QuitApp(bus Bus, appId String, $done fn(bool) void) void
+```
+
+#### `ReadAtomicUpdate`
+
+Reads the atomic provider on the bus the config names; none when it is
+missing or does not answer.
+
+```foundation
+fn ReadAtomicUpdate(bus Bus, config UpdateConfig) Option<UpdateStatus>
+```
+
+#### `ReadBackgroundApps`
+
+Reads the apps running in the background; done gets nothing when the
+monitor does not answer.
+
+```foundation
+fn ReadBackgroundApps(bus Bus, $done fn($Option<own Queue<BackgroundApp>>) void) void
+```
+
+#### `ReadCarLink`
+
+Reads the car link state; done gets nothing when the service is absent.
+
+```foundation
+fn ReadCarLink(bus Bus, $done fn(Option<CarLinkState>) void) void
+```
+
+#### `ReadDeviceAccess`
+
+Reads what an app was allowed for a device of the permission store.
+
+```foundation
+fn ReadDeviceAccess(bus Bus, appId String, device String, $done fn(DeviceAnswer) void) void
+```
+
+#### `ReadFanChannels`
+
+Reads the fan channels; done gets nothing when the service is absent.
+
+```foundation
+fn ReadFanChannels(bus Bus, $done fn($Option<own Queue<FanControlChannel>>) void) void
+```
+
+#### `ReadFirewall`
+
+Reads the firewall state; an error when the firewall does not answer.
+
+```foundation
+fn ReadFirewall(bus Bus, backend FirewallBackend) Result<own FirewallStatus, String>
+```
+
+#### `ReadHomeState`
+
+Reads the home state; nothing when the hub does not run.
+
+```foundation
+fn ReadHomeState(bus Bus) Option<own HomeState>
+```
+
+#### `ReadHostname`
+
+Reads the computer names from hostnamed, unless sharing.conf turns the
+backend off; done gets the names and whether they can change.
+
+```foundation
+fn ReadHostname(bus Bus, extraDirectory String, $done fn(HostnameState) void) void
+```
+
+#### `ReadLocale`
+
+Reads the system locale settings, such as LANG=it_IT.UTF-8.
+
+```foundation
+fn ReadLocale(bus Bus, $done fn(List) void) void
+```
+
+#### `ReadManagedPolicy`
+
+Reads the text values of a policy file; an unreadable or malformed file
+gives no values.
+
+```foundation
+fn ReadManagedPolicy(path String) PolicyValues
+```
+
+#### `ReadNavigation`
+
+Reads the navigation state; done gets nothing without a service.
+
+```foundation
+fn ReadNavigation(bus Bus, $done fn(Option<Variant>) void) void
+```
+
+#### `ReadNightLightPlan`
+
+Reads the night light settings and the clock into a plan.
+
+```foundation
+fn ReadNightLightPlan() NightLightPlan
+```
+
+#### `ReadNowPlaying`
+
+Reads what a media player plays; done gets nothing when it does not
+answer.
+
+```foundation
+fn ReadNowPlaying(bus Bus, player String, appId String, $done fn(Option<NowPlaying>) void) void
+```
+
+#### `ReadOrganization`
+
+Reads the management state of the device from the system bus.
+
+```foundation
+fn ReadOrganization(bus Bus, $done fn(OrganizationState) void) void
+```
+
+#### `ReadPowerProfile`
+
+Finds the power profiles daemon and reads the active profile.
+
+```foundation
+fn ReadPowerProfile(bus Bus, $done fn(PowerProfileState) void) void
+```
+
+#### `ReadPowerState`
+
+Reads the battery state of the display device.
+
+```foundation
+fn ReadPowerState(bus Bus, $done fn(PowerState) void) void
+```
+
+#### `ReadTimedate`
+
+Reads the clock settings; done gets nothing when timedated is absent.
+
+```foundation
+fn ReadTimedate(bus Bus, $done fn(Option<TimedateState>) void) void
+```
+
+#### `RecentPrivacyUsage`
+
+Lists the uses within a window before now, newest first; now 0 means
+the current time.
+
+```foundation
+fn RecentPrivacyUsage(path String, now i64, window i64) own Queue<UsageEntry>
+```
+
+#### `RecordPrivacyUsage`
+
+Records that an app used a kind of access at a time in microseconds,
+0 meaning now; earlier records do not replace later ones.
+
+```foundation
+fn RecordPrivacyUsage(path String, appId String, category String, when i64) bool
+```
+
+#### `RegisterColorProfile`
+
+Hands a profile file to colord; returns an empty text or the error.
+
+```foundation
+fn RegisterColorProfile(bus Bus, path String) String
+```
+
+#### `RegisterHubAccount`
+
+Registers an account with the hub, when the hub runs.
+
+```foundation
+fn RegisterHubAccount(bus Bus, account HubAccount) void
+```
+
+#### `RejectCarPairing`
+
+Refuses the radio asking to pair; returns an empty text or the error.
+
+```foundation
+fn RejectCarPairing(bus Bus) String
+```
+
+#### `RememberDeviceAccess`
+
+Remembers whether an app may use a device.
+
+```foundation
+fn RememberDeviceAccess(bus Bus, appId String, device String, allowed bool, $done fn(bool) void) void
+```
+
+#### `RemoteErrorName`
+
+Returns the D-Bus error name of a GDBus error message, or an empty text.
+
+```foundation
+fn RemoteErrorName(message String) String
+```
+
+#### `RemoveCarCertificate`
+
+Removes the installed certificate; returns an empty text or the error.
+
+```foundation
+fn RemoveCarCertificate(bus Bus) String
+```
+
+#### `RemoveGrant`
+
+Takes a grant away; tells whether it is gone.
+
+```foundation
+fn RemoveGrant(bus Bus, category PrivacyCategory, grant Grant) bool
+```
+
+#### `RemoveHomeBridge`
+
+Removes a bridge; returns an empty text or the error.
+
+```foundation
+fn RemoveHomeBridge(bus Bus, id String) String
+```
+
+#### `ResetFanFirmware`
+
+Gives a fan back to the firmware; done gets an empty text or the error.
+
+```foundation
+fn ResetFanFirmware(bus Bus, id String, $done fn(String) void) void
+```
+
+#### `RevokeFirewallApp`
+
+Closes the ports of an app; returns an empty text or the error.
+
+```foundation
+fn RevokeFirewallApp(bus Bus, backend FirewallBackend, id String) String
+```
+
+#### `RunAtomicUpdate`
+
+Runs Check, Download, Schedule or Unschedule on the atomic provider;
+done gets an empty text or the error.
+
+```foundation
+fn RunAtomicUpdate(bus Bus, config UpdateConfig, method String, $done fn(String) void) void
+```
+
+#### `SelectKeyboardLayout`
+
+Makes a layout the one in use and the first input source.
+
+```foundation
+fn SelectKeyboardLayout(id String) void
+```
+
+#### `ServerHost`
+
+Returns the host of a server address, without scheme and path.
+
+```foundation
+fn ServerHost(server String) String
+```
+
+#### `ServicePresent`
+
+Tells whether a bus name has an owner or can be started.
+
+```foundation
+fn ServicePresent(bus Bus, name String) bool
+```
+
+#### `SetAccountAutomaticLogin`
+
+Turns automatic login of a user on or off.
+
+```foundation
+fn SetAccountAutomaticLogin(bus Bus, path String, enabled bool, $done fn(String) void) void
+```
+
+#### `SetAccountIconFile`
+
+Sets the picture file of a user.
+
+```foundation
+fn SetAccountIconFile(bus Bus, path String, file String, $done fn(String) void) void
+```
+
+#### `SetAccountLocked`
+
+Locks or unlocks a user.
+
+```foundation
+fn SetAccountLocked(bus Bus, path String, locked bool, $done fn(String) void) void
+```
+
+#### `SetAccountPassword`
+
+Sets the password of a user with a hint.
+
+```foundation
+fn SetAccountPassword(bus Bus, path String, password String, hint String, $done fn(String) void) void
+```
+
+#### `SetAccountRealName`
+
+Sets the full name of a user.
+
+```foundation
+fn SetAccountRealName(bus Bus, path String, name String, $done fn(String) void) void
+```
+
+#### `SetAccountType`
+
+Makes a user standard (0) or an administrator (1).
+
+```foundation
+fn SetAccountType(bus Bus, path String, accountType i32, $done fn(String) void) void
+```
+
+#### `SetAccountUserName`
+
+Sets the login name of a user.
+
+```foundation
+fn SetAccountUserName(bus Bus, path String, name String, $done fn(String) void) void
+```
+
+#### `SetCarAccess`
+
+Sets what a car may read; returns an empty text or the error.
+
+```foundation
+fn SetCarAccess(bus Bus, address String, kind String, state String) String
+```
+
+#### `SetCarTrustMode`
+
+Sets the trust mode; returns an empty text or the error.
+
+```foundation
+fn SetCarTrustMode(bus Bus, mode String) String
+```
+
+#### `SetChargeThreshold`
+
+Turns the charge end threshold of a battery on or off through UPower.
+
+Done gets an empty text or the error.
+
+```foundation
+fn SetChargeThreshold(bus Bus, batteryName String, enabled bool, $done fn(String) void) void
+```
+
+#### `SetComputerName`
+
+Sets the pretty name and the static name made from it.
+
+Done gets an empty text or the error.
+
+```foundation
+fn SetComputerName(bus Bus, pretty String, $done fn(String) void) void
+```
+
+#### `SetDesktopAccountString`
+
+Stores a value of the current user under the com.singularity.Desktop
+extension of the accounts service, where the greeter reads it.
+
+```foundation
+fn SetDesktopAccountString(bus Bus, key String, value String, $done fn(String) void) void
+```
+
+#### `SetFanCurve`
+
+Sets the curve of a fan; done gets an empty text or the error.
+
+```foundation
+fn SetFanCurve(bus Bus, id String, temps Ints, percents Ints, $done fn(String) void) void
+```
+
+#### `SetFirewallEnabled`
+
+Switches the Sinty firewall on or off; firewalld is left to the system.
+Returns an empty text or the error.
+
+```foundation
+fn SetFirewallEnabled(bus Bus, backend FirewallBackend, enabled bool) String
+```
+
+#### `SetFirewallProfile`
+
+Sets the home or public profile; returns an empty text or the error.
+
+```foundation
+fn SetFirewallProfile(bus Bus, backend FirewallBackend, profile FirewallProfile) String
+```
+
+#### `SetGrantAllowed`
+
+Switches a store grant on or off; done tells whether the store took it.
+
+```foundation
+fn SetGrantAllowed(bus Bus, category PrivacyCategory, grant Grant, allowed bool, $done fn(bool) void) void
+```
+
+#### `SetHomeDevice`
+
+Sets attributes of a device, an a{sv}; returns an empty text or the
+error.
+
+```foundation
+fn SetHomeDevice(bus Bus, id String, attributes Variant) String
+```
+
+#### `SetLocalRtc`
+
+Makes the hardware clock keep local time or UTC.
+
+```foundation
+fn SetLocalRtc(bus Bus, local bool, $done fn(String) void) void
+```
+
+#### `SetNightLightTemperature`
+
+Sets the night colour temperature, kept inside the range.
+
+```foundation
+fn SetNightLightTemperature(kelvin i32) void
+```
+
+#### `SetNtp`
+
+Turns network time on or off; done gets an empty text or the error.
+
+```foundation
+fn SetNtp(bus Bus, active bool, $done fn(String) void) void
+```
+
+#### `SetPermission`
+
+Stores the values of an app for an id of a table.
+
+```foundation
+fn SetPermission(bus Bus, table String, id String, appId String, values List, $done fn(bool) void) void
+```
+
+#### `SetPowerProfile`
+
+Sets the active profile; done gets an empty text or the error.
+
+```foundation
+fn SetPowerProfile(bus Bus, serviceName String, profile String, $done fn(String) void) void
+```
+
+#### `SetProperty`
+
+Writes one property; done gets an empty text or the error.
+
+```foundation
+fn SetProperty(bus Bus, remote Remote, property String, value Variant, $done fn(String) void) void
+```
+
+#### `SetSessionBrightness`
+
+Sets a backlight or LED level through the login session, which lets the
+user write it without root.
+
+Subsystem is backlight or leds; done gets an empty text or the error.
+
+```foundation
+fn SetSessionBrightness(bus Bus, subsystem String, name String, level u32, $done fn(String) void) void
+```
+
+#### `SetTime`
+
+Sets the clock to microseconds since 1970 UTC.
+
+```foundation
+fn SetTime(bus Bus, microseconds i64, $done fn(String) void) void
+```
+
+#### `SetTimezone`
+
+Sets the system time zone; done gets an empty text or the error.
+
+```foundation
+fn SetTimezone(bus Bus, zone String, $done fn(String) void) void
+```
+
+#### `SettingBool`
+
+Reads a boolean setting, or a fallback when the key is not installed.
+
+```foundation
+fn SettingBool(schema String, key String, fallback bool) bool
+```
+
+#### `SettingDouble`
+
+Reads a real setting, or a fallback when the key is not installed.
+
+```foundation
+fn SettingDouble(schema String, key String, fallback f64) f64
+```
+
+#### `SettingInt`
+
+Reads an integer setting, or a fallback when the key is not installed.
+
+```foundation
+fn SettingInt(schema String, key String, fallback i32) i32
+```
+
+#### `SettingText`
+
+Reads a text setting, or a fallback when the key is not installed.
+
+```foundation
+fn SettingText(schema String, key String, fallback String) String
+```
+
+#### `ShellWords`
+
+Splits a command line into words as a shell does, honouring single and
+double quotes and backslashes; returns an empty list when unbalanced.
+
+```foundation
+fn ShellWords(line String) List
+```
+
+#### `SintyFirewallStatus`
+
+Reads a Sinty firewall Status reply, (bsa(sbss)).
+
+```foundation
+fn SintyFirewallStatus(reply Variant) own FirewallStatus
+```
+
+#### `StaticHostName`
+
+Turns a pretty name into a valid static host name, such as my-laptop.
+
+```foundation
+fn StaticHostName(pretty String) String
+```
+
+#### `StopBackgroundApp`
+
+Stops a background app: its quit action first, then the stop command.
+
+Done tells whether the app was stopped.
+
+```foundation
+fn StopBackgroundApp(bus Bus, app BackgroundApp, $done fn(bool) void) void
+```
+
+#### `StoreColorProfile`
+
+Remembers the profile of a display in the desktop settings; an empty
+path forgets it.
+
+```foundation
+fn StoreColorProfile(displayKey String, path String) void
+```
+
+#### `StoredColorProfile`
+
+Returns the profile remembered for a display in the desktop settings,
+or an empty text.
+
+```foundation
+fn StoredColorProfile(displayKey String) String
+```
+
+#### `StringsOf`
+
+Returns an "as" property of an a{sv} dictionary, or an empty list.
+
+```foundation
+fn StringsOf(properties Variant, key String) List
+```
+
+#### `StripRemoteError`
+
+Strips the remote error name GDBus prefixes to a D-Bus error message.
+
+```foundation
+fn StripRemoteError(message String) String
+```
+
+#### `Suspend`
+
+Suspends the machine through the login manager.
+
+Done gets an empty text or the error. A caller that locks the screen
+first does so before calling this, as LockOnSuspend says.
+
+```foundation
+fn Suspend(bus Bus, $done fn(String) void) void
+```
+
+#### `TextOf`
+
+Returns a text property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn TextOf(properties Variant, key String, fallback String) String
+```
+
+#### `TimedateRemote`
+
+Returns the address of systemd-timedated on the system bus.
+
+```foundation
+fn TimedateRemote() Remote
+```
+
+#### `TimezonePlace`
+
+Returns the position of the local time zone, as the sun schedule uses
+before a location arrives.
+
+```foundation
+fn TimezonePlace() SunPlace
+```
+
+#### `ToggleHomeDevice`
+
+Switches a device to the other state.
+
+```foundation
+fn ToggleHomeDevice(bus Bus, device HomeDevice) String
+```
+
+#### `ToggleNightLight`
+
+Flips night light on or off.
+
+```foundation
+fn ToggleNightLight() void
+```
+
+#### `UPowerDeviceFor`
+
+Finds the UPower object of a battery named like BAT0, or an empty text.
+
+```foundation
+fn UPowerDeviceFor(bus Bus, batteryName String, exact bool) String
+```
+
+#### `Uint32Of`
+
+Returns a u32 property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn Uint32Of(properties Variant, key String, fallback u32) u32
+```
+
+#### `Uint64Of`
+
+Returns a u64 property of an a{sv} dictionary, or a fallback.
+
+```foundation
+fn Uint64Of(properties Variant, key String, fallback u64) u64
+```
+
+#### `UpdateLocale`
+
+Sets locale settings, keeping the current ones they do not replace.
+
+Done gets an empty text or the error.
+
+```foundation
+fn UpdateLocale(bus Bus, settings List, current List, $done fn(String) void) void
+```
+
+#### `UpdateStateOf`
+
+Reads a state name such as up-to-date; unknown names are Unknown.
+
+```foundation
+fn UpdateStateOf(value String) UpdateState
+```
+
+#### `UpdateSunSchedule`
+
+Writes today's sunset and sunrise of a position into the sun schedule
+settings.
+
+```foundation
+fn UpdateSunSchedule(place SunPlace) void
+```
+
+#### `UserAutostartDirectory`
+
+Returns the directory of the user autostart entries.
+
+```foundation
+fn UserAutostartDirectory() String
+```
+
+#### `VariantInts`
+
+Makes an "ai" value of a list of i32 values.
+
+```foundation
+fn VariantInts(values Ints) Variant
+```
+
+#### `WatchAccountUsers`
+
+Reports users added to or deleted from the accounts service.
+
+The handler gets the object path and true for an added user.
+
+```foundation
+fn WatchAccountUsers(bus Bus, $changed fn(String, bool) void) [2]u32
+```
+
+#### `WatchAtomicUpdate`
+
+Reports property changes of the atomic provider.
+
+```foundation
+fn WatchAtomicUpdate(bus Bus, config UpdateConfig, $changed fn(Variant) void) u32
+```
+
+#### `WatchBackgroundApps`
+
+Reports changes of the background apps and of the monitor itself.
+
+```foundation
+fn WatchBackgroundApps(bus Bus, $changed fn() void) [2]u32
+```
+
+#### `WatchCarKit`
+
+Reports car kit signals; AccessRequested gives the address, name and
+kind, other signals empty texts.
+
+```foundation
+fn WatchCarKit(bus Bus, $changed fn(String, String, String, String) void) u32
+```
+
+#### `WatchCarLink`
+
+Reports car link property changes and changes of the paired radios.
+
+```foundation
+fn WatchCarLink(bus Bus, $changed fn(Option<Variant>) void) [2]u32
+```
+
+#### `WatchDeviceAccess`
+
+Reports changes of the grants of a device.
+
+```foundation
+fn WatchDeviceAccess(bus Bus, device String, $changed fn() void) u32
+```
+
+#### `WatchFanChannels`
+
+Reports when the fan channels change.
+
+```foundation
+fn WatchFanChannels(bus Bus, $changed fn() void) u32
+```
+
+#### `WatchHomeHub`
+
+Reports home changes, with an empty device id, and doorbell rings, with
+the camera id and the snapshot path.
+
+```foundation
+fn WatchHomeHub(bus Bus, $changed fn(String, String) void) [2]u32
+```
+
+#### `WatchLocale`
+
+Reports changes of the system locale settings.
+
+```foundation
+fn WatchLocale(bus Bus, $changed fn() void) u32
+```
+
+#### `WatchMediaPlayers`
+
+Reports media players that appear, with true, or leave, with false.
+
+```foundation
+fn WatchMediaPlayers(bus Bus, $changed fn(String, bool) void) u32
+```
+
+#### `WatchMinutes`
+
+Calls tick at the start of every minute, as clocks in the panel need.
+
+```foundation
+fn WatchMinutes($tick fn() void) own MinuteClock
+```
+
+#### `WatchNavigation`
+
+Reports changed navigation properties, to Apply on a state.
+
+```foundation
+fn WatchNavigation(bus Bus, $changed fn(Variant) void) u32
+```
+
+#### `WatchNavigationService`
+
+Reports when the navigation service appears or goes away.
+
+```foundation
+fn WatchNavigationService(bus Bus, $changed fn(bool) void) u32
+```
+
+#### `WatchNowPlaying`
+
+Reports changes of what a media player plays.
+
+```foundation
+fn WatchNowPlaying(bus Bus, player String, $changed fn() void) u32
+```
+
+#### `WatchOfonoCalls`
+
+Reports calls oFono adds, with true, or removes, with false, by object
+path.
+
+```foundation
+fn WatchOfonoCalls(bus Bus, $changed fn(String, bool) void) [2]u32
+```
+
+#### `WatchOrganization`
+
+Reports changes of the management state.
+
+```foundation
+fn WatchOrganization(bus Bus, $changed fn() void) u32
+```
+
+#### `WatchPermissions`
+
+Reports changed entries; the handler gets the table and the id.
+
+```foundation
+fn WatchPermissions(bus Bus, $changed fn(String, String) void) u32
+```
+
+#### `WatchPowerProfile`
+
+Reports changes of the active profile of a daemon; the handler gets the
+new profile, or an empty text when it must be read again.
+
+```foundation
+fn WatchPowerProfile(bus Bus, serviceName String, $changed fn(String) void) u32
+```
+
+#### `WatchPowerProfilesDaemons`
+
+Reports when either power profiles daemon appears or goes away.
+
+```foundation
+fn WatchPowerProfilesDaemons(bus Bus, $changed fn() void) [2]u32
+```
+
+#### `WatchPowerState`
+
+Reports changes of the display device, to read the state again.
+
+```foundation
+fn WatchPowerState(bus Bus, $changed fn() void) u32
+```
+
+#### `WatchProperties`
+
+Reports property changes of an interface.
+
+The handler gets the changed values as a{sv} and the names of the
+properties that changed without a value.
+
+```foundation
+fn WatchProperties(bus Bus, remote Remote, $changed fn(Variant, List) void) u32
+```
+
+#### `WatchSignal`
+
+Reports a signal of an interface; the handler gets its parameters.
+
+```foundation
+fn WatchSignal(bus Bus, remote Remote, member String, $handler fn(Variant) void) u32
+```
+
+#### `WatchTimedate`
+
+Reports every change of the clock settings.
+
+```foundation
+fn WatchTimedate(bus Bus, $changed fn() void) u32
+```
+
+#### `WithdrawHubItem`
+
+Withdraws an item from the hub, when the hub runs.
+
+```foundation
+fn WithdrawHubItem(bus Bus, account String, id String) void
+```
