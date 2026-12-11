@@ -1,0 +1,10826 @@
+# Foundation API Reference
+
+## Package `sinty`
+
+### Types
+
+#### `AboutInfo`
+
+Holds what the About dialog shows. Empty fields are left out.
+
+```foundation
+struct AboutInfo
+```
+
+Fields:
+
+- `Name String`
+
+  Holds the human-readable application name.
+- `Icon String`
+
+  Holds the icon name of the application.
+- `Version String`
+
+  Holds the version, such as "1.0.0".
+- `Description String`
+
+  Holds a one-line description of the application.
+- `Website String`
+
+  Holds the project website URI.
+- `License String`
+
+  Holds the human-readable license name.
+- `Credits String`
+
+  Holds a credits line, such as data providers.
+
+#### `ActionRow`
+
+Holds a row with a title, an optional subtitle and suffix widgets.
+
+```foundation
+struct ActionRow
+```
+
+Fields:
+
+- `Row ListBoxRow`
+
+  Holds the list row.
+
+##### Methods
+
+###### `AddSuffix`
+
+Adds a widget at the end of the row.
+
+```foundation
+fn AddSuffix(self, widget IsWidget) void
+```
+
+#### `AgentCall`
+
+Holds one call from the system agent, read with AgentCallOf.
+
+```foundation
+struct AgentCall
+```
+
+Fields:
+
+- `Call Call`
+
+  Holds the call to answer.
+- `Method String`
+
+  Names the method: ListIntents, Context or Invoke.
+- `Intent String`
+
+  Names the intent invoked.
+- `Arguments String`
+
+  Holds the arguments of the intent as a JSON object.
+
+#### `Animation`
+
+Owns a reference to an animation driven by a widget's frame clock or by
+the manual clock of Motion.
+
+Progress comes from elapsed time, never from a frame count, so an
+animation lasts the same at any refresh rate. Elapsed time follows the
+duration scale and the manual clock of Motion. A playing animation keeps
+itself alive until it finishes.
+
+```foundation
+struct Animation
+```
+
+##### Methods
+
+###### `AddFrame`
+
+Adds a keyframe at an offset from 0 to 1, reached with a curve.
+
+```foundation
+fn AddFrame(self, offset f64, value f64, curve Curve) void
+```
+
+###### `Delay`
+
+Returns the delay in milliseconds.
+
+```foundation
+fn Delay(self) u32
+```
+
+###### `Drive`
+
+Drives the animation with the frame clock of a widget; without one
+it advances only with the manual clock or a fallback timer. The
+animation does not keep the widget alive: it resets when the widget
+is disposed.
+
+```foundation
+fn Drive(self, widget IsWidget) void
+```
+
+###### `Duration`
+
+Returns the duration in milliseconds.
+
+```foundation
+fn Duration(self) u32
+```
+
+###### `Ease`
+
+Returns the eased progress at a linear progress t.
+
+```foundation
+fn Ease(self, t f64) f64
+```
+
+###### `Elapsed`
+
+Returns the milliseconds elapsed since the end of the delay.
+
+```foundation
+fn Elapsed(self) f64
+```
+
+###### `EstimatedDuration`
+
+Returns the milliseconds a spring needs to settle.
+
+```foundation
+fn EstimatedDuration(self) f64
+```
+
+###### `From`
+
+Returns the start value.
+
+```foundation
+fn From(self) f64
+```
+
+###### `IsPlaying`
+
+Tells whether the animation is playing.
+
+```foundation
+fn IsPlaying(self) bool
+```
+
+###### `OnDone`
+
+Runs a handler each time the animation reaches its final value.
+
+```foundation
+fn OnDone(self, $handler fn() void) void
+```
+
+###### `OnTick`
+
+Runs a handler on every frame while playing.
+
+```foundation
+fn OnTick(self, $handler fn() void) void
+```
+
+###### `OnValue`
+
+Sends the value to a receiver on every frame and once more at the
+end. The receiver is dropped when the animation finishes or resets.
+
+```foundation
+fn OnValue(self, $sink fn(f64) void) void
+```
+
+###### `OverrideVelocity`
+
+Replaces the velocity of a running spring, keeping its target.
+
+```foundation
+fn OverrideVelocity(self, velocity f64) void
+```
+
+###### `Pause`
+
+Pauses at the current frame; Play resumes.
+
+```foundation
+fn Pause(self) void
+```
+
+###### `Play`
+
+Starts or resumes playback; it does nothing while playing.
+
+```foundation
+fn Play(self) void
+```
+
+###### `Release`
+
+Lets a tracked spring go towards a value with the measured velocity.
+
+```foundation
+fn Release(self, to f64) void
+```
+
+###### `ReleaseWith`
+
+Lets a tracked spring go towards a value with a given velocity.
+
+```foundation
+fn ReleaseWith(self, to f64, velocity f64) void
+```
+
+###### `Reset`
+
+Stops without reaching the end, forgetting the value receiver.
+
+```foundation
+fn Reset(self) void
+```
+
+###### `Retarget`
+
+Sends a spring towards a new value from where it is, keeping its
+velocity; it starts the spring if it is not playing.
+
+```foundation
+fn Retarget(self, to f64) void
+```
+
+###### `SetBezier`
+
+Follows a CSS-style cubic bezier.
+
+```foundation
+fn SetBezier(self, x1 f64, y1 f64, x2 f64, y2 f64) void
+```
+
+###### `SetClamp`
+
+Stops a spring the first time it crosses the final value.
+
+```foundation
+fn SetClamp(self, clamp bool) void
+```
+
+###### `SetCurrent`
+
+Moves a spring to a value, keeping its velocity.
+
+```foundation
+fn SetCurrent(self, value f64) void
+```
+
+###### `SetCurve`
+
+Follows one of the Motion curves.
+
+```foundation
+fn SetCurve(self, curve Curve) void
+```
+
+###### `SetDamping`
+
+Sets the damping of a spring.
+
+```foundation
+fn SetDamping(self, value f64) void
+```
+
+###### `SetDelay`
+
+Sets the delay in milliseconds before the first moving frame.
+
+```foundation
+fn SetDelay(self, milliseconds u32) void
+```
+
+###### `SetDuration`
+
+Sets the duration in milliseconds of a timed or keyframe animation.
+
+```foundation
+fn SetDuration(self, milliseconds u32) void
+```
+
+###### `SetEasing`
+
+Sets the easing of a timed animation.
+
+```foundation
+fn SetEasing(self, easing Easing) void
+```
+
+###### `SetEpsilon`
+
+Sets how close to rest a spring must be to stop.
+
+```foundation
+fn SetEpsilon(self, value f64) void
+```
+
+###### `SetFrom`
+
+Sets the start value.
+
+```foundation
+fn SetFrom(self, value f64) void
+```
+
+###### `SetInitialVelocity`
+
+Sets the velocity a spring starts with.
+
+```foundation
+fn SetInitialVelocity(self, velocity f64) void
+```
+
+###### `SetMass`
+
+Sets the mass of a spring.
+
+```foundation
+fn SetMass(self, value f64) void
+```
+
+###### `SetReducedMode`
+
+Sets what the animation does while Reduced Motion is on.
+
+```foundation
+fn SetReducedMode(self, mode ReducedMode) void
+```
+
+###### `SetStiffness`
+
+Sets the stiffness of a spring.
+
+```foundation
+fn SetStiffness(self, value f64) void
+```
+
+###### `SetTo`
+
+Sets the final value.
+
+```foundation
+fn SetTo(self, value f64) void
+```
+
+###### `Share`
+
+Returns another owner of the same animation.
+
+```foundation
+fn Share(self) Animation
+```
+
+###### `Skip`
+
+Jumps to the final value and finishes.
+
+```foundation
+fn Skip(self) void
+```
+
+###### `State`
+
+Returns the playback state.
+
+```foundation
+fn State(self) AnimationState
+```
+
+###### `To`
+
+Returns the final value.
+
+```foundation
+fn To(self) f64
+```
+
+###### `Track`
+
+Follows a value the user drives, such as a finger, measuring its
+velocity for Release.
+
+```foundation
+fn Track(self, value f64) void
+```
+
+###### `TrackAt`
+
+Follows a driven value sampled at a time in microseconds.
+
+```foundation
+fn TrackAt(self, time f64, value f64) void
+```
+
+###### `Tracking`
+
+Tells whether Track is following a driven value.
+
+```foundation
+fn Tracking(self) bool
+```
+
+###### `UseSpring`
+
+Uses the physics of a Motion spring.
+
+```foundation
+fn UseSpring(self, spring Spring) void
+```
+
+###### `Value`
+
+Returns the current value.
+
+```foundation
+fn Value(self) f64
+```
+
+###### `ValueAt`
+
+Returns the keyframe value at a progress t from 0 to 1.
+
+```foundation
+fn ValueAt(self, t f64) f64
+```
+
+###### `Velocity`
+
+Returns the current velocity in units per second.
+
+```foundation
+fn Velocity(self) f64
+```
+
+#### `AnimationGroup`
+
+Plays animations and other groups together or one after the other.
+
+```foundation
+struct AnimationGroup
+```
+
+##### Methods
+
+###### `Add`
+
+Adds an animation; a running parallel group starts it at once.
+
+```foundation
+fn Add(self, $child Animation) void
+```
+
+###### `AddGroup`
+
+Adds a group as a child.
+
+```foundation
+fn AddGroup(self, $child AnimationGroup) void
+```
+
+###### `Delay`
+
+Returns the delay in milliseconds.
+
+```foundation
+fn Delay(self) u32
+```
+
+###### `IsRunning`
+
+Tells whether the group is playing.
+
+```foundation
+fn IsRunning(self) bool
+```
+
+###### `Len`
+
+Returns the number of children.
+
+```foundation
+fn Len(self) u32
+```
+
+###### `Mode`
+
+Tells whether the children play one after the other.
+
+```foundation
+fn Mode(self) GroupMode
+```
+
+###### `OnDone`
+
+Runs a handler each time the group finishes.
+
+```foundation
+fn OnDone(self, $handler fn() void) void
+```
+
+###### `Play`
+
+Starts the group; it keeps itself alive until it finishes.
+
+```foundation
+fn Play(self) void
+```
+
+###### `Reset`
+
+Stops every child without finishing.
+
+```foundation
+fn Reset(self) void
+```
+
+###### `SetDelay`
+
+Sets the delay before the group moves.
+
+```foundation
+fn SetDelay(self, milliseconds u32) void
+```
+
+###### `Share`
+
+Returns another owner of the same group.
+
+```foundation
+fn Share(self) AnimationGroup
+```
+
+###### `Skip`
+
+Jumps every child to its end.
+
+```foundation
+fn Skip(self) void
+```
+
+#### `AppAgent`
+
+Describes what an application lets the system agent do in it.
+
+```foundation
+struct AppAgent
+```
+
+##### Methods
+
+###### `AddIntent`
+
+Adds an intent. The schema is a JSON schema of its arguments.
+
+```foundation
+fn AddIntent(&self, name String, description String, schema String, risk IntentRisk) void
+```
+
+###### `Admit`
+
+Tells whether a call comes from the system agent; when it does
+not, it is refused here and false comes back.
+
+```foundation
+fn Admit(self, call AgentCall) bool
+```
+
+###### `HandleBuiltin`
+
+Runs the intents every app has, app_actions, app_action and
+app_action_confirmed. Returns false for any other intent.
+
+```foundation
+fn HandleBuiltin(self, call AgentCall) bool
+```
+
+###### `ReplyContext`
+
+Answers Context; extra is a JSON value about the app, or empty.
+
+```foundation
+fn ReplyContext(self, call AgentCall, extra String) void
+```
+
+###### `ReplyList`
+
+Answers ListIntents.
+
+```foundation
+fn ReplyList(self, call AgentCall) void
+```
+
+#### `AppDialog`
+
+Holds a dialog: a card with a centred title, a close button and
+content, kept above its parent window.
+
+```foundation
+struct AppDialog
+```
+
+Fields:
+
+- `Window Window`
+
+  Holds the window.
+- `Content Box`
+
+  Holds the content of the card.
+
+#### `AppWindow`
+
+Holds a Singularity application window: sidebar, content and the
+floating bubble bar over the content.
+
+```foundation
+struct AppWindow
+```
+
+Fields:
+
+- `Window Window`
+
+  Holds the native window.
+
+##### Methods
+
+###### `AddBubble`
+
+Adds a bubble to the floating bar, before the window controls.
+
+```foundation
+fn AddBubble(self, widget IsWidget) void
+```
+
+###### `AddBubbleLabel`
+
+Adds a label bubble; a dimmed one reads as a small caption.
+
+```foundation
+fn AddBubbleLabel(self, label String, dimmed bool) Label
+```
+
+###### `AddBubbleMenu`
+
+Adds an icon bubble that opens a popover below it, and closes it
+when clicked again.
+
+```foundation
+fn AddBubbleMenu(self, icon String, tooltip String, popover Popover) Button
+```
+
+###### `AddBubbleText`
+
+Adds a text bubble that posts code when clicked.
+
+```foundation
+fn AddBubbleText(self, label String, emitter Emitter, code u64) Button
+```
+
+###### `Destroy`
+
+Destroys the window.
+
+```foundation
+fn Destroy(self) void
+```
+
+###### `OnKey`
+
+Posts a message for the keys a mapping recognises.
+
+The mapping gets the key value and the modifier state and returns a
+message, or 0 to let the key through.
+
+```foundation
+fn OnKey(self, emitter Emitter, $mapping fn(u32, u32) u64) void
+```
+
+###### `Present`
+
+Shows the window.
+
+```foundation
+fn Present(self) void
+```
+
+###### `SetContent`
+
+Places the main content, replacing the previous one.
+
+```foundation
+fn SetContent(self, widget IsWidget) void
+```
+
+###### `SetSidebar`
+
+Places a widget in the sidebar, replacing the previous one.
+
+```foundation
+fn SetSidebar(self, widget IsWidget) void
+```
+
+###### `SetSidebarVisible`
+
+Shows or hides the sidebar.
+
+```foundation
+fn SetSidebarVisible(self, visible bool) void
+```
+
+###### `SetSidebarWidth`
+
+Sets the sidebar width in pixels.
+
+```foundation
+fn SetSidebarWidth(self, width i32) void
+```
+
+###### `SidebarVisible`
+
+Tells whether the sidebar is shown.
+
+```foundation
+fn SidebarVisible(self) bool
+```
+
+#### `Application`
+
+Holds the Sit application: one instance per user unless asked
+otherwise, with its actions, accelerators and menu bar.
+
+```foundation
+struct Application
+```
+
+Fields:
+
+- `Native Application`
+
+  Holds the native application.
+
+##### Methods
+
+###### `AddAction`
+
+Adds an application action that posts a message when activated.
+
+```foundation
+fn AddAction(self, name String, code u64) SimpleAction
+```
+
+###### `Base`
+
+Returns the GIO view of the application.
+
+```foundation
+fn Base(self) Application
+```
+
+###### `Bus`
+
+Returns the session bus connection of the application.
+
+```foundation
+fn Bus(self) Option<Bus>
+```
+
+###### `Hold`
+
+Keeps the application alive without windows.
+
+```foundation
+fn Hold(self) void
+```
+
+###### `Id`
+
+Returns the application id.
+
+```foundation
+fn Id(self) String
+```
+
+###### `ObjectPath`
+
+Returns the object path of the application on the bus.
+
+```foundation
+fn ObjectPath(self) String
+```
+
+###### `Release`
+
+Undoes one Hold.
+
+```foundation
+fn Release(self) void
+```
+
+###### `SetAbout`
+
+Sets what the automatic About dialog shows. Empty fields fall back
+to the desktop entry and the application id.
+
+```foundation
+fn SetAbout(self, $info AboutInfo) void
+```
+
+###### `SetAccels`
+
+Sets the keyboard shortcuts of an action, such as "app.quit".
+
+```foundation
+fn SetAccels(self, detailed String, accels [String]) void
+```
+
+###### `SetMenubar`
+
+Sets the menu bar, shown in the top panel or the App Menu.
+
+```foundation
+fn SetMenubar(self, menu Menu) void
+```
+
+###### `ShowAbout`
+
+Opens the About dialog over the active window, filled from info
+like the automatic app.about action.
+
+```foundation
+fn ShowAbout(self, info AboutInfo) void
+```
+
+###### `ShowShortcuts`
+
+Opens the keyboard shortcuts dialog built from the menu bar and the
+accelerators, as app.shortcuts and Ctrl+? do.
+
+```foundation
+fn ShowShortcuts(self) void
+```
+
+#### `Async`
+
+Runs work on worker threads and brings its results to the main loop.
+
+Keep it in the application state and, whenever the loop receives
+Code, apply what Next returns to that state. Work of one class of
+service starts in the order it was dispatched.
+
+```foundation
+struct Async<A>
+```
+
+##### Methods
+
+###### `Code`
+
+Returns the message code that announces a finished job.
+
+```foundation
+fn Code<A>(self) u64
+```
+
+###### `Dispatch`
+
+Runs work on a worker thread, then applies the function it returns
+on the main thread. When owner is a widget, the work is cancelled
+and its function dropped once the widget is destroyed; pass nothing
+for work that must finish anyway, such as writing files.
+
+```foundation
+fn Dispatch<A>(&self, owner Option<Widget>, qos Qos, $work AsyncWork<A>) void
+```
+
+###### `Next`
+
+Takes the next finished result. Call it once for every Code
+message and apply the function, when there is one, to the state.
+
+```foundation
+fn Next<A>(&self) Option<transferable fn(&A) void>
+```
+
+###### `Poster`
+
+Returns a poster that work can capture to reach the main thread.
+
+```foundation
+fn Poster<A>(self) AsyncPoster<A>
+```
+
+###### `Run`
+
+Runs work as Dispatch does, cancelled through token instead of a
+widget. The work sees the token and decides what a cancelled run
+applies.
+
+```foundation
+fn Run<A>(&self, qos Qos, $token Cancellation, $work AsyncWork<A>) void
+```
+
+###### `Shutdown`
+
+Drops the work that has not started and stops watching widgets.
+Work already running finishes before the threads stop.
+
+```foundation
+fn Shutdown<A>(&self) void
+```
+
+#### `AsyncPoster`
+
+Posts functions to the main thread from any thread.
+
+Capture it in the work to report progress: Post calls arrive in the
+order they were made, after the main loop takes them.
+
+```foundation
+struct AsyncPoster<A>
+```
+
+##### Methods
+
+###### `Post`
+
+Sends a function the main thread applies.
+
+```foundation
+fn Post<A>(self, $apply transferable fn(&A) void) void
+```
+
+#### `AsyncWork`
+
+Runs on a worker thread and returns what to apply on the main thread.
+
+The work must not touch widgets: it returns data, captured by the
+function it returns, which the main loop applies once it is done.
+Returning nothing applies nothing.
+
+```foundation
+struct AsyncWork<A>
+```
+
+#### `BorderBox`
+
+Holds the corners of the border box of a widget.
+
+```foundation
+struct BorderBox
+```
+
+Fields:
+
+- `Box Bounds`
+
+  Holds the box in widget coordinates.
+- `TopLeft f64`
+
+  Holds the top left radius.
+- `TopRight f64`
+
+  Holds the top right radius.
+- `BottomRight f64`
+
+  Holds the bottom right radius.
+- `BottomLeft f64`
+
+  Holds the bottom left radius.
+
+#### `Bounds`
+
+Holds a rectangle in widget coordinates.
+
+```foundation
+struct Bounds
+```
+
+Fields:
+
+- `X f64`
+
+  Holds the left edge.
+- `Y f64`
+
+  Holds the top edge.
+- `Width f64`
+
+  Holds the width.
+- `Height f64`
+
+  Holds the height.
+
+#### `Bus`
+
+Holds a D-Bus connection.
+
+```foundation
+struct Bus
+```
+
+##### Methods
+
+###### `Call`
+
+Calls a method and passes the reply, or the error message, to done.
+
+```foundation
+fn Call(self, name String, path String, iface String, method String, parameters Variant, limit i32, $done fn(Option<Variant>, String) void) void
+```
+
+###### `CallSync`
+
+Calls a method and waits for the reply.
+
+```foundation
+fn CallSync(self, name String, path String, iface String, method String, parameters Variant, limit i32) Result<Variant, String>
+```
+
+###### `CallSyncWith`
+
+Calls a method with call flags, such as BusCallNoAutoStart, and
+waits for the reply.
+
+```foundation
+fn CallSyncWith(self, name String, path String, iface String, method String, parameters Variant, flags u32, limit i32) Result<Variant, String>
+```
+
+###### `CallTakingFile`
+
+Calls a method that answers with a file handle first, such as a
+logind inhibitor, without waiting; the handler gets the reply, the
+handle it now owns (-1 without one) and the error.
+
+```foundation
+fn CallTakingFile(self, name String, path String, iface String, method String, parameters Variant, limit i32, $done fn(Option<Variant>, i32, String) void) void
+```
+
+###### `CallWith`
+
+Calls a method with call flags, such as BusCallNoAutoStart, without
+waiting; the handler gets the reply, or nothing and the error.
+
+```foundation
+fn CallWith(self, name String, path String, iface String, method String, parameters Variant, flags u32, limit i32, $done fn(Option<Variant>, String) void) void
+```
+
+###### `Emit`
+
+Emits a signal to every listener.
+
+```foundation
+fn Emit(self, path String, iface String, event String, parameters Variant) void
+```
+
+###### `Export`
+
+Exports an object implementing one interface of an introspection
+document. Every call, property access included, reaches the handler.
+
+```foundation
+fn Export(self, path String, xml String, iface String, $handler fn(Invocation, Variant) void) Result<own Export, String>
+```
+
+###### `HasOwner`
+
+Tells whether a name has an owner now.
+
+```foundation
+fn HasOwner(self, name String) bool
+```
+
+###### `NameOwner`
+
+Returns the unique owner of a name, or nothing.
+
+```foundation
+fn NameOwner(self, name String) String
+```
+
+###### `OwnName`
+
+Asks for a well-known name without queueing for it.
+
+```foundation
+fn OwnName(self, name String) u32
+```
+
+###### `Pointer`
+
+Returns the native connection.
+
+SAFETY: the pointer is valid while this connection is alive.
+
+```foundation
+fn Pointer(self) *void
+```
+
+###### `Subscribe`
+
+Listens to a signal; empty strings match anything. The handler gets
+the sender and the parameters.
+
+```foundation
+fn Subscribe(self, sender String, iface String, member String, path String, first String, $handler fn(String, Variant) void) u32
+```
+
+###### `Unsubscribe`
+
+Stops a subscription.
+
+```foundation
+fn Unsubscribe(self, id u32) void
+```
+
+###### `WatchName`
+
+Reports whenever a name gains or loses its owner.
+
+```foundation
+fn WatchName(self, name String, $changed fn(bool) void) u32
+```
+
+#### `Call`
+
+Carries one D-Bus method call that arrived as an application message.
+
+```foundation
+struct Call
+```
+
+Fields:
+
+- `Invocation Invocation`
+
+  Replies to the caller, once.
+- `Parameters Variant`
+
+  Holds the parameters of the call.
+
+#### `Canvas`
+
+Paints on a drawing area while it draws.
+
+```foundation
+struct Canvas
+```
+
+##### Methods
+
+###### `Arc`
+
+Adds an arc around a centre, angles in radians.
+
+```foundation
+fn Arc(self, x f64, y f64, radius f64, from f64, to f64) void
+```
+
+###### `ClosePath`
+
+Closes the current piece of the path.
+
+```foundation
+fn ClosePath(self) void
+```
+
+###### `Context`
+
+Returns the cairo context for anything the shortcuts below do not
+cover; it is valid while the draw callback runs.
+
+```foundation
+fn Context(self) Context
+```
+
+###### `Fill`
+
+Fills the path and clears it.
+
+```foundation
+fn Fill(self) void
+```
+
+###### `FillPreserve`
+
+Fills the path and keeps it.
+
+```foundation
+fn FillPreserve(self) void
+```
+
+###### `LineTo`
+
+Adds a straight line to the path.
+
+```foundation
+fn LineTo(self, x f64, y f64) void
+```
+
+###### `MoveTo`
+
+Starts a new piece of the path.
+
+```foundation
+fn MoveTo(self, x f64, y f64) void
+```
+
+###### `Rectangle`
+
+Adds a rectangle to the path.
+
+```foundation
+fn Rectangle(self, x f64, y f64, width f64, height f64) void
+```
+
+###### `RoundJoins`
+
+Rounds the corners where lines meet.
+
+```foundation
+fn RoundJoins(self) void
+```
+
+###### `SetColor`
+
+Chooses the colour, each channel from 0 to 1.
+
+```foundation
+fn SetColor(self, red f64, green f64, blue f64, alpha f64) void
+```
+
+###### `SetLineWidth`
+
+Chooses the width of lines.
+
+```foundation
+fn SetLineWidth(self, width f64) void
+```
+
+###### `Stroke`
+
+Strokes the path and clears it.
+
+```foundation
+fn Stroke(self) void
+```
+
+###### `StrokePreserve`
+
+Strokes the path and keeps it.
+
+```foundation
+fn StrokePreserve(self) void
+```
+
+###### `Translate`
+
+Moves the origin.
+
+```foundation
+fn Translate(self, x f64, y f64) void
+```
+
+#### `ChipBar`
+
+Holds a bar of chips, one per item, such as the tabs of a pane.
+
+Each chip carries its id as its widget name. Choosing a chip posts
+activateCode and its close button posts closeCode, both with the chip
+as the event item; read the id with ChipId. Reordering by dragging
+posts reorderCode; read the new order with Ids.
+
+```foundation
+struct ChipBar
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the bar.
+
+##### Methods
+
+###### `Add`
+
+Adds a chip at the end.
+
+```foundation
+fn Add(self, id String, label String) void
+```
+
+###### `Ids`
+
+Lists the chip ids in order.
+
+```foundation
+fn Ids(self) List
+```
+
+###### `Owns`
+
+Tells whether an event item belongs to this bar.
+
+```foundation
+fn Owns(self, item Object) bool
+```
+
+###### `Remove`
+
+Takes a chip away.
+
+```foundation
+fn Remove(self, id String) void
+```
+
+###### `SetActive`
+
+Marks one chip as the active one; an empty id marks none.
+
+```foundation
+fn SetActive(self, id String) void
+```
+
+###### `SetLabel`
+
+Changes the label of a chip.
+
+```foundation
+fn SetLabel(self, id String, label String) void
+```
+
+#### `ChoiceAction`
+
+Holds an action whose state is one of several named choices, shown by
+menus as radio items such as "win.mode::basic".
+
+```foundation
+struct ChoiceAction
+```
+
+Fields:
+
+- `Native SimpleAction`
+
+  Holds the native action.
+
+##### Methods
+
+###### `SetChoice`
+
+Changes the choice shown by menus.
+
+```foundation
+fn SetChoice(self, choice String) void
+```
+
+###### `SetEnabled`
+
+Makes the action usable or greys it out in menus.
+
+```foundation
+fn SetEnabled(self, enabled bool) void
+```
+
+#### `Color`
+
+Holds a colour with red, green, blue and alpha from 0 to 1.
+
+```foundation
+struct Color
+```
+
+Fields:
+
+- `Red f64`
+
+  Holds the red component.
+- `Green f64`
+
+  Holds the green component.
+- `Blue f64`
+
+  Holds the blue component.
+- `Alpha f64`
+
+  Holds the opacity.
+
+#### `Compute`
+
+Shares computed results between Sinty apps through sinty-compute.
+
+A Compute is a plain value: work on worker threads may capture it.
+Without sinty-compute every call simply runs its producer.
+
+```foundation
+struct Compute
+```
+
+##### Methods
+
+###### `Call`
+
+Returns the bytes stored under key in region, running produce
+only when no app has computed them yet.
+
+```foundation
+fn Call(self, region u32, key Bytes, $produce fn() own Bytes) own Bytes
+```
+
+#### `ContentWindow`
+
+Holds an application window whose content brings its own window
+controls, as hover bubbles over each pane.
+
+```foundation
+struct ContentWindow
+```
+
+Fields:
+
+- `Window ApplicationWindow`
+
+  Holds the window.
+- `Content Box`
+
+  Holds the content area.
+
+#### `ContextMenu`
+
+Holds a context menu: a popover of rows with icons, opened at a point.
+
+```foundation
+struct ContextMenu
+```
+
+Fields:
+
+- `Popover Popover`
+
+  Holds the popover.
+
+##### Methods
+
+###### `AddItem`
+
+Adds a row; choosing it closes the menu and runs the handler.
+
+```foundation
+fn AddItem(self, label String, icon String, $handler fn() void) void
+```
+
+###### `AddSeparator`
+
+Adds a line between groups of rows.
+
+```foundation
+fn AddSeparator(self) void
+```
+
+###### `PointAt`
+
+Points the menu at a spot of its parent.
+
+```foundation
+fn PointAt(self, x i32, y i32) void
+```
+
+###### `Popup`
+
+Opens the menu.
+
+```foundation
+fn Popup(self) void
+```
+
+#### `ContractProvider`
+
+Describes the installed app that answers an interface.
+
+```foundation
+struct ContractProvider
+```
+
+Fields:
+
+- `Interface String`
+
+  The D-Bus interface the app answers.
+- `BusName String`
+
+  The well-known bus name the app owns.
+- `ObjectPath String`
+
+  The object that answers the interface.
+- `AppId String`
+
+  The app id, the name of its desktop file without .desktop.
+
+#### `CurveControl`
+
+Holds the control points of a cubic bezier.
+
+```foundation
+struct CurveControl
+```
+
+Fields:
+
+- `X1 f64`
+
+  Holds the first control x.
+- `Y1 f64`
+
+  Holds the first control y.
+- `X2 f64`
+
+  Holds the second control x.
+- `Y2 f64`
+
+  Holds the second control y.
+
+#### `CustomWidget`
+
+Holds a widget whose drawing, size and layout can come from closures.
+
+Without closures it behaves as a bin: children fill it and draw in order.
+
+```foundation
+struct CustomWidget
+```
+
+Fields:
+
+- `Widget Widget`
+
+  Holds the widget.
+
+##### Methods
+
+###### `Adopt`
+
+Makes a widget a child; the custom widget releases it when disposed.
+
+```foundation
+fn Adopt(self, child IsWidget) void
+```
+
+###### `AdoptBefore`
+
+Makes a widget a child placed before another child.
+
+```foundation
+fn AdoptBefore(self, child IsWidget, next IsWidget) void
+```
+
+###### `FollowChildRequestMode`
+
+Asks for height-for-width or width-for-height sizing the way the
+first child asks for it, as a bin around that child does.
+
+```foundation
+fn FollowChildRequestMode(self) void
+```
+
+###### `OnAllocate`
+
+Places the children with a closure that gets the allocated size.
+
+```foundation
+fn OnAllocate(self, $place fn(i32, i32, i32) void) void
+```
+
+###### `OnContains`
+
+Decides with a closure which points of the widget take the pointer;
+points it refuses go to the widgets below it.
+
+```foundation
+fn OnContains(self, $contains fn(f64, f64) bool) void
+```
+
+###### `OnDraw`
+
+Paints the widget with a closure that gets the snapshot and the size.
+
+```foundation
+fn OnDraw(self, $draw fn(Snapshot, i32, i32) void) void
+```
+
+###### `OnMeasure`
+
+Measures the widget with a closure; orientation 0 is horizontal and
+forSize is the size along the other direction, or -1.
+
+```foundation
+fn OnMeasure(self, $measure fn(i32, i32) Measure) void
+```
+
+###### `Redraw`
+
+Redraws the widget on the next frame.
+
+```foundation
+fn Redraw(self) void
+```
+
+###### `Relayout`
+
+Measures and places the widget again on the next frame.
+
+```foundation
+fn Relayout(self) void
+```
+
+###### `Release`
+
+Takes a child away.
+
+```foundation
+fn Release(self, child IsWidget) void
+```
+
+#### `DockMenu`
+
+Publishes a menu of entries the dock shows for the application.
+
+Choosing an entry posts code with a text item holding the entry id;
+read it with ItemText.
+
+```foundation
+struct DockMenu
+```
+
+##### Methods
+
+###### `AddItem`
+
+Adds an entry; an empty icon shows none.
+
+```foundation
+fn AddItem(&self, id String, label String, icon String) void
+```
+
+###### `AddSeparator`
+
+Adds a line between entries.
+
+```foundation
+fn AddSeparator(&self) void
+```
+
+###### `Clear`
+
+Forgets every entry; Publish sends the new ones.
+
+```foundation
+fn Clear(&self) void
+```
+
+###### `Publish`
+
+Sends the entries to the dock, now and whenever it starts again.
+
+```foundation
+fn Publish(self) void
+```
+
+###### `Unpublish`
+
+Takes the menu away from the dock.
+
+```foundation
+fn Unpublish(self) void
+```
+
+#### `EdgeSheet`
+
+Holds a panel that slides in from an edge of a host over a dimming
+scrim, following an edge swipe. Its state lives on its widget.
+
+```foundation
+struct EdgeSheet
+```
+
+Fields:
+
+- `Widget Widget`
+
+  Holds the sheet widget, laid over the host.
+- `Swipe EdgeSwipe`
+
+  Holds the swipe that moves the sheet.
+
+##### Methods
+
+###### `CanOpen`
+
+Tells whether a swipe may open the closed sheet.
+
+```foundation
+fn CanOpen(self) bool
+```
+
+###### `Child`
+
+Returns the content of the sheet, if any.
+
+```foundation
+fn Child(self) Option<Widget>
+```
+
+###### `Edge`
+
+Returns the edge the sheet slides from.
+
+```foundation
+fn Edge(self) PackType
+```
+
+###### `EdgeZone`
+
+Returns the width in pixels of the edge strip where a swipe starts.
+
+```foundation
+fn EdgeZone(self) i32
+```
+
+###### `FromStart`
+
+Tells whether the sheet slides from the start edge.
+
+```foundation
+fn FromStart(self) bool
+```
+
+###### `Gap`
+
+Returns the space in pixels the open sheet leaves uncovered.
+
+```foundation
+fn Gap(self) i32
+```
+
+###### `Revealed`
+
+Tells whether the sheet is open or opening.
+
+```foundation
+fn Revealed(self) bool
+```
+
+###### `SetCanOpen`
+
+Allows or refuses opening the closed sheet with a swipe.
+
+```foundation
+fn SetCanOpen(self, canOpen bool) void
+```
+
+###### `SetChild`
+
+Sets the content of the sheet, replacing the previous one.
+
+```foundation
+fn SetChild(self, child Option<Widget>) void
+```
+
+###### `SetEdgeZone`
+
+Sets the width in pixels of the edge strip where a swipe starts.
+
+```foundation
+fn SetEdgeZone(self, zone i32) void
+```
+
+###### `SetGap`
+
+Sets the space in pixels the open sheet leaves uncovered.
+
+```foundation
+fn SetGap(self, gap i32) void
+```
+
+###### `SetRevealed`
+
+Opens or closes the sheet with a spring.
+
+```foundation
+fn SetRevealed(self, revealed bool) void
+```
+
+#### `EdgeSwipe`
+
+Follows a horizontal touch swipe from an edge of a host widget and
+springs to open or closed when the finger lifts. Its state lives on its
+gesture, so copies of the handle share it.
+
+```foundation
+struct EdgeSwipe
+```
+
+##### Methods
+
+###### `Detach`
+
+Stops any spring and takes the gesture off its host.
+
+```foundation
+fn Detach(self) void
+```
+
+###### `Direction`
+
+Returns 1 when opening moves right and -1 when it moves left.
+
+```foundation
+fn Direction(self) i32
+```
+
+###### `Distance`
+
+Returns the distance in pixels between closed and open.
+
+```foundation
+fn Distance(self) i32
+```
+
+###### `Enabled`
+
+Tells whether new swipes may start.
+
+```foundation
+fn Enabled(self) bool
+```
+
+###### `IsOpen`
+
+Tells whether the swipe rests open.
+
+```foundation
+fn IsOpen(self) bool
+```
+
+###### `OnBeginTrack`
+
+Runs a handler when a finger takes hold of the swipe.
+
+```foundation
+fn OnBeginTrack(self, $handler fn() void) void
+```
+
+###### `OnProgress`
+
+Runs a handler each time the progress changes.
+
+```foundation
+fn OnProgress(self, $handler fn() void) void
+```
+
+###### `OnSettled`
+
+Runs a handler with the resting state each time the swipe settles
+open or closed.
+
+```foundation
+fn OnSettled(self, $handler fn(bool) void) void
+```
+
+###### `Progress`
+
+Returns how far open the swipe is, from 0 to 1.
+
+```foundation
+fn Progress(self) f64
+```
+
+###### `SetAccept`
+
+Sets the test a touch at a point must pass to start a swipe; with
+none set, no swipe starts.
+
+```foundation
+fn SetAccept(self, $accept fn(f64, f64) bool) void
+```
+
+###### `SetDirection`
+
+Sets which way opening moves: 1 right, -1 left.
+
+```foundation
+fn SetDirection(self, direction i32) void
+```
+
+###### `SetDistance`
+
+Sets the distance in pixels between closed and open.
+
+```foundation
+fn SetDistance(self, distance i32) void
+```
+
+###### `SetEnabled`
+
+Allows or refuses new swipes.
+
+```foundation
+fn SetEnabled(self, enabled bool) void
+```
+
+###### `SetOpen`
+
+Opens or closes the swipe, with a spring or at once.
+
+```foundation
+fn SetOpen(self, value bool, animate bool) void
+```
+
+###### `Settling`
+
+Tells whether a spring is moving the swipe to its target.
+
+```foundation
+fn Settling(self) bool
+```
+
+###### `Target`
+
+Returns where the swipe is heading: 0 closed, 1 open.
+
+```foundation
+fn Target(self) f64
+```
+
+###### `Tracking`
+
+Tells whether a finger is moving the swipe.
+
+```foundation
+fn Tracking(self) bool
+```
+
+#### `Emitter`
+
+Posts application messages from widget callbacks.
+
+An Emitter is a plain value: callbacks capture it and post a numeric
+message, and the application loop handles the message with its state.
+
+```foundation
+struct Emitter
+```
+
+##### Methods
+
+###### `Emit`
+
+Posts a message.
+
+```foundation
+fn Emit(self, code u64) void
+```
+
+###### `EmitWith`
+
+Posts a message together with an instance the receiver gets.
+
+```foundation
+fn EmitWith(self, code u64, item IsObject) void
+```
+
+###### `Handler`
+
+Returns a callback that posts a message.
+
+```foundation
+fn Handler(self, code u64) fn() void
+```
+
+#### `EntryRow`
+
+Holds a row that edits one line of text.
+
+```foundation
+struct EntryRow
+```
+
+Fields:
+
+- `Row ListBoxRow`
+
+  Holds the list row.
+- `Entry Entry`
+
+  Holds the text field.
+
+##### Methods
+
+###### `AddSuffix`
+
+Adds a widget at the end of the row.
+
+```foundation
+fn AddSuffix(self, widget IsWidget) void
+```
+
+#### `Event`
+
+Carries one application message and an optional instance with it.
+
+```foundation
+struct Event
+```
+
+Fields:
+
+- `Code u64`
+
+  Identifies the message.
+- `Item Option<Object>`
+
+  Holds an instance that came with the message, such as a chosen file.
+
+##### Methods
+
+###### `HasItem`
+
+Reports whether an instance came with the message.
+
+```foundation
+fn HasItem(self) bool
+```
+
+###### `ItemPointer`
+
+Returns the native instance that came with the message, or null.
+
+SAFETY: the pointer is valid while the event is alive.
+
+```foundation
+fn ItemPointer(self) *void
+```
+
+#### `Export`
+
+Keeps an object exported until it is dropped.
+
+```foundation
+struct Export
+```
+
+#### `FloatingPanel`
+
+Holds a panel floating over an overlay, moved by its top strip and
+resized by its corner grip.
+
+```foundation
+struct FloatingPanel
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the panel.
+
+##### Methods
+
+###### `Dismiss`
+
+Takes the panel off the overlay.
+
+```foundation
+fn Dismiss(self) void
+```
+
+###### `IsShown`
+
+Tells whether the panel is shown.
+
+```foundation
+fn IsShown(self) bool
+```
+
+###### `Place`
+
+Shows the panel at a spot of the overlay and focuses its content.
+
+```foundation
+fn Place(self, x i32, y i32) void
+```
+
+###### `SetContent`
+
+Sets the content of the panel.
+
+```foundation
+fn SetContent(self, widget IsWidget) void
+```
+
+###### `SetSize`
+
+Sets the size of the panel.
+
+```foundation
+fn SetSize(self, width i32, height i32) void
+```
+
+###### `SetTitle`
+
+Sets the title shown at the top left; empty hides it.
+
+```foundation
+fn SetTitle(self, value String) void
+```
+
+#### `FocusOrigin`
+
+Remembers where focus was inside a window: the widget, its focus key
+and its child index path from the window root.
+
+```foundation
+struct FocusOrigin
+```
+
+Fields:
+
+- `Key Option<String>`
+
+  Holds the focus key of the widget, if it has one.
+- `Path Vec<i32>`
+
+  Holds the child index of each step from the root to the widget.
+
+##### Methods
+
+###### `BestKeyed`
+
+Finds the widget under root with the same focus key whose path
+shares the most steps; sibling tells whether it sits beside the
+remembered widget or replaces it.
+
+```foundation
+fn BestKeyed(self, root IsWidget, &sibling bool) Option<Widget>
+```
+
+###### `Follow`
+
+Walks the remembered path from root and returns the deepest widget
+still there, or nothing when even the first step is gone.
+
+```foundation
+fn Follow(self, root IsWidget) Option<Widget>
+```
+
+###### `SharedDepth`
+
+Returns how many leading steps a candidate's path shares with this one.
+
+```foundation
+fn SharedDepth(self, candidate IsWidget, root IsWidget) i32
+```
+
+###### `Widget`
+
+Returns the widget while it is alive.
+
+```foundation
+fn Widget(self) Option<Widget>
+```
+
+#### `Fold`
+
+Follows the hinge, lid and tablet switch of a foldable or convertible
+device; one instance is shared by the whole process.
+
+```foundation
+struct Fold
+```
+
+##### Methods
+
+###### `Clamshell`
+
+Tells whether the device is a flip phone.
+
+```foundation
+fn Clamshell(self) bool
+```
+
+###### `Convertible`
+
+Tells whether the device is a convertible laptop.
+
+```foundation
+fn Convertible(self) bool
+```
+
+###### `Description`
+
+Returns the description of the device, if it folds.
+
+```foundation
+fn Description(self) Option<FoldDescription>
+```
+
+###### `DisconnectChanged`
+
+Removes a handler added with OnChanged.
+
+```foundation
+fn DisconnectChanged(self, id i32) void
+```
+
+###### `Foldable`
+
+Tells whether the device folds or converts.
+
+```foundation
+fn Foldable(self) bool
+```
+
+###### `HingeAngle`
+
+Returns the hinge angle in degrees, negative when unknown.
+
+```foundation
+fn HingeAngle(self) f64
+```
+
+###### `HingeCrosses`
+
+Tells whether the hinge crosses a monitor while half open.
+
+```foundation
+fn HingeCrosses(self, monitor Option<Monitor>) bool
+```
+
+###### `HingeCrossesOutput`
+
+Tells whether the hinge crosses an output while half open.
+
+```foundation
+fn HingeCrossesOutput(self, connector String, width i32, height i32) bool
+```
+
+###### `HingeIsVertical`
+
+Tells whether the hinge runs vertically across a monitor.
+
+```foundation
+fn HingeIsVertical(self, monitor Monitor) bool
+```
+
+###### `HingeIsVerticalFor`
+
+Tells whether the hinge is vertical on a screen of this size.
+
+```foundation
+fn HingeIsVerticalFor(self, width i32, height i32) bool
+```
+
+###### `HingeOffset`
+
+Finds where a vertical hinge crosses a widget of a maximized or
+fullscreen window, as an x offset inside the widget.
+
+```foundation
+fn HingeOffset(self, widget IsWidget, &offset i32) bool
+```
+
+###### `IsCover`
+
+Tells whether a monitor is the cover screen.
+
+```foundation
+fn IsCover(self, monitor Option<Monitor>) bool
+```
+
+###### `IsCoverOutput`
+
+Tells whether an output is the cover screen.
+
+```foundation
+fn IsCoverOutput(self, connector String, width i32, height i32) bool
+```
+
+###### `IsInner`
+
+Tells whether a monitor is the inner screen.
+
+```foundation
+fn IsInner(self, monitor Option<Monitor>) bool
+```
+
+###### `IsInnerOutput`
+
+Tells whether an output is the inner screen.
+
+```foundation
+fn IsInnerOutput(self, connector String, width i32, height i32) bool
+```
+
+###### `OnChanged`
+
+Calls a handler with the previous posture whenever it changes and
+returns an id for DisconnectChanged.
+
+```foundation
+fn OnChanged(self, $handler fn(FoldPosture) void) i32
+```
+
+###### `Posture`
+
+Returns the current posture.
+
+```foundation
+fn Posture(self) FoldPosture
+```
+
+###### `Tabletop`
+
+Finds where a horizontal hinge crosses a widget of a maximized or
+fullscreen window, as a y offset inside the widget.
+
+```foundation
+fn Tabletop(self, widget IsWidget, &offset i32) bool
+```
+
+###### `Update`
+
+Applies a new lid state, hinge angle and tablet switch.
+
+```foundation
+fn Update(self, lidClosed bool, hingeAngle f64, tabletMode bool) void
+```
+
+###### `WantsGlance`
+
+Tells whether a monitor should show the glance face of a flip phone.
+
+```foundation
+fn WantsGlance(self, monitor Option<Monitor>) bool
+```
+
+###### `WantsGlanceOutput`
+
+Tells whether an output should show the glance face of a flip phone.
+
+```foundation
+fn WantsGlanceOutput(self, connector String, width i32, height i32) bool
+```
+
+###### `WantsTablet`
+
+Tells whether a monitor should be laid out as a tablet.
+
+```foundation
+fn WantsTablet(self, monitor Option<Monitor>) bool
+```
+
+###### `WantsTabletOutput`
+
+Tells whether an output should be laid out as a tablet.
+
+```foundation
+fn WantsTabletOutput(self, connector String, width i32, height i32) bool
+```
+
+#### `FoldDescription`
+
+Describes a foldable, convertible or clamshell device.
+
+```foundation
+struct FoldDescription
+```
+
+Fields:
+
+- `Id String`
+
+  Holds the catalog id.
+- `Inner FoldScreen`
+
+  Holds the main screen, shown when open.
+- `HasCover bool`
+
+  Tells whether the device has an outer screen.
+- `Cover FoldScreen`
+
+  Holds the outer screen when HasCover is set.
+- `HingeSplitsLongSide bool`
+
+  Tells whether the hinge runs across the long side of the inner screen.
+- `Convertible bool`
+
+  Tells whether the device is a laptop that turns into a tablet.
+- `Clamshell bool`
+
+  Tells whether the device is a flip phone.
+
+##### Methods
+
+###### `HingeIsVertical`
+
+Tells whether the hinge is vertical for a screen of this size.
+
+```foundation
+fn HingeIsVertical(self, width i32, height i32) bool
+```
+
+###### `IsCover`
+
+Tells whether an output is the cover screen.
+
+```foundation
+fn IsCover(self, connector String, width i32, height i32) bool
+```
+
+###### `IsInner`
+
+Tells whether an output is the inner screen.
+
+```foundation
+fn IsInner(self, connector String, width i32, height i32) bool
+```
+
+#### `FoldScreen`
+
+Describes one screen of a foldable device, by connector or by size.
+
+```foundation
+struct FoldScreen
+```
+
+Fields:
+
+- `Connector String`
+
+  Holds the connector, empty to match by size only.
+- `LongSide i32`
+
+  Holds the longer side in pixels.
+- `ShortSide i32`
+
+  Holds the shorter side in pixels.
+
+##### Methods
+
+###### `Matches`
+
+Tells whether an output with this connector and size is this screen.
+
+```foundation
+fn Matches(self, name String, width i32, height i32) bool
+```
+
+#### `FormFactor`
+
+Tracks the form factor of the device and of each output, from the
+environment, the desktop settings, the hardware and dev.sinty.Core1.
+
+```foundation
+struct FormFactor
+```
+
+##### Methods
+
+###### `Choose`
+
+Stores a form factor id, or auto, for the device; tells whether the
+settings took it.
+
+```foundation
+fn Choose(self, id String) bool
+```
+
+###### `ChooseForOutput`
+
+Stores a form factor id, or auto, for an output; tells whether the
+settings took it.
+
+```foundation
+fn ChooseForOutput(self, connector String, id String) bool
+```
+
+###### `Configurable`
+
+Tells whether the form factor can be chosen in the settings.
+
+```foundation
+fn Configurable(self) bool
+```
+
+###### `DisconnectChanged`
+
+Removes a handler added with OnChanged.
+
+```foundation
+fn DisconnectChanged(self, id i32) void
+```
+
+###### `DisconnectOutputsChanged`
+
+Removes a handler added with OnOutputsChanged.
+
+```foundation
+fn DisconnectOutputsChanged(self, id i32) void
+```
+
+###### `ForMonitor`
+
+Returns the form factor of a monitor: projections and per-output
+choices first, the device form factor on the main monitor, then
+the fold state and the screen size.
+
+```foundation
+fn ForMonitor(self, monitor Option<Monitor>) FormFactorKind
+```
+
+###### `Forced`
+
+Tells whether the environment forces the form factor.
+
+```foundation
+fn Forced(self) bool
+```
+
+###### `Kind`
+
+Returns the form factor of the device.
+
+```foundation
+fn Kind(self) FormFactorKind
+```
+
+###### `OnChanged`
+
+Calls a handler with the previous form factor whenever it changes;
+returns the id to pass to DisconnectChanged.
+
+```foundation
+fn OnChanged(self, $handler fn(FormFactorKind) void) i32
+```
+
+###### `OnOutputsChanged`
+
+Calls a handler whenever outputs or their form factors change;
+returns the id to pass to DisconnectOutputsChanged.
+
+```foundation
+fn OnOutputsChanged(self, $handler fn() void) i32
+```
+
+###### `OutputPreference`
+
+Returns the form factor chosen for an output, or auto.
+
+```foundation
+fn OutputPreference(self, connector String) String
+```
+
+###### `OutputsConfigurable`
+
+Tells whether per-output form factors can be chosen in the settings.
+
+```foundation
+fn OutputsConfigurable(self) bool
+```
+
+###### `Preference`
+
+Returns the chosen preference: a form factor id or auto.
+
+```foundation
+fn Preference(self) String
+```
+
+#### `Glass`
+
+Holds the parameters of native glass.
+
+```foundation
+struct Glass
+```
+
+Fields:
+
+- `Blur f64`
+
+  Holds the blur radius.
+- `Refraction f64`
+
+  Holds how far the rim bends what is behind it.
+- `Bezel f64`
+
+  Holds the width of the bending rim.
+- `Zoom f64`
+
+  Holds the magnification.
+- `Saturation f64`
+
+  Holds the colour saturation.
+- `Opacity f64`
+
+  Holds the opacity.
+
+##### Methods
+
+###### `Append`
+
+Draws this glass inside a rounded rectangle of a snapshot and tells
+whether native glass drew it.
+
+```foundation
+fn Append(self, snapshot Snapshot, x f64, y f64, width f64, height f64, radius f64) bool
+```
+
+###### `Apply`
+
+Puts this glass behind a widget and tells whether native glass is
+available; zero opacity removes it.
+
+```foundation
+fn Apply(self, widget IsWidget) bool
+```
+
+###### `WithOpacity`
+
+Returns the same glass with another opacity.
+
+```foundation
+fn WithOpacity(self, opacity f64) Glass
+```
+
+#### `GlassBin`
+
+Holds a widget drawn over native glass; without native glass it keeps
+the plain style of its CSS.
+
+```foundation
+struct GlassBin
+```
+
+Fields:
+
+- `Widget Widget`
+
+  Holds the widget.
+
+##### Methods
+
+###### `ClearChild`
+
+Removes the child.
+
+```foundation
+fn ClearChild(self) void
+```
+
+###### `Material`
+
+Returns the material.
+
+```foundation
+fn Material(self) GlassMaterial
+```
+
+###### `SetChild`
+
+Replaces the child.
+
+```foundation
+fn SetChild(self, child IsWidget) void
+```
+
+###### `SetMaterial`
+
+Changes the material.
+
+```foundation
+fn SetMaterial(self, material GlassMaterial) void
+```
+
+#### `GlassIndicator`
+
+Draws the pill that springs between the options of a switcher; it
+lifts while it moves and stretches with its speed.
+
+```foundation
+struct GlassIndicator
+```
+
+##### Methods
+
+###### `Draw`
+
+Draws the pill; the host calls it from its draw handler.
+
+```foundation
+fn Draw(self, snapshot Snapshot) void
+```
+
+###### `MoveTo`
+
+Moves the pill to an option of the host, springing when the host
+shows and motion is allowed.
+
+```foundation
+fn MoveTo(self, option Option<Widget>) void
+```
+
+###### `SetTint`
+
+Sets the colour of the pill.
+
+```foundation
+fn SetTint(self, color Color) void
+```
+
+###### `Tint`
+
+Returns the colour of the pill.
+
+```foundation
+fn Tint(self) Color
+```
+
+#### `GlassTuning`
+
+Holds the glass tuning the user picks in Settings, each from 0 to 1.
+
+```foundation
+struct GlassTuning
+```
+
+Fields:
+
+- `Vibrancy f64`
+
+  Holds how much colour glass gains.
+- `Refraction f64`
+
+  Holds how much glass bends what is behind it.
+- `Highlight f64`
+
+  Holds how bright the rim highlight is.
+- `Mode String`
+
+  Holds the background effect: "disabled", "glass", "blur" or
+  "liquid".
+
+#### `GlassTuningWatch`
+
+Holds a watch on the glass tuning; dropping it stops the handler.
+
+```foundation
+struct GlassTuningWatch
+```
+
+#### `GlobalMenu`
+
+Follows whether the desktop shows application menus in its top panel:
+the shell runs and its global menu is on. An application then offers
+no menu button of its own.
+
+```foundation
+struct GlobalMenu
+```
+
+##### Methods
+
+###### `InUse`
+
+Tells whether the top panel shows the menus.
+
+```foundation
+fn InUse(self) bool
+```
+
+###### `Refresh`
+
+Reads again whether the shell runs, after a change was posted.
+
+```foundation
+fn Refresh(&self) void
+```
+
+#### `HoverControls`
+
+Lays a row of bubbles over a content widget; the row shows while the
+pointer is over the content.
+
+```foundation
+struct HoverControls
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the widget to place.
+
+##### Methods
+
+###### `Add`
+
+Adds a bubble, made with NewBubbleButton, at the end of the row.
+
+```foundation
+fn Add(self, widget IsWidget) void
+```
+
+###### `SetContent`
+
+Sets the content under the bubbles.
+
+```foundation
+fn SetContent(self, widget IsWidget) void
+```
+
+#### `IconButton`
+
+Holds a frameless button showing one icon.
+
+```foundation
+struct IconButton
+```
+
+Fields:
+
+- `Button Button`
+
+  Holds the button.
+
+##### Methods
+
+###### `Icon`
+
+Returns the icon name.
+
+```foundation
+fn Icon(self) String
+```
+
+###### `OnClicked`
+
+Runs a handler when the button is clicked.
+
+```foundation
+fn OnClicked(self, $handler fn() void) void
+```
+
+###### `SetIcon`
+
+Changes the icon.
+
+```foundation
+fn SetIcon(self, icon String) void
+```
+
+###### `SetIconSize`
+
+Changes the icon size in pixels.
+
+```foundation
+fn SetIconSize(self, size i32) void
+```
+
+#### `Invocation`
+
+Holds a D-Bus method call that waits for its reply.
+
+Reply exactly once with Return or Fail; the call is released then.
+
+```foundation
+struct Invocation
+```
+
+Fields:
+
+- `Sender String`
+
+  Names the sender, a unique bus name.
+- `Path String`
+
+  Holds the object path called.
+- `Interface String`
+
+  Names the interface called; property access arrives as
+  org.freedesktop.DBus.Properties with Get, GetAll or Set.
+- `Method String`
+
+  Names the method called.
+
+##### Methods
+
+###### `Fail`
+
+Replies with a D-Bus error such as org.freedesktop.DBus.Error.Failed.
+
+```foundation
+fn Fail(self, name String, message String) void
+```
+
+###### `Return`
+
+Replies with a tuple of results.
+
+```foundation
+fn Return(self, results Variant) void
+```
+
+###### `ReturnEmpty`
+
+Replies with no results.
+
+```foundation
+fn ReturnEmpty(self) void
+```
+
+#### `ListPopover`
+
+Holds a popover with a title, an add button and a list of entries.
+
+```foundation
+struct ListPopover
+```
+
+Fields:
+
+- `Popover Popover`
+
+  Holds the popover.
+
+##### Methods
+
+###### `AddRow`
+
+Adds an entry named id. Clicking it posts activateCode, its edit
+button editCode and its delete button deleteCode; each message
+carries a widget named id, read with WidgetName.
+
+```foundation
+fn AddRow(&self, id String, icon String, title String, subtitle String, editIcon String, codes ListPopoverCodes) void
+```
+
+###### `Show`
+
+Shows the empty text when no entry was added, then the popover.
+
+```foundation
+fn Show(self, emptyText String) void
+```
+
+#### `ListPopoverCodes`
+
+Holds the messages the entries of a ListPopover post.
+
+```foundation
+struct ListPopoverCodes
+```
+
+Fields:
+
+- `Activate u64`
+
+  Posted when an entry is clicked.
+- `Edit u64`
+
+  Posted by the editor button.
+- `Delete u64`
+
+  Posted by the delete button.
+
+#### `Measure`
+
+Holds a smallest and a preferred size along one direction.
+
+```foundation
+struct Measure
+```
+
+Fields:
+
+- `Minimum i32`
+
+  Holds the smallest size the widget accepts.
+- `Natural i32`
+
+  Holds the size the widget prefers.
+
+#### `Menu`
+
+Holds a popover menu of labelled items.
+
+```foundation
+struct Menu
+```
+
+Fields:
+
+- `Popover Popover`
+
+  Holds the popover.
+
+##### Methods
+
+###### `AddItem`
+
+Adds an item; choosing it closes the menu and runs the handler.
+
+```foundation
+fn AddItem(self, icon String, label String, $handler fn() void) void
+```
+
+###### `AddSeparator`
+
+Adds a separator between groups of items.
+
+```foundation
+fn AddSeparator(self) void
+```
+
+###### `Popup`
+
+Opens the menu.
+
+```foundation
+fn Popup(self) void
+```
+
+#### `MenuRow`
+
+Holds a menu entry with an optional icon, subtitle, check mark and
+submenu arrow.
+
+```foundation
+struct MenuRow
+```
+
+Fields:
+
+- `Button Button`
+
+  Holds the button.
+
+##### Methods
+
+###### `Checked`
+
+Tells whether the check mark shows.
+
+```foundation
+fn Checked(self) bool
+```
+
+###### `Label`
+
+Returns the label.
+
+```foundation
+fn Label(self) String
+```
+
+###### `OnClicked`
+
+Runs a handler when the row is clicked.
+
+```foundation
+fn OnClicked(self, $handler fn() void) void
+```
+
+###### `SetChecked`
+
+Shows or hides the check mark.
+
+```foundation
+fn SetChecked(self, checked bool) void
+```
+
+###### `SetHasSubmenu`
+
+Shows or hides the submenu arrow.
+
+```foundation
+fn SetHasSubmenu(self, submenu bool) void
+```
+
+###### `SetIcon`
+
+Changes the icon; empty hides it.
+
+```foundation
+fn SetIcon(self, icon String) void
+```
+
+###### `SetLabel`
+
+Changes the label.
+
+```foundation
+fn SetLabel(self, label String) void
+```
+
+###### `SetSubtitle`
+
+Changes the subtitle; empty hides it.
+
+```foundation
+fn SetSubtitle(self, subtitle String) void
+```
+
+#### `MigrationError`
+
+Holds why an app state could not move.
+
+```foundation
+struct MigrationError
+```
+
+Fields:
+
+- `Failure MigrationFailure`
+
+  Says what kind of failure it was.
+- `Message String`
+
+  Describes the failure.
+
+#### `MigrationExport`
+
+Keeps an app reachable for moves: the object at its path and, for an
+app that is not unique, the bus name MigrationAddressOf gives.
+
+```foundation
+struct MigrationExport
+```
+
+#### `MigrationPicture`
+
+Holds the RGBA pixels of a window, or nothing when it could not be
+painted.
+
+```foundation
+struct MigrationPicture
+```
+
+Fields:
+
+- `Painted bool`
+
+  Tells whether the window was painted.
+- `Pixels own Bytes`
+
+  Holds the pixels, four bytes each, row after row.
+
+#### `MigrationReport`
+
+Holds what a restore or a certification found.
+
+```foundation
+struct MigrationReport
+```
+
+Fields:
+
+- `Exact bool`
+
+  Tells whether the app came back exactly as it was.
+- `Differences List`
+
+  Lists every difference found.
+
+#### `MigrationService`
+
+Answers dev.sinty.Migration1 for an app, one move at a time. Calls
+arrive as code from ExportMigration; the waits of a move arrive as
+code + 1. Hand every message Owns accepts to Handle.
+
+```foundation
+struct MigrationService<A>
+```
+
+##### Methods
+
+###### `Handle`
+
+Handles a message the service owns. Returns false for other codes.
+
+```foundation
+fn Handle<A Migratable<A>>(&self, &state A, code u64, item Option<Object>) bool
+```
+
+###### `Owns`
+
+Tells whether a message belongs to the service.
+
+```foundation
+fn Owns<A Migratable<A>>(self, code u64) bool
+```
+
+#### `MigrationWidgets`
+
+Captures and restores the state a person sees inside the windows of
+an app: text and its undo history, selections, scroll positions,
+toggles, pages, and the focus. Widgets are found again by path.
+
+```foundation
+struct MigrationWidgets
+```
+
+##### Methods
+
+###### `Adapted`
+
+Lists the saved widgets the last Apply left out because the
+device has another form factor.
+
+```foundation
+fn Adapted(self) List
+```
+
+###### `Apply`
+
+Puts saved widget state back into a window, path by path, and
+records what it could not find. Scroll positions, open popovers
+and the focus that need the window laid out first wait for Settle.
+
+```foundation
+fn Apply(&self, window Window, state Variant) void
+```
+
+###### `Capture`
+
+Saves every widget of a window that has state, by path.
+
+```foundation
+fn Capture(&self, window Window) Variant
+```
+
+###### `Missing`
+
+Lists the saved widgets the last Apply did not find.
+
+```foundation
+fn Missing(self) List
+```
+
+###### `Settle`
+
+Moves pending scroll positions closer and opens pending popovers
+and focus once every scroll is in place. Returns true when nothing
+is left to do.
+
+```foundation
+fn Settle(&self) bool
+```
+
+###### `Unsupported`
+
+Lists the widgets whose undo history Capture could not save.
+
+```foundation
+fn Unsupported(self) List
+```
+
+#### `MorphTransform`
+
+Holds the move and scale that turn one rectangle into another.
+
+```foundation
+struct MorphTransform
+```
+
+Fields:
+
+- `TranslateX f64`
+
+  Holds the horizontal move.
+- `TranslateY f64`
+
+  Holds the vertical move.
+- `ScaleX f64`
+
+  Holds the horizontal scale.
+- `ScaleY f64`
+
+  Holds the vertical scale.
+
+#### `MotionBin`
+
+Holds a widget that moves, scales and squashes its child while it
+draws, without changing its layout; animations drive it through the
+Animatable properties translate-x, translate-y, scale, scale-x,
+scale-y, squash, origin-x, origin-y and opacity.
+
+```foundation
+struct MotionBin
+```
+
+Implements: `Animatable`.
+
+Fields:
+
+- `Widget Widget`
+
+  Holds the widget.
+
+##### Methods
+
+###### `AnimatedObject`
+
+Returns the object the animation of a property is remembered on.
+
+SAFETY: the pointer is valid while the bin is alive.
+
+```foundation
+fn AnimatedObject(self) *void
+```
+
+###### `Child`
+
+Returns the child, if any.
+
+```foundation
+fn Child(self) Option<Widget>
+```
+
+###### `ClearChild`
+
+Removes the child.
+
+```foundation
+fn ClearChild(self) void
+```
+
+###### `ClockWidget`
+
+Returns the widget whose frame clock drives the animation.
+
+SAFETY: the pointer is valid while the bin is alive.
+
+```foundation
+fn ClockWidget(self) *void
+```
+
+###### `IsIdentity`
+
+Tells whether the child is drawn where it is laid out.
+
+```foundation
+fn IsIdentity(self) bool
+```
+
+###### `ReadNumber`
+
+Reads a transform property, or the opacity.
+
+```foundation
+fn ReadNumber(self, property String) f64
+```
+
+###### `ResetTransform`
+
+Puts the child back where it is laid out.
+
+```foundation
+fn ResetTransform(self) void
+```
+
+###### `ScaleX`
+
+Returns the horizontal scale.
+
+```foundation
+fn ScaleX(self) f64
+```
+
+###### `ScaleY`
+
+Returns the vertical scale.
+
+```foundation
+fn ScaleY(self) f64
+```
+
+###### `SetChild`
+
+Replaces the child.
+
+```foundation
+fn SetChild(self, child IsWidget) void
+```
+
+###### `SetOriginX`
+
+Sets the horizontal origin of the scale, from 0 to 1.
+
+```foundation
+fn SetOriginX(self, value f64) void
+```
+
+###### `SetOriginY`
+
+Sets the vertical origin of the scale, from 0 to 1.
+
+```foundation
+fn SetOriginY(self, value f64) void
+```
+
+###### `SetScale`
+
+Scales the child in both directions.
+
+```foundation
+fn SetScale(self, value f64) void
+```
+
+###### `SetScaleX`
+
+Scales the child horizontally.
+
+```foundation
+fn SetScaleX(self, value f64) void
+```
+
+###### `SetScaleY`
+
+Scales the child vertically.
+
+```foundation
+fn SetScaleY(self, value f64) void
+```
+
+###### `SetSquash`
+
+Squashes the child: positive widens and flattens it.
+
+```foundation
+fn SetSquash(self, value f64) void
+```
+
+###### `SetTransformInput`
+
+Moves the child for input too, by allocating it with the transform
+instead of only drawing it there.
+
+```foundation
+fn SetTransformInput(self, enabled bool) void
+```
+
+###### `SetTranslateX`
+
+Moves the child horizontally, in pixels.
+
+```foundation
+fn SetTranslateX(self, value f64) void
+```
+
+###### `SetTranslateY`
+
+Moves the child vertically, in pixels.
+
+```foundation
+fn SetTranslateY(self, value f64) void
+```
+
+###### `SetVisualClip`
+
+Clips the drawing of the child to a rounded rectangle, and tells
+whether the toolkit can.
+
+```foundation
+fn SetVisualClip(self, x f64, y f64, width f64, height f64, radius f64) bool
+```
+
+###### `Squash`
+
+Returns the squash.
+
+```foundation
+fn Squash(self) f64
+```
+
+###### `TransformInput`
+
+Tells whether the transform applies to input too.
+
+```foundation
+fn TransformInput(self) bool
+```
+
+###### `TranslateX`
+
+Returns the horizontal move.
+
+```foundation
+fn TranslateX(self) f64
+```
+
+###### `TranslateY`
+
+Returns the vertical move.
+
+```foundation
+fn TranslateY(self) f64
+```
+
+###### `UsesNativeTransform`
+
+Tells whether the toolkit moves the child itself, without a
+transform node in the snapshot.
+
+```foundation
+fn UsesNativeTransform(self) bool
+```
+
+###### `WriteNumber`
+
+Writes a transform property, or the opacity.
+
+```foundation
+fn WriteNumber(self, property String, value f64) void
+```
+
+#### `MotionWatch`
+
+Removes a Motion change handler when dropped.
+
+```foundation
+struct MotionWatch
+```
+
+#### `NoteRef`
+
+Describes a note that text was added to.
+
+```foundation
+struct NoteRef
+```
+
+Fields:
+
+- `Id String`
+
+  The note id.
+- `Title String`
+
+  The note title.
+- `Created bool`
+
+  Tells whether the note was made for this text.
+
+#### `ObjectProperties`
+
+Animates numeric properties of a GObject, such as the opacity of a
+widget.
+
+```foundation
+struct ObjectProperties
+```
+
+Implements: `Animatable`.
+
+##### Methods
+
+###### `AnimatedObject`
+
+Returns the object the animation of a property is remembered on.
+
+SAFETY: the pointer is valid while the wrapped object is alive.
+
+```foundation
+fn AnimatedObject(self) *void
+```
+
+###### `ClockWidget`
+
+Returns the widget whose frame clock drives the animation, or null.
+
+SAFETY: the pointer is valid while the wrapped object is alive.
+
+```foundation
+fn ClockWidget(self) *void
+```
+
+###### `ReadNumber`
+
+Reads a property as a number.
+
+```foundation
+fn ReadNumber(self, property String) f64
+```
+
+###### `WriteNumber`
+
+Writes a property from a number.
+
+```foundation
+fn WriteNumber(self, property String, value f64) void
+```
+
+#### `PreferencesGroup`
+
+Holds a titled group of rows.
+
+```foundation
+struct PreferencesGroup
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the group, ready to be placed in a page.
+
+##### Methods
+
+###### `AddRow`
+
+Appends a row.
+
+```foundation
+fn AddRow(self, row IsWidget) void
+```
+
+#### `Runtime`
+
+Owns the toolkit loop and the message queue of an application.
+
+```foundation
+struct Runtime
+```
+
+##### Methods
+
+###### `Accent`
+
+Returns the accent colour in use, as #rrggbb.
+
+```foundation
+fn Accent(self) String
+```
+
+###### `After`
+
+Posts a message after a delay in milliseconds.
+
+```foundation
+fn After(self, milliseconds u32, code u64) u32
+```
+
+###### `AppDark`
+
+Tells whether the application shows its dark look.
+
+```foundation
+fn AppDark(self) bool
+```
+
+###### `Emitter`
+
+Returns the emitter widgets use to post messages.
+
+```foundation
+fn Emitter(self) Emitter
+```
+
+###### `FollowScheme`
+
+Lets the application follow the desktop light or dark look again.
+
+```foundation
+fn FollowScheme(self) void
+```
+
+###### `ForceAccent`
+
+Keeps one accent colour, as #rrggbb, whatever the desktop says.
+
+```foundation
+fn ForceAccent(self, hex String) void
+```
+
+###### `ForceScheme`
+
+Keeps the application light or dark whatever the desktop says.
+
+```foundation
+fn ForceScheme(self, dark bool) void
+```
+
+###### `Next`
+
+Waits for the next message, running the toolkit meanwhile.
+
+Returns nothing once Quit was called and no message is waiting.
+
+```foundation
+fn Next(self) Option<Event>
+```
+
+###### `NotifyThemeChanges`
+
+Posts code whenever the light or dark look or the accent changes;
+zero stops it. The code must fit in 32 bits.
+
+```foundation
+fn NotifyThemeChanges(self, code u64) void
+```
+
+###### `Quit`
+
+Ends the loop after the waiting messages.
+
+```foundation
+fn Quit(self) void
+```
+
+#### `ScaleBin`
+
+Holds a bin that draws its child larger by a factor, as a TV window
+and its dialogs do, while the child keeps laying out at its own size.
+
+```foundation
+struct ScaleBin
+```
+
+Fields:
+
+- `Custom CustomWidget`
+
+  Holds the widget to place in a parent.
+
+##### Methods
+
+###### `Factor`
+
+Returns the scale factor, 1 when the child is drawn at its size.
+
+```foundation
+fn Factor(self) f64
+```
+
+###### `SetFactor`
+
+Changes the scale factor and lays the child out again.
+
+```foundation
+fn SetFactor(self, factor f64) void
+```
+
+#### `SearchActions`
+
+Collects the secondary buttons of one search result.
+
+```foundation
+struct SearchActions
+```
+
+##### Methods
+
+###### `Add`
+
+Adds a button. The label is the tooltip, or the button text when
+there is no icon; the icon is a symbolic icon name or nothing.
+
+```foundation
+fn Add(&self, id String, label String, icon String) void
+```
+
+#### `SearchBubble`
+
+Holds a search field shaped as a bubble for the floating bar.
+
+```foundation
+struct SearchBubble
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the bubble.
+
+##### Methods
+
+###### `Clear`
+
+Empties the field.
+
+```foundation
+fn Clear(self) void
+```
+
+###### `Entry`
+
+Returns the toolkit search field.
+
+```foundation
+fn Entry(self) SearchEntry
+```
+
+###### `GrabFocusEntry`
+
+Moves keyboard focus into the field.
+
+```foundation
+fn GrabFocusEntry(self) void
+```
+
+###### `Large`
+
+Tells whether the bubble is the large, row-filling kind.
+
+```foundation
+fn Large(self) bool
+```
+
+###### `OnSearchChanged`
+
+Calls a handler with the text whenever the search changes.
+
+```foundation
+fn OnSearchChanged(self, $handler fn(String) void) u64
+```
+
+###### `Placeholder`
+
+Returns the placeholder shown while the field is empty.
+
+```foundation
+fn Placeholder(self) String
+```
+
+###### `SetExpanded`
+
+Lets the bubble fill its row or keeps it at the end.
+
+```foundation
+fn SetExpanded(self, expanded bool) void
+```
+
+###### `SetLarge`
+
+Makes the bubble large and filling its row, or small again.
+
+```foundation
+fn SetLarge(self, value bool) void
+```
+
+###### `SetPlaceholder`
+
+Replaces the placeholder shown while the field is empty.
+
+```foundation
+fn SetPlaceholder(self, value String) void
+```
+
+###### `SetText`
+
+Replaces the text of the field.
+
+```foundation
+fn SetText(self, value String) void
+```
+
+###### `Text`
+
+Returns the text typed in the field.
+
+```foundation
+fn Text(self) String
+```
+
+#### `SearchCall`
+
+Holds one call from the desktop search, read with SearchCallOf.
+
+```foundation
+struct SearchCall
+```
+
+Fields:
+
+- `Call Call`
+
+  Holds the call to answer.
+- `Method String`
+
+  Names the method: GetInitialResultSet, GetSubsearchResultSet,
+  GetResultMetas, ActivateResult, ActivateAction or LaunchSearch.
+- `Terms List`
+
+  Holds the query split on whitespace.
+- `Ids List`
+
+  Holds the result ids asked for by GetResultMetas.
+- `Id String`
+
+  Holds the result activated.
+- `Action String`
+
+  Holds the action activated by ActivateAction.
+
+#### `SearchEntry`
+
+Holds a search field.
+
+```foundation
+struct SearchEntry
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the widget to place.
+- `Entry SearchEntry`
+
+  Holds the search field.
+
+#### `SearchMeta`
+
+Describes one search result for the desktop search. Keep secrets out
+of every field: the shell shows them in the launcher.
+
+```foundation
+struct SearchMeta
+```
+
+Fields:
+
+- `Id String`
+
+  Identifies the result when it is activated.
+- `Name String`
+
+  Holds the title of the row.
+- `Description String`
+
+  Holds the second line of the row, or nothing.
+- `Icon String`
+
+  Names a themed icon for the row, or nothing for the app icon.
+- `Score f64`
+
+  Ranks the result within the app; higher comes first.
+
+#### `SearchMetas`
+
+Collects the metas answering GetResultMetas.
+
+```foundation
+struct SearchMetas
+```
+
+##### Methods
+
+###### `Add`
+
+Adds one result.
+
+```foundation
+fn Add(&self, meta SearchMeta) void
+```
+
+###### `AddWithActions`
+
+Adds one result with secondary buttons; clicking one sends
+ActivateAction with its id.
+
+```foundation
+fn AddWithActions(&self, meta SearchMeta, &actions SearchActions) void
+```
+
+#### `SidebarRow`
+
+Holds a navigation row of an application sidebar: one icon and one
+label on a flat button, with an optional detail line and badge.
+
+```foundation
+struct SidebarRow
+```
+
+Fields:
+
+- `Button Button`
+
+  Holds the clickable row.
+
+##### Methods
+
+###### `AddSuffix`
+
+Adds a widget after the title, such as a count.
+
+```foundation
+fn AddSuffix(self, widget IsWidget) void
+```
+
+###### `Badge`
+
+Returns the badge text, empty when there is none.
+
+```foundation
+fn Badge(self) String
+```
+
+###### `Detail`
+
+Returns the detail line, empty when there is none.
+
+```foundation
+fn Detail(self) String
+```
+
+###### `IconName`
+
+Returns the icon name the row was made with.
+
+```foundation
+fn IconName(self) String
+```
+
+###### `SetActive`
+
+Marks the row as the current destination.
+
+```foundation
+fn SetActive(self, active bool) void
+```
+
+###### `SetBadge`
+
+Shows a badge at the end of the row; empty hides it.
+
+```foundation
+fn SetBadge(self, value String) void
+```
+
+###### `SetDetail`
+
+Shows a detail line under the title; empty hides it.
+
+```foundation
+fn SetDetail(self, value String) void
+```
+
+###### `Text`
+
+Returns the title the row was made with.
+
+```foundation
+fn Text(self) String
+```
+
+###### `UpdateIconName`
+
+Swaps the icon of the row, such as an empty or a full trash.
+
+```foundation
+fn UpdateIconName(self, name String) void
+```
+
+#### `Signal`
+
+Calls every connected handler, with the same rules as SignalOf.
+
+```foundation
+struct Signal
+```
+
+##### Methods
+
+###### `Connect`
+
+Connects a handler until the returned watch is dropped.
+
+```foundation
+fn Connect(&self, $handler fn() void) SignalWatch
+```
+
+###### `Connected`
+
+Counts the handlers still connected.
+
+```foundation
+fn Connected(self) i32
+```
+
+###### `Emit`
+
+Calls the handlers connected before this call, in connection order.
+
+```foundation
+fn Emit(&self) void
+```
+
+#### `SignalOf`
+
+Calls every connected handler with a value. Handlers connected while it
+emits wait for the next emission; handlers disconnected while it emits
+are not called again.
+
+```foundation
+struct SignalOf<T>
+```
+
+##### Methods
+
+###### `Connect`
+
+Connects a handler until the returned watch is dropped.
+
+```foundation
+fn Connect<T>(&self, $handler fn(T) void) SignalWatch
+```
+
+###### `Connected`
+
+Counts the handlers still connected.
+
+```foundation
+fn Connected<T>(self) i32
+```
+
+###### `Emit`
+
+Calls the handlers connected before this call, in connection order.
+
+```foundation
+fn Emit<T>(&self, value T) void
+```
+
+#### `SignalWatch`
+
+Keeps a handler connected to a signal; dropping it disconnects the
+handler, also while the signal is emitting.
+
+```foundation
+struct SignalWatch
+```
+
+#### `Snapshot`
+
+Paints a widget for one frame; it wraps the SitSnapshot Sit hands to a
+custom widget.
+
+```foundation
+struct Snapshot
+```
+
+##### Methods
+
+###### `Child`
+
+Draws a widget child of the widget being painted.
+
+```foundation
+fn Child(self, child IsWidget) void
+```
+
+###### `Children`
+
+Draws every child of the widget being painted, in order.
+
+```foundation
+fn Children(self) void
+```
+
+###### `Fill`
+
+Fills a rectangle with a colour.
+
+```foundation
+fn Fill(self, color Color, x f64, y f64, width f64, height f64) void
+```
+
+###### `FillRounded`
+
+Fills a rounded rectangle with a colour.
+
+```foundation
+fn FillRounded(self, color Color, x f64, y f64, width f64, height f64, radius f64) void
+```
+
+###### `InsetShadow`
+
+Draws an inset shadow inside a rounded rectangle, moved by dx and
+dy, grown by spread and blurred by blur.
+
+```foundation
+fn InsetShadow(self, color Color, x f64, y f64, width f64, height f64, radius f64, offset [2]f64, spread f64, blur f64) void
+```
+
+###### `Outline`
+
+Draws an outline of a given width inside a rounded rectangle.
+
+```foundation
+fn Outline(self, color Color, x f64, y f64, width f64, height f64, radius f64, thickness f64) void
+```
+
+###### `Pointer`
+
+Returns the native snapshot, for drawing calls not wrapped here.
+
+SAFETY: the pointer is valid only while the draw callback runs.
+
+```foundation
+fn Pointer(self) *void
+```
+
+###### `Pop`
+
+Ends the last opacity, clip or blur.
+
+```foundation
+fn Pop(self) void
+```
+
+###### `PushBlur`
+
+Blurs what follows until Pop.
+
+```foundation
+fn PushBlur(self, radius f64) void
+```
+
+###### `PushClip`
+
+Clips what follows to a rectangle until Pop.
+
+```foundation
+fn PushClip(self, x f64, y f64, width f64, height f64) void
+```
+
+###### `PushOpacity`
+
+Makes what follows translucent until Pop.
+
+```foundation
+fn PushOpacity(self, opacity f64) void
+```
+
+###### `PushRoundedClip`
+
+Clips what follows to a rounded rectangle until Pop.
+
+```foundation
+fn PushRoundedClip(self, x f64, y f64, width f64, height f64, radius f64) void
+```
+
+###### `Restore`
+
+Brings back the transform saved last.
+
+```foundation
+fn Restore(self) void
+```
+
+###### `Rotate`
+
+Rotates what follows, in degrees clockwise.
+
+```foundation
+fn Rotate(self, degrees f64) void
+```
+
+###### `Save`
+
+Saves the transform; Restore brings it back.
+
+```foundation
+fn Save(self) void
+```
+
+###### `Scale`
+
+Scales what follows.
+
+```foundation
+fn Scale(self, x f64, y f64) void
+```
+
+###### `Translate`
+
+Moves the origin of what follows.
+
+```foundation
+fn Translate(self, x f64, y f64) void
+```
+
+#### `SpinRow`
+
+Holds a row with a number field.
+
+```foundation
+struct SpinRow
+```
+
+Fields:
+
+- `Row ListBoxRow`
+
+  Holds the list row.
+- `Spin SpinButton`
+
+  Holds the number field.
+
+#### `SpringState`
+
+Holds the position and speed of a spring at one instant.
+
+```foundation
+struct SpringState
+```
+
+Fields:
+
+- `Position f64`
+
+  Holds the displacement from the rest point.
+- `Speed f64`
+
+  Holds the speed in units per second.
+
+#### `StartupBoot`
+
+Runs the start-up plan of an application for every request it gets:
+the first request builds and starts a plan, later ones wait until the
+app is interactive and then reach the app. A request that comes while
+a service start-up is still settling waits for it too.
+
+```foundation
+struct StartupBoot<A>
+```
+
+##### Methods
+
+###### `Cancel`
+
+Cancels the running start-up, if any.
+
+```foundation
+fn Cancel<A StartupBootable<A>>(&self) void
+```
+
+###### `Handle`
+
+Handles a message the boot owns. Returns false for other codes.
+
+```foundation
+fn Handle<A StartupBootable<A>>(&self, &state A, code u64) bool
+```
+
+###### `Owns`
+
+Tells whether the boot owns a message code, so the loop hands it to
+Handle.
+
+```foundation
+fn Owns<A StartupBootable<A>>(self, code u64) bool
+```
+
+###### `Report`
+
+Returns the start-up report as JSON.
+
+```foundation
+fn Report<A StartupBootable<A>>(self) String
+```
+
+###### `Request`
+
+Handles a request: an activation, files to open, or a service call.
+
+```foundation
+fn Request<A StartupBootable<A>>(&self, &state A, request StartupRequest) void
+```
+
+###### `WaitFor`
+
+Posts code once a milestone is reached, or at once when the app has
+already reached it, has settled or failed. An app that has not
+started yet starts for a service request first.
+
+```foundation
+fn WaitFor<A StartupBootable<A>>(&self, &state A, milestone StartupMilestone, code u64) void
+```
+
+#### `StartupContext`
+
+Holds what start-up tasks share: the app, the request, the window once
+a task made it, named values, and the way to hold or drop features.
+
+A context is a plain value: tasks and callbacks may capture it.
+
+```foundation
+struct StartupContext
+```
+
+##### Methods
+
+###### `App`
+
+Returns the application that starts.
+
+```foundation
+fn App(self) Application
+```
+
+###### `Cancelled`
+
+Tells whether start-up was cancelled.
+
+```foundation
+fn Cancelled(self) bool
+```
+
+###### `Disable`
+
+Drops a feature: tasks that provide it are skipped.
+
+```foundation
+fn Disable(self, feature String) void
+```
+
+###### `Get`
+
+Returns a value an earlier task kept under a name.
+
+```foundation
+fn Get(self, key String) Option<Object>
+```
+
+###### `Hold`
+
+Keeps the running main task open after it returns, until every hold
+is released or one fails. Only valid inside a main task.
+
+```foundation
+fn Hold(self) StartupHold
+```
+
+###### `Put`
+
+Keeps a value under a name for later tasks.
+
+```foundation
+fn Put(self, key String, value IsObject) void
+```
+
+###### `Request`
+
+Returns the request that started the app.
+
+```foundation
+fn Request(self) StartupRequest
+```
+
+###### `SetWindow`
+
+Records the window of the app, used to show start-up errors.
+
+```foundation
+fn SetWindow(self, window Option<Window>) void
+```
+
+###### `Window`
+
+Returns the window a task made, if any.
+
+```foundation
+fn Window(self) Option<Window>
+```
+
+#### `StartupError`
+
+Carries why a task did not finish.
+
+```foundation
+struct StartupError
+```
+
+Fields:
+
+- `Message String`
+
+  Describes the problem.
+- `Cancelled bool`
+
+  Tells whether start-up was cancelled rather than failed.
+
+#### `StartupHold`
+
+Keeps a main task open after it returns, until the work it started
+calls Release or Fail.
+
+```foundation
+struct StartupHold
+```
+
+##### Methods
+
+###### `Fail`
+
+Ends the hold with an error; the task fails once every hold ended.
+
+```foundation
+fn Fail(self, error StartupError) void
+```
+
+###### `Release`
+
+Ends the hold; the task finishes once every hold ended.
+
+```foundation
+fn Release(self) void
+```
+
+#### `StartupMilestoneAt`
+
+Holds a milestone and when it was reached.
+
+```foundation
+struct StartupMilestoneAt
+```
+
+Fields:
+
+- `Milestone StartupMilestone`
+
+  Names the milestone.
+- `AtUs i64`
+
+  Holds when it was reached, from the start of the process.
+
+#### `StartupPlan`
+
+Holds the start-up plan of an app: its tasks in declaration order.
+
+```foundation
+struct StartupPlan<A>
+```
+
+Fields:
+
+- `Kind StartupPlanKind`
+
+  Says how the plan was made.
+- `Version String`
+
+  Changes when the plan changes, so recorded durations start over.
+
+##### Methods
+
+###### `Add`
+
+Adds a task.
+
+```foundation
+fn Add<A>(&self, $step StartupStep<A>) void
+```
+
+###### `At`
+
+Returns the task at a position in declaration order.
+
+```foundation
+fn At<A>(self, index i32) StartupTask
+```
+
+###### `DependentsOf`
+
+Returns the positions of the tasks that wait for a task.
+
+```foundation
+fn DependentsOf<A>(self, index i32) Vec<i32>
+```
+
+###### `IndexOf`
+
+Returns the position of the first task with an id, or -1.
+
+```foundation
+fn IndexOf<A>(self, id String) i32
+```
+
+###### `Len`
+
+Counts the tasks.
+
+```foundation
+fn Len<A>(self) i32
+```
+
+###### `Task`
+
+Returns the task with an id.
+
+```foundation
+fn Task<A>(self, id String) Option<StartupTask>
+```
+
+###### `Validate`
+
+Checks the plan: unique ids, known dependencies, no cycles, every
+early milestone gated, and no early milestone waiting on deferred
+work. Service requests do not require milestones.
+
+```foundation
+fn Validate<A>(self, requireMilestones bool) Result<void, String>
+```
+
+#### `StartupPolicy`
+
+Says which start-up policies are on.
+
+```foundation
+struct StartupPolicy
+```
+
+Fields:
+
+- `Compute bool`
+
+  Reuses results other apps computed through sinty-compute.
+- `Scheduler bool`
+
+  Runs deferred work at background priority.
+- `Memory bool`
+
+  Returns start-up memory to the system once start-up settles.
+
+#### `StartupProfile`
+
+Holds how long the tasks of an app took on earlier start-ups, per
+request condition, so the runner can schedule the longest path first.
+A profile resets when the plan or the app binary changes.
+
+```foundation
+struct StartupProfile
+```
+
+##### Methods
+
+###### `Trusted`
+
+Tells whether enough start-ups were recorded to trust the times.
+
+```foundation
+fn Trusted(self) bool
+```
+
+#### `StartupRequest`
+
+Holds one request to start or wake the app.
+
+```foundation
+struct StartupRequest
+```
+
+Fields:
+
+- `Kind StartupRequestKind`
+
+  Says what started the app.
+- `Hint String`
+
+  Carries a hint from the caller, such as a page to show.
+
+##### Methods
+
+###### `Clone`
+
+Returns a copy of the request.
+
+```foundation
+fn Clone(self) StartupRequest
+```
+
+###### `Files`
+
+Returns the URIs of the files to open.
+
+```foundation
+fn Files(self) List
+```
+
+#### `StartupResult`
+
+Holds what a worker task returned, which may be nothing, while the main
+thread applies it.
+
+```foundation
+struct StartupResult
+```
+
+##### Methods
+
+###### `Object`
+
+Returns the object the worker returned, if any.
+
+```foundation
+fn Object(self) Option<Object>
+```
+
+#### `StartupRunner`
+
+Runs a start-up plan: main tasks on the main thread in order of the
+milestones they gate and the longest path after them, worker tasks on
+up to MaxWorkers threads. The application loop starts it with Start and
+hands it every message whose code it owns through Handle.
+
+```foundation
+struct StartupRunner<A>
+```
+
+Fields:
+
+- `Plan StartupPlan<A>`
+
+  Holds the plan being run.
+- `Context StartupContext`
+
+  Holds what the tasks share.
+- `Running bool`
+
+  Tells whether tasks still run.
+- `Failed bool`
+
+  Tells whether an essential task failed.
+- `MaxWorkers i32`
+
+  Holds how many worker tasks may run at once.
+- `StartedUs i64`
+
+  Holds when the plan started, from the start of the process, or -1.
+- `Policies StartupPolicy`
+
+  Holds the start-up policies in force.
+
+##### Methods
+
+###### `Cancel`
+
+Cancels start-up: tasks not started are cancelled, running workers
+see their token cancelled.
+
+```foundation
+fn Cancel<A>(&self) void
+```
+
+###### `Code`
+
+Returns the code of the messages the runner owns: this one and the
+next.
+
+```foundation
+fn Code<A>(self) u64
+```
+
+###### `DisabledFeatures`
+
+Returns the features dropped so far.
+
+```foundation
+fn DisabledFeatures<A>(self) List
+```
+
+###### `Handle`
+
+Handles a message the runner owns. Returns false for other codes.
+
+```foundation
+fn Handle<A>(&self, &state A, code u64) bool
+```
+
+###### `HasReached`
+
+Tells whether a milestone was reached.
+
+```foundation
+fn HasReached<A>(self, milestone StartupMilestone) bool
+```
+
+###### `LongestSliceUs`
+
+Returns the longest time a main slice took, in microseconds.
+
+```foundation
+fn LongestSliceUs<A>(self) i64
+```
+
+###### `Owns`
+
+Tells whether a message belongs to the runner.
+
+```foundation
+fn Owns<A>(self, code u64) bool
+```
+
+###### `Predict`
+
+Tells the runner how long a task took on earlier start-ups, so the
+longest path is scheduled first.
+
+```foundation
+fn Predict<A>(&self, id String, durationUs i64) void
+```
+
+###### `ReachedAt`
+
+Returns when a milestone was reached, or -1.
+
+```foundation
+fn ReachedAt<A>(self, milestone StartupMilestone) i64
+```
+
+###### `Start`
+
+Checks the plan and starts it. Service requests do not need
+milestones.
+
+```foundation
+fn Start<A>(&self, &state A) Result<void, String>
+```
+
+###### `TakeEvents`
+
+Takes the events since the last call.
+
+```foundation
+fn TakeEvents<A>(&self) Vec<StartupEvent>
+```
+
+#### `StartupStep`
+
+Holds a task together with the work it does, ready for Plan.Add.
+
+```foundation
+struct StartupStep<A>
+```
+
+##### Methods
+
+###### `Budget`
+
+Sets how long a main slice may take, in milliseconds.
+
+```foundation
+fn Budget<A>(&self, milliseconds u32) void
+```
+
+###### `Cache`
+
+Sets the key a cached result is stored under.
+
+```foundation
+fn Cache<A>(&self, key String) void
+```
+
+###### `DependsOn`
+
+Makes the task wait for another one.
+
+```foundation
+fn DependsOn<A>(&self, other String) void
+```
+
+###### `HeavyIo`
+
+Marks the task as one that mostly waits on storage.
+
+```foundation
+fn HeavyIo<A>(&self) void
+```
+
+###### `Memory`
+
+Sets the memory the task expects to use, in bytes.
+
+```foundation
+fn Memory<A>(&self, size u64) void
+```
+
+###### `Reaches`
+
+Makes a milestone wait for the task.
+
+```foundation
+fn Reaches<A>(&self, milestone StartupMilestone) void
+```
+
+###### `Recoverable`
+
+Lets start-up go on without the task, dropping a feature when it
+fails. An empty feature drops nothing.
+
+```foundation
+fn Recoverable<A>(&self, feature String) void
+```
+
+###### `Uncancellable`
+
+Keeps the task running when start-up is cancelled.
+
+```foundation
+fn Uncancellable<A>(&self) void
+```
+
+#### `StartupTask`
+
+Describes one start-up task: what it waits for, which milestones it
+gates, and how it may fail. Build it with MainTask, StepsTask,
+WorkerTask or CachedTask and add it to a plan.
+
+```foundation
+struct StartupTask
+```
+
+Implements: `Cloner<StartupTask>`.
+
+Fields:
+
+- `Id String`
+
+  Names the task inside its plan.
+- `Category StartupCategory`
+
+  Says what part of start-up the task belongs to.
+- `Placement StartupPlacement`
+
+  Says where the task runs.
+- `Failure StartupFailure`
+
+  Says what a failure does to start-up.
+- `Cancellable bool`
+
+  Tells whether cancelling start-up cancels the task.
+- `BudgetMs u32`
+
+  Holds the time a main slice may take, in milliseconds; 0 is none.
+- `CacheKey String`
+
+  Holds the key a cached task stores its result under.
+- `IoHeavy bool`
+
+  Tells whether the task mostly waits on storage.
+- `MemoryHint u64`
+
+  Holds the memory the task expects to use, in bytes.
+- `Feature String`
+
+  Names the feature that goes away when the task fails or is skipped.
+- `State StartupTaskState`
+
+  Says where the task stands.
+- `StartedUs i64`
+
+  Holds when the task started, from the start of the process, or -1.
+- `FinishedUs i64`
+
+  Holds when the task finished, from the start of the process, or -1.
+- `OverrunUs i64`
+
+  Holds how far the task went past its budget.
+- `Error String`
+
+  Holds the message of the error the task failed with.
+- `HasError bool`
+
+  Tells whether the task failed.
+- `Cached bool`
+
+  Tells whether a cached task reused a result another app computed.
+- `Lingering bool`
+
+  Tells whether the task kept running after start-up was cancelled.
+
+##### Methods
+
+###### `Clone`
+
+Returns a copy of the task.
+
+```foundation
+fn Clone(self) StartupTask
+```
+
+###### `Dependencies`
+
+Returns the ids of the tasks this one waits for.
+
+```foundation
+fn Dependencies(self) List
+```
+
+###### `DurationUs`
+
+Returns how long the task ran, in microseconds.
+
+```foundation
+fn DurationUs(self) i64
+```
+
+###### `Finished`
+
+Tells whether the task will not run any more.
+
+```foundation
+fn Finished(self) bool
+```
+
+###### `HasMilestones`
+
+Tells whether the task gates any milestone.
+
+```foundation
+fn HasMilestones(self) bool
+```
+
+###### `ReachesMilestone`
+
+Tells whether the task gates a milestone.
+
+```foundation
+fn ReachesMilestone(self, milestone StartupMilestone) bool
+```
+
+#### `StatusPage`
+
+Holds a status page: an icon, a title, a description and a child area.
+
+```foundation
+struct StatusPage
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the page.
+
+##### Methods
+
+###### `Add`
+
+Adds a widget below the description.
+
+```foundation
+fn Add(self, widget IsWidget) void
+```
+
+###### `SetCompact`
+
+Makes the page fit a small panel: tighter spacing and a smaller
+title.
+
+```foundation
+fn SetCompact(self, compact bool) void
+```
+
+#### `Switcher`
+
+Holds a row of options with a springing pill under the current one;
+it can follow the pages of a stack.
+
+```foundation
+struct Switcher
+```
+
+Fields:
+
+- `Root Widget`
+
+  Holds the widget to place.
+
+##### Methods
+
+###### `Active`
+
+Returns the current option, or an empty text.
+
+```foundation
+fn Active(self) String
+```
+
+###### `AddOption`
+
+Adds an option.
+
+```foundation
+fn AddOption(self, name String, label String) void
+```
+
+###### `IsOptionVisible`
+
+Tells whether an option exists and shows.
+
+```foundation
+fn IsOptionVisible(self, name String) bool
+```
+
+###### `OnSelected`
+
+Runs a handler with the name of an option the user picks when no
+stack drives the switcher.
+
+```foundation
+fn OnSelected(self, $handler fn(String) void) void
+```
+
+###### `RemoveOption`
+
+Removes an option.
+
+```foundation
+fn RemoveOption(self, name String) void
+```
+
+###### `SetActive`
+
+Makes an option current.
+
+```foundation
+fn SetActive(self, name String) void
+```
+
+###### `SetOptionLabel`
+
+Changes the label of an option.
+
+```foundation
+fn SetOptionLabel(self, name String, label String) void
+```
+
+###### `SetOptionVisible`
+
+Shows or hides an option; hiding the current one moves to the
+next visible option.
+
+```foundation
+fn SetOptionVisible(self, name String, visible bool) void
+```
+
+###### `SetStack`
+
+Follows the pages of a stack: one option per page, named and
+titled after it.
+
+```foundation
+fn SetStack(self, stack Stack) void
+```
+
+#### `TerminalTheme`
+
+Describes the colours of a terminal: background, text and the sixteen
+palette entries, each as a #rrggbb string.
+
+```foundation
+struct TerminalTheme
+```
+
+Fields:
+
+- `Id String`
+
+  Identifies the theme in settings, such as "nord".
+- `Name String`
+
+  Names the theme for people.
+- `Background String`
+
+  Holds the background colour.
+- `Foreground String`
+
+  Holds the text colour.
+- `Palette List`
+
+  Holds the sixteen palette colours in order.
+
+##### Methods
+
+###### `PaletteValue`
+
+Returns a palette entry as a 0xRRGGBB number.
+
+```foundation
+fn PaletteValue(self, index i32) u32
+```
+
+#### `ThemeModeWatch`
+
+Holds a theme mode handler; dropping it removes the handler.
+
+```foundation
+struct ThemeModeWatch
+```
+
+#### `ThemeWatch`
+
+Keeps the Singularity look in step with the system until it is dropped.
+
+```foundation
+struct ThemeWatch
+```
+
+##### Methods
+
+###### `Accent`
+
+Returns the accent colour in use as #rrggbb.
+
+```foundation
+fn Accent(self) String
+```
+
+###### `AppDark`
+
+Tells whether applications look dark, after any forced scheme.
+
+```foundation
+fn AppDark(self) bool
+```
+
+###### `FollowScheme`
+
+Lets applications follow the system scheme again.
+
+```foundation
+fn FollowScheme(self) void
+```
+
+###### `ForceAccent`
+
+Uses a #rrggbb accent colour whatever the system says.
+
+```foundation
+fn ForceAccent(self, hex String) void
+```
+
+###### `ForceScheme`
+
+Makes applications dark or light whatever the system says.
+
+```foundation
+fn ForceScheme(self, dark bool) void
+```
+
+###### `NotifyChanges`
+
+Posts code whenever the look changes; zero stops it. The code must
+fit in 32 bits.
+
+```foundation
+fn NotifyChanges(self, code u64) void
+```
+
+#### `TileTree`
+
+Splits an area among tiles, as a binary tree of side by side and
+stacked splits. A tree is a value: changing it returns nothing and
+edits it in place.
+
+```foundation
+struct TileTree
+```
+
+##### Methods
+
+###### `Add`
+
+Adds a tile after the last one, alternating side by side and
+stacked splits.
+
+```foundation
+fn Add(&self, id String) void
+```
+
+###### `Contains`
+
+Tells whether a tile is in the tree.
+
+```foundation
+fn Contains(self, id String) bool
+```
+
+###### `Count`
+
+Counts the tiles of the subtree that starts at a node.
+
+```foundation
+fn Count(self, node i32) i32
+```
+
+###### `Find`
+
+Finds the node of a tile, or -1.
+
+```foundation
+fn Find(self, id String) i32
+```
+
+###### `First`
+
+Returns the first child of a split node.
+
+```foundation
+fn First(self, node i32) i32
+```
+
+###### `Horizontal`
+
+Tells whether a split node is side by side.
+
+```foundation
+fn Horizontal(self, node i32) bool
+```
+
+###### `IsEmpty`
+
+Tells whether the tree has no tile.
+
+```foundation
+fn IsEmpty(self) bool
+```
+
+###### `IsTile`
+
+Tells whether a node is a tile.
+
+```foundation
+fn IsTile(self, node i32) bool
+```
+
+###### `Len`
+
+Counts the tiles.
+
+```foundation
+fn Len(self) i32
+```
+
+###### `Move`
+
+Moves a tile beside another one.
+
+```foundation
+fn Move(&self, id String, target String, zone TileZone) bool
+```
+
+###### `Nodes`
+
+Returns the node list, for saving the tree.
+
+```foundation
+fn Nodes(self) List
+```
+
+###### `Ratio`
+
+Returns the share of the first child of a split node.
+
+```foundation
+fn Ratio(self, node i32) f64
+```
+
+###### `Remove`
+
+Takes a tile out; its sibling takes the place of their split.
+
+```foundation
+fn Remove(&self, id String) bool
+```
+
+###### `Second`
+
+Returns the second child of a split node.
+
+```foundation
+fn Second(self, node i32) i32
+```
+
+###### `SetRatio`
+
+Changes the share of the first child of a split node.
+
+```foundation
+fn SetRatio(&self, node i32, ratio f64) void
+```
+
+###### `Span`
+
+Counts the nodes of the subtree that starts at a node.
+
+```foundation
+fn Span(self, node i32) i32
+```
+
+###### `Split`
+
+Puts a tile beside another one; without that one, the whole tree
+is split. Returns false for the centre or a tile already present.
+
+```foundation
+fn Split(&self, target String, id String, zone TileZone) bool
+```
+
+###### `Swap`
+
+Swaps the places of two tiles.
+
+```foundation
+fn Swap(&self, first String, second String) bool
+```
+
+###### `Tile`
+
+Returns the id of a tile node.
+
+```foundation
+fn Tile(self, node i32) String
+```
+
+###### `Tiles`
+
+Lists the tile ids in order.
+
+```foundation
+fn Tiles(self) List
+```
+
+#### `Toast`
+
+Says one thing that just happened, with an optional action.
+
+```foundation
+struct Toast
+```
+
+Implements: `Cloner<Toast>`.
+
+Fields:
+
+- `Title String`
+
+  The message.
+- `Action String`
+
+  The label of the action button, or empty for none.
+- `ActionCode u64`
+
+  The code posted when the action is pressed.
+- `Seconds u32`
+
+  How many seconds the toast stays up.
+
+##### Methods
+
+###### `Clone`
+
+Returns an independent copy.
+
+```foundation
+fn Clone(self) Toast
+```
+
+#### `ToastBar`
+
+Shows toasts one at a time at the bottom of a window.
+
+Put Root over the content with an overlay. The application passes the
+bar every message whose code is between the base code and the base code
+plus ToastCodeCount.
+
+```foundation
+struct ToastBar
+```
+
+Fields:
+
+- `Root Box`
+
+  The bar to place over the content.
+
+##### Methods
+
+###### `Dismiss`
+
+Hides the toast on screen and shows the next one.
+
+```foundation
+fn Dismiss(&self) void
+```
+
+###### `Handle`
+
+Handles a message for the bar; reports whether it belonged here.
+
+```foundation
+fn Handle(&self, code u64) bool
+```
+
+###### `Show`
+
+Shows a toast, after the ones already waiting.
+
+```foundation
+fn Show(&self, $toast Toast) void
+```
+
+#### `ToggleAction`
+
+Holds an action with an on or off state, such as fullscreen.
+
+```foundation
+struct ToggleAction
+```
+
+Fields:
+
+- `Native SimpleAction`
+
+  Holds the native action.
+
+##### Methods
+
+###### `SetState`
+
+Changes the state shown by menus.
+
+```foundation
+fn SetState(self, active bool) void
+```
+
+#### `TvTextKeys`
+
+Lets a remote control type into text fields of a TV window through
+the on-screen keyboard service.
+
+```foundation
+struct TvTextKeys
+```
+
+##### Methods
+
+###### `Key`
+
+Handles a key press in a window: while the keyboard is open the
+arrows, OK and Back drive it; otherwise OK on an untyped text field
+opens it. Tells whether the key was used.
+
+```foundation
+fn Key(self, window IsWindow, keyval u32) bool
+```
+
+###### `Release`
+
+Closes the link to the keyboard and forgets the field.
+
+```foundation
+fn Release(self) void
+```
+
+#### `Variant`
+
+Holds one GVariant value.
+
+```foundation
+struct Variant
+```
+
+##### Methods
+
+###### `At`
+
+Returns a child of a container.
+
+```foundation
+fn At(self, index i32) Variant
+```
+
+###### `Bool`
+
+Returns a boolean value.
+
+```foundation
+fn Bool(self) bool
+```
+
+###### `Copy`
+
+Returns another reference to the same value.
+
+```foundation
+fn Copy(self) Variant
+```
+
+###### `Double`
+
+Returns a floating point value.
+
+```foundation
+fn Double(self) f64
+```
+
+###### `Equal`
+
+Tells whether two values have the same type and content.
+
+```foundation
+fn Equal(self, other Variant) bool
+```
+
+###### `Int32`
+
+Returns a 32-bit integer value.
+
+```foundation
+fn Int32(self) i32
+```
+
+###### `Int64`
+
+Returns a 64-bit integer value.
+
+```foundation
+fn Int64(self) i64
+```
+
+###### `Is`
+
+Tells whether the value has a type string.
+
+```foundation
+fn Is(self, kind String) bool
+```
+
+###### `Len`
+
+Counts the children of a container.
+
+```foundation
+fn Len(self) i32
+```
+
+###### `Lookup`
+
+Looks up an entry of an "a{sv}" dictionary and unboxes it.
+
+```foundation
+fn Lookup(self, key String) Option<Variant>
+```
+
+###### `LookupBool`
+
+Returns the boolean of a dictionary entry, or a fallback.
+
+```foundation
+fn LookupBool(self, key String, fallback bool) bool
+```
+
+###### `LookupText`
+
+Returns the text of a dictionary entry, or a fallback.
+
+```foundation
+fn LookupText(self, key String, fallback String) String
+```
+
+###### `Pointer`
+
+Returns the native value for a call that does not take it.
+
+SAFETY: the pointer is valid only while this value is alive.
+
+```foundation
+fn Pointer(self) *void
+```
+
+###### `Print`
+
+Returns the value in the GVariant text format.
+
+```foundation
+fn Print(self) String
+```
+
+###### `PrintPlain`
+
+Returns the value in the GVariant text format without type
+annotations.
+
+```foundation
+fn PrintPlain(self) String
+```
+
+###### `Strings`
+
+Returns the strings of an "as" value.
+
+```foundation
+fn Strings(self) List
+```
+
+###### `Text`
+
+Returns the text of a string or object path value.
+
+```foundation
+fn Text(self) String
+```
+
+###### `TypeString`
+
+Returns the type string, such as "(ss)".
+
+```foundation
+fn TypeString(self) String
+```
+
+###### `Uint32`
+
+Returns an unsigned 32-bit value.
+
+```foundation
+fn Uint32(self) u32
+```
+
+###### `Uint64`
+
+Returns an unsigned 64-bit value.
+
+```foundation
+fn Uint64(self) u64
+```
+
+###### `Unboxed`
+
+Returns the value boxed in a variant value.
+
+```foundation
+fn Unboxed(self) Variant
+```
+
+#### `VariantBuilder`
+
+Builds a container value item by item.
+
+```foundation
+struct VariantBuilder
+```
+
+##### Methods
+
+###### `Add`
+
+Adds an item.
+
+```foundation
+fn Add(&self, value Variant) void
+```
+
+###### `AddEntry`
+
+Adds a dictionary entry with a boxed value to an "a{sv}" builder.
+
+```foundation
+fn AddEntry(&self, key String, value Variant) void
+```
+
+###### `End`
+
+Finishes the container.
+
+```foundation
+fn End(&self) Variant
+```
+
+#### `VelocityTracker`
+
+Estimates a velocity from recent samples of a value, such as a finger
+position, with a least-squares fit over the last 100 ms.
+
+```foundation
+struct VelocityTracker
+```
+
+##### Methods
+
+###### `Add`
+
+Adds a sample taken at a time in microseconds.
+
+```foundation
+fn Add(&self, time i64, value f64) void
+```
+
+###### `Reset`
+
+Forgets every sample.
+
+```foundation
+fn Reset(&self) void
+```
+
+###### `Velocity`
+
+Returns the estimated velocity in units per second.
+
+```foundation
+fn Velocity(self) f64
+```
+
+#### `WelcomePage`
+
+Holds a welcome page: the app icon, a title and a list of actions.
+
+```foundation
+struct WelcomePage
+```
+
+Fields:
+
+- `Root Box`
+
+  Holds the page.
+
+##### Methods
+
+###### `AddAction`
+
+Adds an action with an icon, a title and a short description.
+
+```foundation
+fn AddAction(self, icon String, title String, description String, $handler fn() void) void
+```
+
+### Enums
+
+#### `AnimationState`
+
+Tells where an animation is in its life.
+
+```foundation
+enum AnimationState
+```
+
+Variants:
+
+- `Idle`
+
+  Has not started yet.
+- `Paused`
+
+  Is suspended; Play resumes it.
+- `Playing`
+
+  Is running.
+- `Finished`
+
+  Has reached its final value.
+
+#### `BackgroundEffectMode`
+
+Picks what the compositor draws behind translucent surfaces.
+
+```foundation
+enum BackgroundEffectMode
+```
+
+Variants:
+
+- `Disabled`
+
+  Draws nothing behind the surface.
+- `Glass`
+
+  Draws frosted glass.
+- `Blur`
+
+  Draws a plain blur.
+- `Liquid`
+
+  Draws refracting glass.
+
+#### `ColorMode`
+
+Names how the desktop picks light and dark.
+
+```foundation
+enum ColorMode
+```
+
+Variants:
+
+- `Dual`
+
+  Light apps on a dark shell.
+- `Light`
+
+  Light everywhere.
+- `Dark`
+
+  Dark everywhere.
+
+#### `Curve`
+
+Names the shared easing curves.
+
+```foundation
+enum Curve
+```
+
+Variants:
+
+- `Linear`
+
+  Moves at a constant speed.
+- `Standard`
+
+  Eases out, the default for most changes.
+- `Enter`
+
+  Decelerates, for things that arrive.
+- `Exit`
+
+  Accelerates, for things that leave.
+- `Emphasized`
+
+  Overshoots softly, for emphasis.
+
+#### `Duration`
+
+Names the shared motion durations.
+
+```foundation
+enum Duration
+```
+
+Variants:
+
+- `Instant`
+
+  Takes no time.
+- `Micro`
+
+  Takes 90 ms, for presses and toggles.
+- `Small`
+
+  Takes 140 ms, for small state changes.
+- `Medium`
+
+  Takes 220 ms, the default.
+- `Large`
+
+  Takes 320 ms, for larger surfaces.
+- `Page`
+
+  Takes 380 ms, for page changes.
+- `Scene`
+
+  Takes 600 ms, for whole-scene changes.
+
+#### `Easing`
+
+Names the easing of a timed animation.
+
+```foundation
+enum Easing
+```
+
+Variants:
+
+- `Linear`
+
+  Moves at a constant speed.
+- `EaseInQuad`
+
+  Starts slowly, quadratic.
+- `EaseOutQuad`
+
+  Ends slowly, quadratic.
+- `EaseInOutQuad`
+
+  Starts and ends slowly, quadratic.
+- `EaseInCubic`
+
+  Starts slowly, cubic.
+- `EaseOutCubic`
+
+  Ends slowly, cubic.
+- `EaseInOutCubic`
+
+  Starts and ends slowly, cubic.
+- `CubicBezier`
+
+  Follows the bezier set with SetBezier.
+
+#### `FoldPosture`
+
+Names how a foldable or convertible device is held.
+
+```foundation
+enum FoldPosture
+```
+
+Variants:
+
+- `Unfoldable`
+
+  The device does not fold.
+- `Closed`
+
+  The device is shut.
+- `HalfOpen`
+
+  The device is partly open, like a book being read.
+- `Flat`
+
+  The device is open flat.
+- `Tent`
+
+  The device stands on its two halves.
+- `FoldedBack`
+
+  The device is folded back on itself.
+
+#### `FormFactorKind`
+
+Names the kind of device a screen belongs to.
+
+```foundation
+enum FormFactorKind
+```
+
+Variants:
+
+- `Desktop`
+
+  A desktop or laptop screen.
+- `Tablet`
+
+  A tablet.
+- `Phone`
+
+  A phone.
+- `Tv`
+
+  A television.
+- `Watch`
+
+  A watch.
+- `Car`
+
+  A car dashboard.
+- `Home`
+
+  A home hub.
+
+#### `GlassMaterial`
+
+Names how a glass surface looks.
+
+```foundation
+enum GlassMaterial
+```
+
+Variants:
+
+- `Lens`
+
+  Bends what is behind it without blur, for small moving parts.
+- `Frosted`
+
+  Blurs what is behind it, for panels.
+
+#### `GroupMode`
+
+Tells how a group plays its children.
+
+```foundation
+enum GroupMode
+```
+
+Variants:
+
+- `Parallel`
+
+  Plays every child at once and finishes with the last one.
+- `Sequence`
+
+  Plays the children one after the other.
+
+#### `IntentFailure`
+
+Says why an intent failed; the system agent reads the kind.
+
+```foundation
+enum IntentFailure
+```
+
+Variants:
+
+- `Failed`
+
+  Something went wrong.
+- `NotFound`
+
+  The thing asked for does not exist.
+- `InvalidArgument`
+
+  An argument is missing or wrong.
+- `PermissionDenied`
+
+  The intent needs the confirmed variant.
+- `Busy`
+
+  The thing is busy right now.
+
+#### `IntentRisk`
+
+Says how much an intent can change.
+
+```foundation
+enum IntentRisk
+```
+
+Variants:
+
+- `Read`
+
+  Only reads.
+- `Undoable`
+
+  Changes something the person can undo.
+- `Irreversible`
+
+  Changes something for good; the person confirms it first.
+
+#### `MigrationFailure`
+
+Says why an app state could not move.
+
+```foundation
+enum MigrationFailure
+```
+
+Variants:
+
+- `Unsupported`
+
+  The app cannot move or receive state.
+- `Invalid`
+
+  The state is not one this app can read.
+- `Failed`
+
+  Moving failed.
+
+#### `Preset`
+
+Names the entrance and exit presets of Reveal and Conceal.
+
+```foundation
+enum Preset
+```
+
+Variants:
+
+- `Fade`
+
+  Fades only.
+- `FadeSlide`
+
+  Fades and slides up.
+- `ScaleFade`
+
+  Fades and grows.
+
+#### `Qos`
+
+Says how urgent background work is. Interactive and user work always
+start before utility work, and background work runs at idle CPU and
+I/O priority.
+
+```foundation
+enum Qos
+```
+
+Variants:
+
+- `Interactive`
+
+  Work the person is waiting on right now, such as a first frame.
+- `User`
+
+  Work that follows from something the person did.
+- `Utility`
+
+  Work that may take a while, such as indexing.
+- `Background`
+
+  Work nobody waits on, such as cache cleanup.
+
+#### `ReducedMode`
+
+Tells how an animation behaves while Reduced Motion is on.
+
+```foundation
+enum ReducedMode
+```
+
+Variants:
+
+- `Jump`
+
+  Skips straight to the final value.
+- `Shorten`
+
+  Plays a short linear change instead.
+- `Full`
+
+  Ignores Reduced Motion; only for motion the user drives directly.
+
+#### `Spring`
+
+Names the shared springs.
+
+```foundation
+enum Spring
+```
+
+Variants:
+
+- `Gentle`
+
+  Settles slowly without bouncing.
+- `Snappy`
+
+  Settles quickly, the default.
+- `Bouncy`
+
+  Bounces before settling.
+
+#### `StartupCategory`
+
+Says what part of start-up a task belongs to.
+
+```foundation
+enum StartupCategory
+```
+
+Variants:
+
+- `Prepare`
+
+  Work that must finish before anything shows.
+- `Shell`
+
+  Work that builds the window shell.
+- `Content`
+
+  Work that fills the window with content.
+- `Deferred`
+
+  Work that can wait until the window is in use.
+
+#### `StartupEvent`
+
+Says what happened while start-up ran, in the order it happened.
+
+```foundation
+enum StartupEvent
+```
+
+Variants:
+
+- `MilestoneReached(StartupMilestoneAt)`
+
+  A milestone was reached, at a time from the start of the process.
+- `TaskFinished(i32)`
+
+  The task at a position finished, failed or was skipped.
+- `EssentialFailure(i32)`
+
+  The essential task at a position failed.
+- `Settled`
+
+  Every task finished.
+
+#### `StartupFailure`
+
+Says what a failed task does to start-up.
+
+```foundation
+enum StartupFailure
+```
+
+Variants:
+
+- `Essential`
+
+  Start-up fails and the app shows the error.
+- `Recoverable`
+
+  Start-up goes on without the feature of the task.
+
+#### `StartupMilestone`
+
+Names a point of start-up that tasks reach together.
+
+```foundation
+enum StartupMilestone
+```
+
+Variants:
+
+- `ShellReady`
+
+  The window shell shows.
+- `ContentReady`
+
+  The window shows its content.
+- `Interactive`
+
+  The window answers input.
+- `Settled`
+
+  Every task finished.
+
+#### `StartupPlacement`
+
+Says where a task runs.
+
+```foundation
+enum StartupPlacement
+```
+
+Variants:
+
+- `Main`
+
+  On the main thread, where it may touch widgets.
+- `Worker`
+
+  On a worker thread, returning what the main thread applies.
+
+#### `StartupPlanKind`
+
+Says how a plan was made.
+
+```foundation
+enum StartupPlanKind
+```
+
+Variants:
+
+- `Structured`
+
+  The app declares its start-up as tasks.
+- `LegacyWrapped`
+
+  The app activates in one step, wrapped as a single task.
+
+#### `StartupRequestKind`
+
+Says what started the app.
+
+```foundation
+enum StartupRequestKind
+```
+
+Variants:
+
+- `Activate`
+
+  The app was launched without files.
+- `Open`
+
+  The app was asked to open files.
+- `Service`
+
+  Another program woke the app for a service, without a window.
+
+#### `StartupTaskState`
+
+Says where a task stands.
+
+```foundation
+enum StartupTaskState
+```
+
+Variants:
+
+- `Waiting`
+
+  The task waits for its dependencies.
+- `Running`
+
+  The task runs.
+- `Done`
+
+  The task finished.
+- `Failed`
+
+  The task failed.
+- `Skipped`
+
+  The task did not run because a dependency or its feature is gone.
+- `Cancelled`
+
+  Start-up was cancelled before the task finished.
+
+#### `TileZone`
+
+Names where a tile goes relative to another one.
+
+```foundation
+enum TileZone
+```
+
+Variants:
+
+- `Left`
+
+  Places the tile on the left.
+- `Right`
+
+  Places the tile on the right.
+- `Top`
+
+  Places the tile above.
+- `Bottom`
+
+  Places the tile below.
+- `Center`
+
+  Stacks the tile on the other one.
+
+### Contracts
+
+#### `Animatable`
+
+Reads and writes numbers an animation can drive, such as a property of
+an object or a transform of a MotionBin.
+
+```foundation
+contract Animatable
+```
+
+Methods:
+
+##### `AnimatedObject`
+
+Returns the object the animation of a property is remembered on.
+
+```foundation
+fn AnimatedObject(self) *void
+```
+
+##### `ClockWidget`
+
+Returns the widget whose frame clock drives the animation, or null.
+
+```foundation
+fn ClockWidget(self) *void
+```
+
+##### `ReadNumber`
+
+Reads a property as a number.
+
+```foundation
+fn ReadNumber(self, property String) f64
+```
+
+##### `WriteNumber`
+
+Writes a property from a number.
+
+```foundation
+fn WriteNumber(self, property String, value f64) void
+```
+
+#### `Migratable`
+
+Is implemented by the state of an app whose windows can move to
+another device. WindowKind names what each window is, or returns ""
+for a window that stays behind; RebuildWindow builds a window of a
+kind from what SaveWindow kept, without presenting it.
+
+```foundation
+contract Migratable<A>
+```
+
+Methods:
+
+##### `MigrationFiles`
+
+Lists the files the app has open, as portable paths.
+
+```foundation
+fn MigrationFiles(&self) List
+```
+
+##### `MovedAway`
+
+Runs once the app moved to another device and let go of its
+windows; an app with nothing left to show ends here.
+
+```foundation
+fn MovedAway(&self) void
+```
+
+##### `PrepareMove`
+
+Gets ready to move, or says why the app cannot move now.
+
+```foundation
+fn PrepareMove(&self) Result<void, MigrationError>
+```
+
+##### `RebuildWindow`
+
+Builds a window of a kind from saved data, or nothing.
+
+```foundation
+fn RebuildWindow(&self, kind String, data Variant) Option<Window>
+```
+
+##### `ReleaseWindow`
+
+Lets go of a window that is about to be destroyed.
+
+```foundation
+fn ReleaseWindow(&self, window Window) void
+```
+
+##### `RestoreModel`
+
+Puts back the data of the app before its windows are rebuilt.
+
+```foundation
+fn RestoreModel(&self, model Variant) Result<void, MigrationError>
+```
+
+##### `SaveModel`
+
+Returns the data of the app that lives outside its windows.
+
+```foundation
+fn SaveModel(&self) Variant
+```
+
+##### `SaveWindow`
+
+Returns what a window needs to be rebuilt on another device.
+
+```foundation
+fn SaveWindow(&self, window Window) Variant
+```
+
+##### `WaitForContent`
+
+Posts code once the app shows its content and returns true, or
+returns false when it already does.
+
+```foundation
+fn WaitForContent(&self, code u64) bool
+```
+
+##### `WaitForWindow`
+
+Posts code once a rebuilt window shows its content and returns
+true, or returns false when it already does.
+
+```foundation
+fn WaitForWindow(&self, window Window, code u64) bool
+```
+
+##### `WindowKind`
+
+Names the kind of a window, or returns "" for one that stays.
+
+```foundation
+fn WindowKind(&self, window Window) String
+```
+
+#### `StartupBootable`
+
+Is implemented by the state of an application that starts from a
+plan. BuildPlan makes the plan for the first request, HandleRequest
+receives every later request once the app is interactive, and
+ShowStartupError shows an essential failure, usually by calling
+ShowStartupErrorDialog.
+
+```foundation
+contract StartupBootable<A>
+```
+
+Methods:
+
+##### `BuildPlan`
+
+Builds the start-up plan for the first request.
+
+```foundation
+fn BuildPlan(&self, $request StartupRequest) StartupPlan<A>
+```
+
+##### `HandleRequest`
+
+Handles a request that comes once the app is interactive.
+
+```foundation
+fn HandleRequest(&self, $request StartupRequest) void
+```
+
+##### `ShowStartupError`
+
+Shows that a task the app needs failed.
+
+```foundation
+fn ShowStartupError(&self, $window Option<Window>, $entry StartupTask, $error StartupError) void
+```
+
+#### `StartupBytesWork`
+
+Makes the bytes of a cached task on a worker thread. A copy may run
+more than once when a stored result cannot be used.
+
+```foundation
+contract StartupBytesWork<W>
+```
+
+Methods:
+
+##### `Clone`
+
+Returns a separate copy of the work.
+
+```foundation
+fn Clone(self) W
+```
+
+##### `Produce`
+
+Makes the bytes, stopping early once the token is cancelled.
+
+```foundation
+fn Produce(self, token Cancellation) Result<own Bytes, StartupError>
+```
+
+### Functions
+
+#### `AcceleratorLabel`
+
+Turns an accelerator such as "<Control>q" into the label shown to
+people, such as "Ctrl+Q". Empty when it does not parse.
+
+```foundation
+fn AcceleratorLabel(accel String) String
+```
+
+#### `AccentDarkForeground`
+
+Returns the text colour that reads on a dark accent.
+
+```foundation
+fn AccentDarkForeground() String
+```
+
+#### `ActionEnabled`
+
+Tells whether an action can be activated now.
+
+```foundation
+fn ActionEnabled(command SimpleAction) bool
+```
+
+#### `ActiveAnimationCount`
+
+Returns how many animations are running.
+
+```foundation
+fn ActiveAnimationCount() u32
+```
+
+#### `AddChoiceAction`
+
+Adds an action choosing among named values to an action map such as
+an application window. Activating it with a target posts a message
+with the target, read with ItemText; the state changes only through
+SetChoice.
+
+```foundation
+fn AddChoiceAction(map IsActionMap, name String, choice String, emitter Emitter, code u64) ChoiceAction
+```
+
+#### `AddFileToNote`
+
+Attaches a file to a note and appends Markdown linking it. A {link} in
+the Markdown is replaced by the link; without one the link goes on its
+own line at the end.
+
+```foundation
+fn AddFileToNote(noteId String, newTitle String, path String, name String, markdown String, $done fn(Option<NoteRef>, String) void) void
+```
+
+#### `AddIconSearchPath`
+
+Lets the icon theme find icons in a folder laid out like hicolor.
+
+```foundation
+fn AddIconSearchPath(path String) void
+```
+
+#### `AddToNote`
+
+Appends Markdown to a note, or to a new note with a title when the id is
+empty. The handler gets the note, or nothing and the reason.
+
+```foundation
+fn AddToNote(noteId String, newTitle String, markdown String, $done fn(Option<NoteRef>, String) void) void
+```
+
+#### `AddToggleAction`
+
+Adds an action with an on or off state to an action map such as an
+application window; activating it posts a message.
+
+```foundation
+fn AddToggleAction(map IsActionMap, name String, active bool, emitter Emitter, code u64) ToggleAction
+```
+
+#### `AddWindowAction`
+
+Adds a plain command to an action map such as an application window.
+
+```foundation
+fn AddWindowAction(map IsActionMap, name String, emitter Emitter, code u64) SimpleAction
+```
+
+#### `AddWindowControls`
+
+Adds the window actions win.close and win.fullscreen; the second one
+keeps its state in step with the window.
+
+```foundation
+fn AddWindowControls(window ApplicationWindow) void
+```
+
+#### `AdvanceMotion`
+
+Moves the manual clock forward, in frames at hz or in one step when hz
+is zero.
+
+```foundation
+fn AdvanceMotion(milliseconds u32, hz u32) void
+```
+
+#### `AgentArguments`
+
+Parses the arguments of an intent; anything but an object is empty.
+
+```foundation
+fn AgentArguments(call AgentCall) own Object
+```
+
+#### `AgentBool`
+
+Takes a true or false argument.
+
+```foundation
+fn AgentBool(&arguments Object, key String) bool
+```
+
+#### `AgentCallOf`
+
+Reads a call from the system agent that came with a message.
+
+```foundation
+fn AgentCallOf(item Object) AgentCall
+```
+
+#### `AgentNumber`
+
+Takes a whole number argument clamped between low and high.
+
+```foundation
+fn AgentNumber(&arguments Object, key String, fallback i64, low i64, high i64) i64
+```
+
+#### `AgentRaw`
+
+Takes an argument as JSON text, or empty when it is missing.
+
+```foundation
+fn AgentRaw(&arguments Object, key String) String
+```
+
+#### `AgentText`
+
+Takes a text argument, or empty.
+
+```foundation
+fn AgentText(&arguments Object, key String) String
+```
+
+#### `AllocateChild`
+
+Places a child widget at a position with a size.
+
+```foundation
+fn AllocateChild(child IsWidget, x i32, y i32, width i32, height i32) void
+```
+
+#### `Angle`
+
+Returns the angle of a point from the x axis, in radians.
+
+```foundation
+fn Angle(y f64, x f64) f64
+```
+
+#### `AnimationsEnabled`
+
+Tells whether the toolkit runs animations at all.
+
+```foundation
+fn AnimationsEnabled() bool
+```
+
+#### `AppSettings`
+
+Opens the settings of an application. When the schema is not
+installed, a data/gschemas.compiled beside the executable is used, as
+in a development build.
+
+```foundation
+fn AppSettings(schema String) Option<Settings>
+```
+
+#### `ApplicationHandle`
+
+Returns another handle on an application, for state that outlives the
+value it came from.
+
+```foundation
+fn ApplicationHandle(application Application) Application
+```
+
+#### `ApplyStartupProfile`
+
+Hands the recorded times of a profile to a runner once they can be
+trusted.
+
+```foundation
+fn ApplyStartupProfile<A>(profile StartupProfile, &runner StartupRunner<A>) void
+```
+
+#### `AttachDragSource`
+
+Lets a widget be dragged within the application, carrying an id of a
+kind: a name made of letters, which only drop targets of the same kind
+take. While dragging, the widget has the class dragClass.
+
+```foundation
+fn AttachDragSource(widget IsWidget, kind String, id String, dragClass String) DragSource
+```
+
+#### `AttachDropTarget`
+
+Lets a widget take drags of one kind started by AttachDragSource.
+
+moved reports the pointer while a drag hovers, left reports that it
+went away, and dropped gets the id with the drop point and tells
+whether it was taken.
+
+```foundation
+fn AttachDropTarget(widget IsWidget, kind String, $moved fn(f64, f64) void, $left fn() void, $dropped fn(String, f64, f64) bool) DropTarget
+```
+
+#### `AttachTextDragSource`
+
+Lets a widget be dragged as text to any application. read gives the
+text when the drag starts; an empty text cancels the drag.
+
+```foundation
+fn AttachTextDragSource(widget IsWidget, $read fn() String) DragSource
+```
+
+#### `AttachWindowDrag`
+
+Lets the pointer move the window by dragging a widget.
+
+```foundation
+fn AttachWindowDrag(widget IsWidget) void
+```
+
+#### `AutoTerminalTheme`
+
+Builds the "auto" theme from a #rrggbb accent colour, light or dark.
+
+```foundation
+fn AutoTerminalTheme(accent String, dark bool) TerminalTheme
+```
+
+#### `BackgroundEffect`
+
+Names the background effect of the desktop: "disabled", "glass",
+"blur" or "liquid".
+
+```foundation
+fn BackgroundEffect() String
+```
+
+#### `BackgroundEffectModeFromToken`
+
+Reads a background effect from its settings token, Disabled when the
+token is unknown.
+
+```foundation
+fn BackgroundEffectModeFromToken(token String) BackgroundEffectMode
+```
+
+#### `BackgroundEffectToken`
+
+Returns the settings token of a background effect.
+
+```foundation
+fn BackgroundEffectToken(mode BackgroundEffectMode) String
+```
+
+#### `BalancedTileTree`
+
+Lays tiles out evenly, alternating side by side and stacked splits.
+
+```foundation
+fn BalancedTileTree(ids List, horizontal bool) TileTree
+```
+
+#### `BezierDerivative`
+
+Returns the slope of a cubic bezier easing at time t.
+
+```foundation
+fn BezierDerivative(x1 f64, y1 f64, x2 f64, y2 f64, t f64) f64
+```
+
+#### `BezierParameter`
+
+Solves the curve parameter whose x coordinate is x, for a cubic bezier
+running from (0, 0) to (1, 1) with control points x1 and x2.
+
+```foundation
+fn BezierParameter(x1 f64, x2 f64, x f64) f64
+```
+
+#### `BezierSolve`
+
+Returns the eased progress of a CSS-style cubic bezier at time t.
+
+```foundation
+fn BezierSolve(x1 f64, y1 f64, x2 f64, y2 f64, t f64) f64
+```
+
+#### `BubblePrepare`
+
+Styles a widget as a bubble of the floating bar.
+
+```foundation
+fn BubblePrepare(widget IsWidget) void
+```
+
+#### `BusCallNoAutoStart`
+
+Returns the call flag that keeps the bus from starting a missing service.
+
+```foundation
+fn BusCallNoAutoStart() u32
+```
+
+#### `BusErrorAccessDenied`
+
+Makes the error reply name for a refused call.
+
+```foundation
+fn BusErrorAccessDenied() String
+```
+
+#### `BusErrorFailed`
+
+Makes the error reply name for a failed call.
+
+```foundation
+fn BusErrorFailed() String
+```
+
+#### `BusErrorUnknownMethod`
+
+Makes the error reply name for an unknown method.
+
+```foundation
+fn BusErrorUnknownMethod() String
+```
+
+#### `CachedTask`
+
+Declares a worker task whose bytes another app may already have
+computed: with sinty-compute, the bytes stored under the id and key are
+reused, otherwise work makes them. The main thread then applies them.
+
+```foundation
+fn CachedTask<A, W transferable StartupBytesWork<W>>(id String, category StartupCategory, key String, $work W, $apply fn(&A, StartupContext, Bytes) Result<void, StartupError>) StartupStep<A>
+```
+
+#### `CallCapability`
+
+Calls a method of the app that answers an interface, starting the app
+first when it is not running. The handler gets the reply, or nothing and
+the reason.
+
+```foundation
+fn CallCapability(named String, method String, parameters Variant, $done fn(Option<Variant>, String) void) void
+```
+
+#### `CallCapabilityAndForget`
+
+Calls a method of the app that answers an interface and reports only
+failures, as warnings.
+
+```foundation
+fn CallCapabilityAndForget(named String, method String, parameters Variant) void
+```
+
+#### `CallCapabilitySync`
+
+Calls a method of the app that answers an interface and waits for the
+reply, starting the app first when it is not running.
+
+```foundation
+fn CallCapabilitySync(named String, method String, parameters Variant) Result<Variant, String>
+```
+
+#### `CallOf`
+
+Returns the D-Bus call that came with a message from ExportCalls.
+
+```foundation
+fn CallOf(item Object) Call
+```
+
+#### `CancelMotion`
+
+Stops the animation running on a property of an object.
+
+```foundation
+fn CancelMotion<T Animatable>(target T, property String) void
+```
+
+#### `CapabilityAvailable`
+
+Tells whether an installed app answers an interface.
+
+```foundation
+fn CapabilityAvailable(named String) bool
+```
+
+#### `CapabilityProvider`
+
+Finds the installed app that answers an interface. The user's
+capability files come first, then the system's in their order.
+
+```foundation
+fn CapabilityProvider(named String) Option<ContractProvider>
+```
+
+#### `Cascade`
+
+Reveals widgets one after the other with a stagger.
+
+```foundation
+fn Cascade(widgets [Widget], preset Preset, step u32, cap u32) AnimationGroup
+```
+
+#### `CeilToInt`
+
+Rounds a number up to the next integer, clamped to the i32 range.
+
+```foundation
+fn CeilToInt(value f64) i32
+```
+
+#### `ChipId`
+
+Returns the id of the chip that came with an event.
+
+```foundation
+fn ChipId(item Object) String
+```
+
+#### `ChooseOpenFile`
+
+Asks for a file to open and posts code with the chosen gio.File.
+
+Nothing is posted when the person cancels.
+
+```foundation
+fn ChooseOpenFile(window IsWindow, title String, filterName String, suffix String, emitter Emitter, code u64) void
+```
+
+#### `ChooseSaveFile`
+
+Asks where to save a file and posts code with the chosen gio.File.
+
+Nothing is posted when the person cancels.
+
+```foundation
+fn ChooseSaveFile(window IsWindow, title String, initialName String, emitter Emitter, code u64) void
+```
+
+#### `ClearBox`
+
+Removes every child of a box.
+
+```foundation
+fn ClearBox(box Box) void
+```
+
+#### `ClearThemeOverride`
+
+Drops the forced colour mode.
+
+```foundation
+fn ClearThemeOverride() void
+```
+
+#### `ClipboardHasOnlyImage`
+
+Tells whether the clipboard holds an image and no text, so that a
+paste should bring the image instead.
+
+```foundation
+fn ClipboardHasOnlyImage(widget IsWidget) bool
+```
+
+#### `ColorCss`
+
+Formats a colour for CSS as rgba(r, g, b, a).
+
+```foundation
+fn ColorCss(color Color) String
+```
+
+#### `ColorHex`
+
+Formats a colour as #rrggbb, ignoring alpha.
+
+```foundation
+fn ColorHex(color Color) String
+```
+
+#### `ColorValue`
+
+Converts a #rrggbb colour to a 0xRRGGBB number.
+
+```foundation
+fn ColorValue(hex String) u32
+```
+
+#### `CommandLineArguments`
+
+Reads the arguments of a command line forwarded by another instance.
+
+```foundation
+fn CommandLineArguments(item Object) List
+```
+
+#### `CommandLineDirectory`
+
+Reads the working directory of a forwarded command line.
+
+```foundation
+fn CommandLineDirectory(item Object) String
+```
+
+#### `ComputeAvailable`
+
+Tells whether sinty-compute is installed.
+
+```foundation
+fn ComputeAvailable() bool
+```
+
+#### `ComputeKey`
+
+Derives a cache key from a kind and the bytes that identify the input.
+
+```foundation
+fn ComputeKey(kind String, data Bytes) own Bytes
+```
+
+#### `Conceal`
+
+Fades a widget out; a motion bin around it also slides or shrinks it
+with the preset.
+
+```foundation
+fn Conceal(widget IsWidget, preset Preset, delay u32) AnimationGroup
+```
+
+#### `ContractCalendar`
+
+The interface of apps that keep a calendar.
+
+```foundation
+fn ContractCalendar() String
+```
+
+#### `ContractCollab`
+
+The interface of apps that share documents for editing together.
+
+```foundation
+fn ContractCollab() String
+```
+
+#### `ContractColors`
+
+The interface of apps that pick colours.
+
+```foundation
+fn ContractColors() String
+```
+
+#### `ContractMail`
+
+The interface of apps that send mail.
+
+```foundation
+fn ContractMail() String
+```
+
+#### `ContractMaps`
+
+The interface of apps that show places on a map.
+
+```foundation
+fn ContractMaps() String
+```
+
+#### `ContractMessages`
+
+The interface of apps that send messages.
+
+```foundation
+fn ContractMessages() String
+```
+
+#### `ContractNotes`
+
+The interface of apps that keep notes.
+
+```foundation
+fn ContractNotes() String
+```
+
+#### `ContractProviderFromFile`
+
+Reads a provider from a capability file; files that do not name a
+valid interface, bus name and object path give nothing.
+
+```foundation
+fn ContractProviderFromFile(path String) Option<ContractProvider>
+```
+
+#### `ContractSpreadsheet`
+
+The interface of apps that edit spreadsheets.
+
+```foundation
+fn ContractSpreadsheet() String
+```
+
+#### `ContractTasks`
+
+The interface of apps that keep tasks.
+
+```foundation
+fn ContractTasks() String
+```
+
+#### `ContractTranslate`
+
+The interface of apps that translate text for people.
+
+```foundation
+fn ContractTranslate() String
+```
+
+#### `ContractTranslation`
+
+The interface of services that translate text for other apps.
+
+```foundation
+fn ContractTranslation() String
+```
+
+#### `ContractWeather`
+
+The interface of apps that report the weather.
+
+```foundation
+fn ContractWeather() String
+```
+
+#### `ContrastForegroundFor`
+
+Returns white or the dark accent text colour, whichever reads better
+on a background; white wins from a ratio of 3.
+
+```foundation
+fn ContrastForegroundFor(background String) String
+```
+
+#### `ContrastRatio`
+
+Returns the WCAG contrast ratio of two colours, from 1 to 21.
+
+```foundation
+fn ContrastRatio(first Color, second Color) f64
+```
+
+#### `CopyText`
+
+Copies text to the clipboard of a widget's display.
+
+```foundation
+fn CopyText(widget IsWidget, value String) void
+```
+
+#### `Cosine`
+
+Returns the cosine of an angle in radians.
+
+```foundation
+fn Cosine(value f64) f64
+```
+
+#### `Crossfade`
+
+Fades one widget out and another in; the first is hidden at the end.
+
+```foundation
+fn Crossfade(from IsWidget, to IsWidget) AnimationGroup
+```
+
+#### `CurrentAccent`
+
+Returns the accent colour the desktop uses now.
+
+```foundation
+fn CurrentAccent() Color
+```
+
+#### `CurrentEnvironment`
+
+Lists the environment of this process as NAME=value entries.
+
+```foundation
+fn CurrentEnvironment() List
+```
+
+#### `CurrentGlassTuning`
+
+Reads the glass tuning; without the desktop schema every value is 0.5.
+
+```foundation
+fn CurrentGlassTuning() GlassTuning
+```
+
+#### `CurveCss`
+
+Returns a curve as a CSS timing function.
+
+```foundation
+fn CurveCss(curve Curve) String
+```
+
+#### `CurveCssName`
+
+Returns the CSS name of a curve, as in --motion-curve-enter.
+
+```foundation
+fn CurveCssName(curve Curve) String
+```
+
+#### `CurveEase`
+
+Returns the eased progress of a curve at a linear progress t.
+
+```foundation
+fn CurveEase(curve Curve, t f64) f64
+```
+
+#### `CurvePoints`
+
+Returns the bezier control points of a curve.
+
+```foundation
+fn CurvePoints(curve Curve) CurveControl
+```
+
+#### `CustomWidgetOf`
+
+Wraps a widget made by NewCustomWidget, such as a child found by walking
+the tree, to change its closures.
+
+```foundation
+fn CustomWidgetOf(widget IsWidget) CustomWidget
+```
+
+#### `DurationCssName`
+
+Returns the CSS name of a duration, as in --motion-duration-medium.
+
+```foundation
+fn DurationCssName(duration Duration) String
+```
+
+#### `DurationExitMs`
+
+Returns the milliseconds of a duration when something leaves.
+
+```foundation
+fn DurationExitMs(duration Duration) u32
+```
+
+#### `DurationMs`
+
+Returns the milliseconds of a duration.
+
+```foundation
+fn DurationMs(duration Duration) u32
+```
+
+#### `EmitObjectEvent`
+
+Runs the handlers added with OnObjectEvent for a key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn EmitObjectEvent(instance *void, key String) void
+```
+
+#### `EmitObjectNumber`
+
+Runs the number handlers added with OnObjectNumber for a key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn EmitObjectNumber(instance *void, key String, value f64) void
+```
+
+#### `EmitObjectText`
+
+Runs the text handlers added with OnObjectText for a key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn EmitObjectText(instance *void, key String, value String) void
+```
+
+#### `EnterScale`
+
+Returns the scale something enters from.
+
+```foundation
+fn EnterScale() f64
+```
+
+#### `ExitFactor`
+
+Returns how much shorter an exit is than an entrance.
+
+```foundation
+fn ExitFactor() f64
+```
+
+#### `ExitScale`
+
+Returns the scale something leaves to.
+
+```foundation
+fn ExitScale() f64
+```
+
+#### `Exponential`
+
+Returns e raised to a power.
+
+```foundation
+fn Exponential(value f64) f64
+```
+
+#### `ExportAppAgent`
+
+Serves the system agent at the application path. Every call reaches
+the loop as code; read it with AgentCallOf.
+
+```foundation
+fn ExportAppAgent(application Application, emitter Emitter, code u64) Result<own Export, String>
+```
+
+#### `ExportCalls`
+
+Exports an object implementing one interface of an introspection
+document. Every call reaches the application loop as code, with the
+call as the event item; read it with CallOf and reply from the loop.
+
+```foundation
+fn ExportCalls(bus Bus, path String, xml String, iface String, emitter Emitter, code u64) Result<own Export, String>
+```
+
+#### `ExportMigration`
+
+Serves dev.sinty.Migration1 at the object path of an application.
+Every call reaches the loop as code; hand it to MigrationService.
+
+```foundation
+fn ExportMigration(application Application, emitter Emitter, code u64) Result<own MigrationExport, String>
+```
+
+#### `ExportSearchProvider`
+
+Serves the desktop search at the application path plus
+"/SearchProvider". Every call reaches the loop as code; read it with
+SearchCallOf and answer with the Reply functions.
+
+```foundation
+fn ExportSearchProvider(application Application, emitter Emitter, code u64) Result<own Export, String>
+```
+
+#### `ExportStartupBoot`
+
+Exports the start-up state of an application as dev.sinty.Startup1 at
+its object path: the plan kind, the state, the report, and a Milestone
+signal for every milestone reached. The export lasts until dropped.
+
+```foundation
+fn ExportStartupBoot(app Application, bus Bus, path String) Result<own Export, String>
+```
+
+#### `FailIntent`
+
+Answers an intent with a failure the system agent shows.
+
+```foundation
+fn FailIntent(call AgentCall, failure IntentFailure, message String) void
+```
+
+#### `FailUnknownIntent`
+
+Answers an unknown intent.
+
+```foundation
+fn FailUnknownIntent(call AgentCall) void
+```
+
+#### `FileExists`
+
+Tells whether a path exists.
+
+```foundation
+fn FileExists(path String) bool
+```
+
+#### `FileStem`
+
+Returns a file name without its last extension.
+
+```foundation
+fn FileStem(name String) String
+```
+
+#### `FindData`
+
+Finds a data file below the XDG data directories.
+
+Returns an empty String when no directory has it.
+
+```foundation
+fn FindData(relative String) String
+```
+
+#### `FindThemeDirectory`
+
+Returns the folder of an installed theme that ships a Singularity
+style sheet, or an empty text.
+
+```foundation
+fn FindThemeDirectory(name String) String
+```
+
+#### `FloatOf`
+
+Converts a 64-bit integer to a float.
+
+```foundation
+fn FloatOf(value i64) f64
+```
+
+#### `FloatOfInt`
+
+Converts a 32-bit integer to a float.
+
+```foundation
+fn FloatOfInt(value i32) f64
+```
+
+#### `FloatOfUnsigned`
+
+Converts an unsigned 32-bit integer to a float.
+
+```foundation
+fn FloatOfUnsigned(value u32) f64
+```
+
+#### `FocusIsCancel`
+
+Tells whether a widget is marked as the cancel one.
+
+```foundation
+fn FocusIsCancel(widget IsWidget) bool
+```
+
+#### `FocusIsCovered`
+
+Tells whether something drawn over an overlay covers the centre of a
+widget, seen from a root widget.
+
+```foundation
+fn FocusIsCovered(widget IsWidget, root IsWidget) bool
+```
+
+#### `FocusIsPrimary`
+
+Tells whether a widget is marked primary or is a suggested action.
+
+```foundation
+fn FocusIsPrimary(widget IsWidget) bool
+```
+
+#### `FocusKey`
+
+Returns the focus key of a widget, if it has one.
+
+```foundation
+fn FocusKey(widget IsWidget) Option<String>
+```
+
+#### `FocusPathOf`
+
+Returns the child index of each step from root down to target.
+
+```foundation
+fn FocusPathOf(target IsWidget, root IsWidget) Vec<i32>
+```
+
+#### `FocusRetarget`
+
+Asks the window of a widget to move its focus to the widget with a key.
+
+```foundation
+fn FocusRetarget(widget IsWidget, key String) void
+```
+
+#### `FocusSetCancel`
+
+Marks a widget as the one that cancels its surface.
+
+```foundation
+fn FocusSetCancel(widget IsWidget, cancel bool) void
+```
+
+#### `FocusSetKey`
+
+Tags a widget with the focus key windows use to find it again; an
+empty key removes the tag.
+
+```foundation
+fn FocusSetKey(widget IsWidget, key Option<String>) void
+```
+
+#### `FocusSetPrimary`
+
+Marks a widget as the one a window focuses first.
+
+```foundation
+fn FocusSetPrimary(widget IsWidget, primary bool) void
+```
+
+#### `FoldAngleProperty`
+
+Returns the D-Bus property with the hinge angle.
+
+```foundation
+fn FoldAngleProperty() String
+```
+
+#### `FoldCatalogEnv`
+
+Returns the environment variable naming a fold catalog to use instead
+of the installed ones.
+
+```foundation
+fn FoldCatalogEnv() String
+```
+
+#### `FoldClosedBelow`
+
+Returns the hinge angle below which the device counts as closed.
+
+```foundation
+fn FoldClosedBelow() f64
+```
+
+#### `FoldDefault`
+
+Returns the shared fold tracker, loading the description on first use.
+
+```foundation
+fn FoldDefault() Fold
+```
+
+#### `FoldDescriptionForConvertible`
+
+Returns the description used for a convertible laptop without a
+catalog entry.
+
+```foundation
+fn FoldDescriptionForConvertible() FoldDescription
+```
+
+#### `FoldDescriptionPick`
+
+Picks the catalog entry for the running device from its device-tree
+compatibles, its DMI product name or its model; a single entry without
+match rules always applies.
+
+```foundation
+fn FoldDescriptionPick(catalog String, compatibles List, product String, model String) Option<FoldDescription>
+```
+
+#### `FoldFlatFrom`
+
+Returns the hinge angle from which the device counts as flat.
+
+```foundation
+fn FoldFlatFrom() f64
+```
+
+#### `FoldIsBuiltin`
+
+Tells whether a connector names a built-in panel.
+
+```foundation
+fn FoldIsBuiltin(connector String) bool
+```
+
+#### `FoldIsConvertibleChassis`
+
+Tells whether a DMI chassis type is a convertible or a detachable.
+
+```foundation
+fn FoldIsConvertibleChassis(chassisType String) bool
+```
+
+#### `FoldLoadDescription`
+
+Finds the description of the running device: from the catalog named by
+SINTY_FOLD_CATALOG, or from /etc/sinty/fold.json and the installed
+singularity/folds.json files, or from a convertible chassis type.
+
+```foundation
+fn FoldLoadDescription() Option<FoldDescription>
+```
+
+#### `FoldModelMatches`
+
+Tells whether a model name is a catalog model name, whole: Flip7 FE
+matches Flip7, Flip70 does not.
+
+```foundation
+fn FoldModelMatches(model String, wanted String) bool
+```
+
+#### `FoldMonitorHeight`
+
+Returns the height of a monitor in device pixels.
+
+```foundation
+fn FoldMonitorHeight(monitor Monitor) i32
+```
+
+#### `FoldMonitorWidth`
+
+Returns the width of a monitor in device pixels.
+
+```foundation
+fn FoldMonitorWidth(monitor Monitor) i32
+```
+
+#### `FoldPostureFor`
+
+Returns the posture for a lid state, a hinge angle in degrees, negative
+when unknown, and the tablet mode switch.
+
+```foundation
+fn FoldPostureFor(lidClosed bool, hingeAngle f64, tabletMode bool) FoldPosture
+```
+
+#### `FoldPostureId`
+
+Returns the id of a posture, such as half-open.
+
+```foundation
+fn FoldPostureId(posture FoldPosture) String
+```
+
+#### `FoldPostureIsOpen`
+
+Tells whether a posture shows the inner screen.
+
+```foundation
+fn FoldPostureIsOpen(posture FoldPosture) bool
+```
+
+#### `FoldPostureIsTablet`
+
+Tells whether a posture is used as a tablet.
+
+```foundation
+fn FoldPostureIsTablet(posture FoldPosture) bool
+```
+
+#### `FoldScreenBuiltin`
+
+Returns the connector name that stands for any built-in panel.
+
+```foundation
+fn FoldScreenBuiltin() String
+```
+
+#### `FoldTabletProperty`
+
+Returns the D-Bus property with the tablet mode switch.
+
+```foundation
+fn FoldTabletProperty() String
+```
+
+#### `FoldTentFrom`
+
+Returns the hinge angle from which the device counts as a tent.
+
+```foundation
+fn FoldTentFrom() f64
+```
+
+#### `FoldTentUntil`
+
+Returns the hinge angle from which the device counts as folded back.
+
+```foundation
+fn FoldTentUntil() f64
+```
+
+#### `FolderNames`
+
+Lists the names in a folder, in no particular order.
+
+```foundation
+fn FolderNames(path String) List
+```
+
+#### `ForgetAnimation`
+
+Stops and releases the animation kept on an object under a key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ForgetAnimation(instance *void, key String) void
+```
+
+#### `ForgetObjectData`
+
+Removes what is stored on an object under a key, running its release.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ForgetObjectData(instance *void, key String) void
+```
+
+#### `FormFactorApplyCssClass`
+
+Keeps a form-<id> class on a widget for the form factor of its
+monitor, or of a fixed monitor, until the widget is destroyed.
+
+```foundation
+fn FormFactorApplyCssClass(widget IsWidget, monitor Option<Monitor>) void
+```
+
+#### `FormFactorAt`
+
+Returns the form factor of a monitor, or of the device when none.
+
+```foundation
+fn FormFactorAt(monitor Option<Monitor>) FormFactorKind
+```
+
+#### `FormFactorAuto`
+
+Returns the preference that picks the form factor from the hardware.
+
+```foundation
+fn FormFactorAuto() String
+```
+
+#### `FormFactorClassify`
+
+Guesses the kind of a screen from its connector and size in
+millimetres.
+
+```foundation
+fn FormFactorClassify(connector String, widthMm i32, heightMm i32) FormFactorKind
+```
+
+#### `FormFactorClassifyMain`
+
+Guesses the kind of the main screen: only handheld kinds stand, the
+rest count as desktop.
+
+```foundation
+fn FormFactorClassifyMain(connector String, widthMm i32, heightMm i32) FormFactorKind
+```
+
+#### `FormFactorCurrent`
+
+Returns the form factor of the device.
+
+```foundation
+fn FormFactorCurrent() FormFactorKind
+```
+
+#### `FormFactorDefault`
+
+Returns the shared form factor tracker, reading the environment and
+the settings on first use.
+
+```foundation
+fn FormFactorDefault() FormFactor
+```
+
+#### `FormFactorDetect`
+
+Guesses the kind of a monitor from its connector and size.
+
+```foundation
+fn FormFactorDetect(monitor Monitor) FormFactorKind
+```
+
+#### `FormFactorEnv`
+
+Returns the environment variable that forces a form factor.
+
+```foundation
+fn FormFactorEnv() String
+```
+
+#### `FormFactorIsMain`
+
+Tells whether a monitor is the one holding the shell, or whether no
+monitor is known.
+
+```foundation
+fn FormFactorIsMain(monitor Monitor) bool
+```
+
+#### `FormFactorIsProjection`
+
+Tells whether an output description marks a projection.
+
+```foundation
+fn FormFactorIsProjection(description String) bool
+```
+
+#### `FormFactorIsProjectionMonitor`
+
+Tells whether a monitor is a projection.
+
+```foundation
+fn FormFactorIsProjectionMonitor(monitor Monitor) bool
+```
+
+#### `FormFactorKey`
+
+Returns the desktop settings key with the chosen form factor.
+
+```foundation
+fn FormFactorKey() String
+```
+
+#### `FormFactorKindAt`
+
+Returns a kind by its position in declaration order.
+
+```foundation
+fn FormFactorKindAt(index i32) FormFactorKind
+```
+
+#### `FormFactorKindCount`
+
+Counts the kinds.
+
+```foundation
+fn FormFactorKindCount() i32
+```
+
+#### `FormFactorKindEquals`
+
+Tells whether two kinds are the same.
+
+```foundation
+fn FormFactorKindEquals(first FormFactorKind, second FormFactorKind) bool
+```
+
+#### `FormFactorKindId`
+
+Returns the id of a kind, such as phone.
+
+```foundation
+fn FormFactorKindId(kind FormFactorKind) String
+```
+
+#### `FormFactorKindIsFullScreen`
+
+Tells whether a kind runs every window full screen.
+
+```foundation
+fn FormFactorKindIsFullScreen(kind FormFactorKind) bool
+```
+
+#### `FormFactorKindIsHandheld`
+
+Tells whether a kind is held in the hand.
+
+```foundation
+fn FormFactorKindIsHandheld(kind FormFactorKind) bool
+```
+
+#### `FormFactorKindIsTouchFirst`
+
+Tells whether a kind is used mostly by touch.
+
+```foundation
+fn FormFactorKindIsTouchFirst(kind FormFactorKind) bool
+```
+
+#### `FormFactorKindParse`
+
+Reads a kind id, ignoring case and surrounding spaces.
+
+```foundation
+fn FormFactorKindParse(id String) Option<FormFactorKind>
+```
+
+#### `FormFactorMainMonitor`
+
+Returns the monitor holding the shell: the one named in the settings,
+else the first that is not a projection.
+
+```foundation
+fn FormFactorMainMonitor() Option<Monitor>
+```
+
+#### `FormFactorMonitorOf`
+
+Returns the monitor a widget's window is on.
+
+```foundation
+fn FormFactorMonitorOf(widget IsWidget) Option<Monitor>
+```
+
+#### `FormFactorOfWidget`
+
+Returns the form factor of the monitor a widget is on.
+
+```foundation
+fn FormFactorOfWidget(widget IsWidget) FormFactorKind
+```
+
+#### `FormFactorOutputsEnv`
+
+Returns the environment variable that forces per-output form factors.
+
+```foundation
+fn FormFactorOutputsEnv() String
+```
+
+#### `FormFactorOutputsKey`
+
+Returns the desktop settings key with the per-output form factors.
+
+```foundation
+fn FormFactorOutputsKey() String
+```
+
+#### `FormFactorProjectedKind`
+
+Reads the kind a projected output asks for from its description.
+
+```foundation
+fn FormFactorProjectedKind(description String) Option<FormFactorKind>
+```
+
+#### `FormFactorProjectedMonitorKind`
+
+Reads the kind a projected monitor asks for.
+
+```foundation
+fn FormFactorProjectedMonitorKind(monitor Monitor) Option<FormFactorKind>
+```
+
+#### `FormFactorProjectionPrefix`
+
+Returns the description prefix of projected outputs.
+
+```foundation
+fn FormFactorProjectionPrefix() String
+```
+
+#### `FormFactorShellMonitorKey`
+
+Returns the desktop settings key with the monitor that holds the shell.
+
+```foundation
+fn FormFactorShellMonitorKey() String
+```
+
+#### `FrostedGlass`
+
+Returns the frosted glass for panels, tuned by the user.
+
+```foundation
+fn FrostedGlass() Glass
+```
+
+#### `GlassAccelerated`
+
+Tells whether glass under a widget is drawn by the GPU.
+
+```foundation
+fn GlassAccelerated(widget IsWidget) bool
+```
+
+#### `GlassOf`
+
+Returns the glass of a material.
+
+```foundation
+fn GlassOf(material GlassMaterial) Glass
+```
+
+#### `GlassSupported`
+
+Tells whether the running toolkit can draw native glass.
+
+```foundation
+fn GlassSupported() bool
+```
+
+#### `GlobMatch`
+
+Tells whether a name matches a shell pattern with * and ?.
+
+```foundation
+fn GlobMatch(pattern String, name String) bool
+```
+
+#### `HandlesUriScheme`
+
+Reports whether an installed application opens links of `scheme`, such
+as geo or mailto, so a menu offers only actions something can carry out.
+
+```foundation
+fn HandlesUriScheme(scheme String) bool
+```
+
+#### `HasApp`
+
+Tells whether an app with this id is installed.
+
+```foundation
+fn HasApp(appId String) bool
+```
+
+#### `IndicatorLift`
+
+Returns how many pixels the indicator grows while it moves.
+
+```foundation
+fn IndicatorLift() f64
+```
+
+#### `IndicatorMaxStretch`
+
+Returns the most the indicator stretches.
+
+```foundation
+fn IndicatorMaxStretch() f64
+```
+
+#### `IndicatorMovingClass`
+
+Returns the class a host carries while its indicator moves.
+
+```foundation
+fn IndicatorMovingClass() String
+```
+
+#### `IndicatorStretch`
+
+Returns how much the indicator stretches per pixel a second.
+
+```foundation
+fn IndicatorStretch() f64
+```
+
+#### `InstallMotionCss`
+
+Installs the motion CSS variables for the display and keeps them
+current.
+
+```foundation
+fn InstallMotionCss() void
+```
+
+#### `IsDarkBackground`
+
+Tells whether a #rrggbb background reads as dark.
+
+```foundation
+fn IsDarkBackground(hex String) bool
+```
+
+#### `IsExecutable`
+
+Tells whether a path is a program that can run.
+
+```foundation
+fn IsExecutable(path String) bool
+```
+
+#### `IsFolder`
+
+Tells whether a path is a folder.
+
+```foundation
+fn IsFolder(path String) bool
+```
+
+#### `IsSegmentedControl`
+
+Tells whether a widget is a segmented control made by NewSegmentedControl.
+
+```foundation
+fn IsSegmentedControl(widget IsWidget) bool
+```
+
+#### `ItemText`
+
+Returns the text an item from NewTextItem carries.
+
+```foundation
+fn ItemText(item Object) String
+```
+
+#### `KeepAgentCall`
+
+Keeps a call from the system agent to answer it later; resume it with
+ResumeAgentCall, exactly once.
+
+SAFETY: the pointer holds one reference that ResumeAgentCall takes over;
+it must be resumed exactly once.
+
+```foundation
+fn KeepAgentCall(call AgentCall) *void
+```
+
+#### `KeepAnimation`
+
+Keeps an animation alive on an object under a key, replacing and
+releasing the one stored before. An animation driven by the same
+widget keeps it alive too: call ForgetAnimation when it is destroyed.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn KeepAnimation(instance *void, key String, animation Animation) void
+```
+
+#### `KeptAnimation`
+
+Returns the animation kept on an object under a key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn KeptAnimation(instance *void, key String) Option<Animation>
+```
+
+#### `Launch`
+
+Opens a URI with the application that handles it.
+
+```foundation
+fn Launch(window IsWindow, uri String) void
+```
+
+#### `LensGlass`
+
+Returns the lens glass for small moving parts, tuned by the user.
+
+```foundation
+fn LensGlass() Glass
+```
+
+#### `ListSingularityThemes`
+
+Lists the installed themes that ship a Singularity style sheet, sorted
+and without the built-in Singularity theme.
+
+```foundation
+fn ListSingularityThemes() List
+```
+
+#### `LoadCss`
+
+Loads application style rules above the shared theme.
+
+```foundation
+fn LoadCss(css String) void
+```
+
+#### `LoadCssUnderTheme`
+
+Loads application style rules beneath the shared theme, so theme rules win.
+
+```foundation
+fn LoadCssUnderTheme(css String) void
+```
+
+#### `LoadStartupProfile`
+
+Loads the profile of an app for the condition of a request. Times of
+tasks the plan no longer has are dropped.
+
+```foundation
+fn LoadStartupProfile<A>(appId String, plan StartupPlan<A>, request StartupRequest) StartupProfile
+```
+
+#### `LoadStyle`
+
+Loads an application style sheet above the shared theme.
+
+```foundation
+fn LoadStyle(path String) void
+```
+
+#### `LoadTheme`
+
+Loads the shared Singularity look and keeps it in step with the system.
+
+The style sheets are built into the program; a copy below the XDG data
+directories in singularity/style overrides the built-in one. Dropping
+the returned watch stops following the system and removes the look.
+
+```foundation
+fn LoadTheme() ThemeWatch
+```
+
+#### `MainTask`
+
+Declares a task that runs once on the main thread.
+
+```foundation
+fn MainTask<A>(id String, category StartupCategory, $work fn(&A, StartupContext) Result<void, StartupError>) StartupStep<A>
+```
+
+#### `MakePrivateFolder`
+
+Makes a folder and its parents, readable only by its owner.
+
+```foundation
+fn MakePrivateFolder(path String) bool
+```
+
+#### `MarkMigrationLive`
+
+Marks a widget whose pixels change on their own, such as a clock or a
+graph: a move does not compare what it and its children show.
+
+```foundation
+fn MarkMigrationLive(widget IsWidget) void
+```
+
+#### `MeasureChild`
+
+Measures a child widget along one direction.
+
+```foundation
+fn MeasureChild(child IsWidget, orientation i32, forSize i32) Measure
+```
+
+#### `MenuSection`
+
+Builds a menu section from label and detailed command pairs.
+
+```foundation
+fn MenuSection(entries List) Menu
+```
+
+#### `MigrationAddressOf`
+
+Returns the bus name an app instance that is not unique owns to
+receive moves.
+
+```foundation
+fn MigrationAddressOf(appId String) String
+```
+
+#### `MigrationCapture`
+
+Captures the state of an app that implements Migratable: its data,
+the files it uses, and every window it can rebuild, with the state
+of their widgets and which window each one belongs to.
+
+```foundation
+fn MigrationCapture<A Migratable<A>>(app Application, &state A) Result<Variant, MigrationError>
+```
+
+#### `MigrationCompare`
+
+Compares two captured app states and lists what differs: the app
+data, the windows, and every saved widget value except on live
+widgets.
+
+```foundation
+fn MigrationCompare(before Variant, after Variant, &differences List) void
+```
+
+#### `MigrationComparedPicture`
+
+Returns the picture of a window with live widgets and overlay
+scrollbars blanked, so two pictures compare only what stays still.
+
+```foundation
+fn MigrationComparedPicture(window Window) MigrationPicture
+```
+
+#### `MigrationLocalPath`
+
+Returns where a portable path is on this device, as a path, or as the
+URI it was kept as.
+
+```foundation
+fn MigrationLocalPath(portable String) String
+```
+
+#### `MigrationMarkLive`
+
+Marks the tiles whose pixels differ between two pictures of the same
+size as live.
+
+```foundation
+fn MigrationMarkLive(first MigrationPicture, second MigrationPicture, width i32, &live Vec<bool>) void
+```
+
+#### `MigrationPathOf`
+
+Returns the path of a widget below a root, or "/" for the root.
+
+```foundation
+fn MigrationPathOf(root Widget, widget Widget) String
+```
+
+#### `MigrationPictureOf`
+
+Returns the pixels of a window as it is drawn now, four bytes each.
+
+```foundation
+fn MigrationPictureOf(window Window) MigrationPicture
+```
+
+#### `MigrationPortablePath`
+
+Returns a path that means the same file on another device: inside the
+home folder it starts with "~". A file without a path is kept as its
+URI.
+
+```foundation
+fn MigrationPortablePath(path String) String
+```
+
+#### `MigrationRelease`
+
+Lets go of every window an app can rebuild, after it moved away.
+
+```foundation
+fn MigrationRelease<A Migratable<A>>(app Application, &state A) void
+```
+
+#### `MigrationSamePicture`
+
+Tells whether two pictures are the same, except in live tiles.
+
+```foundation
+fn MigrationSamePicture(first MigrationPicture, second MigrationPicture, width i32, live Vec<bool>) bool
+```
+
+#### `MigrationSegment`
+
+Returns the step of a widget in a path: its name and its place among
+the siblings that share it, or its type and its place among the
+siblings of that type that have no name of their own.
+
+```foundation
+fn MigrationSegment(widget Widget) String
+```
+
+#### `MigrationSnapshot`
+
+Returns a picture of every window that can move, for the preview a
+device shows before it takes the app.
+
+```foundation
+fn MigrationSnapshot<A Migratable<A>>(app Application, &state A) Variant
+```
+
+#### `MigrationStateType`
+
+Returns the type of a captured app state.
+
+```foundation
+fn MigrationStateType() String
+```
+
+#### `MigrationVersion`
+
+Returns the version of the app state format.
+
+```foundation
+fn MigrationVersion() u32
+```
+
+#### `MigrationWidgetsType`
+
+Returns the type of the saved widgets of a window.
+
+```foundation
+fn MigrationWidgetsType() String
+```
+
+#### `MigrationWindowsOf`
+
+Returns the windows of an application, oldest first.
+
+```foundation
+fn MigrationWindowsOf(app Application) Vec<windowAt>
+```
+
+#### `MissingMigrationPicture`
+
+Returns the picture of a window that could not be painted.
+
+```foundation
+fn MissingMigrationPicture() MigrationPicture
+```
+
+#### `MixColor`
+
+Mixes two colours, with progress 0 giving the first and 1 the second.
+
+```foundation
+fn MixColor(from Color, to Color, progress f64) Color
+```
+
+#### `Morph`
+
+Morphs a motion bin from a rectangle into its place, or from its place
+into the rectangle when towards is set; a spring drives the arrival.
+
+```foundation
+fn Morph(bin MotionBin, rect Bounds, relative IsWidget, towards bool, spring bool) AnimationGroup
+```
+
+#### `MorphBetween`
+
+Returns the transform that draws a rectangle laid out at to where from
+is.
+
+```foundation
+fn MorphBetween(from Bounds, to Bounds) MorphTransform
+```
+
+#### `MotionBinFor`
+
+Returns the motion bin a widget is, or the one around it.
+
+```foundation
+fn MotionBinFor(widget IsWidget) Option<MotionBin>
+```
+
+#### `MotionCss`
+
+Returns the CSS variables of the motion tokens, honouring reduced
+motion and the duration scale.
+
+```foundation
+fn MotionCss() String
+```
+
+#### `MotionCssVariablesSupported`
+
+Tells whether the toolkit understands CSS variables.
+
+```foundation
+fn MotionCssVariablesSupported() bool
+```
+
+#### `MotionDurationScale`
+
+Returns the factor every duration is multiplied by.
+
+```foundation
+fn MotionDurationScale() f64
+```
+
+#### `MotionManualClock`
+
+Tells whether animations follow the manual clock.
+
+```foundation
+fn MotionManualClock() bool
+```
+
+#### `MotionManualTime`
+
+Returns the manual clock time in microseconds.
+
+```foundation
+fn MotionManualTime() f64
+```
+
+#### `MotionPaper`
+
+Tells whether the paper look is on, which turns durations to zero.
+
+```foundation
+fn MotionPaper() bool
+```
+
+#### `MotionPaused`
+
+Tells whether animations are paused on the manual clock.
+
+```foundation
+fn MotionPaused() bool
+```
+
+#### `MotionReduced`
+
+Tells whether motion should be reduced: the user asked for it, the
+paper look is on or the toolkit runs no animations.
+
+```foundation
+fn MotionReduced() bool
+```
+
+#### `MotionScale`
+
+Scales a duration by the duration scale; the paper look gives zero.
+
+```foundation
+fn MotionScale(milliseconds u32) u32
+```
+
+#### `NewAboutDialog`
+
+Creates a dialog presenting an application: icon, name, version,
+description and a Project group with the website, license and credits.
+
+```foundation
+fn NewAboutDialog(parent Option<Window>, info AboutInfo) AppDialog
+```
+
+#### `NewAboutInfo`
+
+Returns an AboutInfo with every field empty.
+
+```foundation
+fn NewAboutInfo() AboutInfo
+```
+
+#### `NewActionRow`
+
+Creates a row with a title and a subtitle, which may be empty.
+
+```foundation
+fn NewActionRow(title String, subtitle String) ActionRow
+```
+
+#### `NewActionToast`
+
+Makes a toast with a button that posts code when pressed.
+
+```foundation
+fn NewActionToast(title String, label String, code u64) Toast
+```
+
+#### `NewAnimationGroup`
+
+Creates an empty group.
+
+```foundation
+fn NewAnimationGroup(mode GroupMode) AnimationGroup
+```
+
+#### `NewAppAgent`
+
+Describes an application to the system agent, with the intents every
+app has.
+
+```foundation
+fn NewAppAgent(application Application) AppAgent
+```
+
+#### `NewAppDialog`
+
+Creates a dialog for a parent window. Escape and the close button
+destroy it.
+
+```foundation
+fn NewAppDialog(parent IsWindow, title String, width i32, modal bool) AppDialog
+```
+
+#### `NewAppWindow`
+
+Creates an application window.
+
+Closing it, by the close bubble or by the system, posts closeCode; the
+application destroys the window when it is ready.
+
+```foundation
+fn NewAppWindow(title String, width i32, height i32, emitter Emitter, closeCode u64) AppWindow
+```
+
+#### `NewAppWindowFor`
+
+Creates an application window that belongs to an application: it keeps
+the application running while open and carries "win." actions. The
+menu bar stays with the desktop, not inside the window.
+
+Closing it, by the close bubble or by the system, posts closeCode; the
+application destroys the window when it is ready.
+
+```foundation
+fn NewAppWindowFor(application Application, title String, width i32, height i32, emitter Emitter, closeCode u64) AppWindow
+```
+
+#### `NewApplication`
+
+Creates the application. Activation and command lines forwarded by
+other instances post activateCode and commandCode; the command line
+comes as the event item, read with CommandLineArguments.
+
+```foundation
+fn NewApplication(identifier String, emitter Emitter, single bool, activateCode u64, commandCode u64) Application
+```
+
+#### `NewAsync`
+
+Creates the worker threads for an application loop. Finished work is
+announced on the loop with code; see Async.Next.
+
+```foundation
+fn NewAsync<A>(emitter Emitter, code u64) Async<A>
+```
+
+#### `NewAsyncWork`
+
+Wraps a function as work for Dispatch or Run.
+
+```foundation
+fn NewAsyncWork<A>($run transferable fn(Cancellation) Option<transferable fn(&A) void>) AsyncWork<A>
+```
+
+#### `NewAvatar`
+
+Creates a round avatar showing initials on a colour picked from seed.
+
+Size is 36 or 112 pixels; other sizes use the 36 pixel lettering.
+
+```foundation
+fn NewAvatar(initials String, seed String, size i32) Label
+```
+
+#### `NewBubbleButton`
+
+Creates a bubble button showing a symbolic icon, sized and styled for
+hover controls.
+
+```foundation
+fn NewBubbleButton(icon String, tooltip String) Button
+```
+
+#### `NewBubbleSwitcher`
+
+Creates the pill row of options that switches pages.
+
+```foundation
+fn NewBubbleSwitcher() Switcher
+```
+
+#### `NewChipBar`
+
+Creates an empty chip bar whose chips can be reordered by dragging.
+
+```foundation
+fn NewChipBar(emitter Emitter, activateCode u64, closeCode u64, reorderCode u64) ChipBar
+```
+
+#### `NewCircularButton`
+
+Creates the round icon button used for secondary actions.
+
+```foundation
+fn NewCircularButton(icon String, tooltip String, size i32) IconButton
+```
+
+#### `NewClamp`
+
+Centres a child and caps its width, for reading-width columns.
+
+```foundation
+fn NewClamp(child IsWidget, maximum i32) Box
+```
+
+#### `NewCloseButton`
+
+Creates the button that closes a window or panel.
+
+```foundation
+fn NewCloseButton() IconButton
+```
+
+#### `NewContentWindow`
+
+Creates an application window with no bubble row of its own. Closing
+it by the system posts closeCode with the window as the event item;
+the application destroys it when ready.
+
+```foundation
+fn NewContentWindow(application Application, title String, width i32, height i32, emitter Emitter, closeCode u64) ContentWindow
+```
+
+#### `NewContextMenu`
+
+Creates a context menu attached to a widget. Once closed, the menu
+takes itself off the widget.
+
+```foundation
+fn NewContextMenu(parent IsWidget) ContextMenu
+```
+
+#### `NewCurveAnimation`
+
+Creates a timed animation that follows one of the Motion curves.
+
+```foundation
+fn NewCurveAnimation(from f64, to f64, milliseconds u32, curve Curve) Animation
+```
+
+#### `NewCustomAnimation`
+
+Creates an animation whose frames come from a closure that gets the
+elapsed milliseconds and returns whether to keep going.
+
+```foundation
+fn NewCustomAnimation($update fn(f64) bool) Animation
+```
+
+#### `NewCustomWidget`
+
+Creates a custom widget carrying a CSS class.
+
+```foundation
+fn NewCustomWidget(cssClass String) CustomWidget
+```
+
+#### `NewDockMenu`
+
+Creates an empty dock menu for an application id. Nothing shows until
+Publish.
+
+```foundation
+fn NewDockMenu(bus Bus, identifier String, emitter Emitter, code u64) DockMenu
+```
+
+#### `NewDrawingArea`
+
+Creates a drawing area painted by draw with its width and height.
+
+```foundation
+fn NewDrawingArea($draw fn(Canvas, i32, i32) void) Widget
+```
+
+#### `NewEdgeSheet`
+
+Creates a sheet that slides from an edge of a host, which gets the
+swipe gesture. Lay the sheet over the host, such as in an overlay.
+
+```foundation
+fn NewEdgeSheet(host IsWidget, edge PackType) EdgeSheet
+```
+
+#### `NewEdgeSwipe`
+
+Creates an edge swipe that follows touches on a host widget.
+
+```foundation
+fn NewEdgeSwipe(host IsWidget) EdgeSwipe
+```
+
+#### `NewEmptyMotionBin`
+
+Creates a motion bin with no child.
+
+```foundation
+fn NewEmptyMotionBin() MotionBin
+```
+
+#### `NewEntryRow`
+
+Creates a row that edits text, showing the title as its placeholder.
+
+```foundation
+fn NewEntryRow(title String, value String) EntryRow
+```
+
+#### `NewFloatingPanel`
+
+Creates a floating panel for an overlay. The close button takes the
+panel off and posts closeCode.
+
+```foundation
+fn NewFloatingPanel(overlay Overlay, emitter Emitter, closeCode u64) FloatingPanel
+```
+
+#### `NewFocusOrigin`
+
+Remembers a focused widget inside root.
+
+```foundation
+fn NewFocusOrigin(target IsWidget, root IsWidget) FocusOrigin
+```
+
+#### `NewFoldScreen`
+
+Creates a screen description; the sides can be given in any order.
+
+```foundation
+fn NewFoldScreen(connector String, width i32, height i32) FoldScreen
+```
+
+#### `NewGlassBin`
+
+Creates a glass bin around a child with a material.
+
+```foundation
+fn NewGlassBin(child Option<Widget>, material GlassMaterial) GlassBin
+```
+
+#### `NewGlassIndicator`
+
+Creates the indicator of a host widget whose draw handler calls Draw.
+
+```foundation
+fn NewGlassIndicator(host IsWidget) GlassIndicator
+```
+
+#### `NewHoverControls`
+
+Creates hover controls with an empty bubble row.
+
+```foundation
+fn NewHoverControls() HoverControls
+```
+
+#### `NewIconBubble`
+
+Creates an icon bubble for the floating bar.
+
+```foundation
+fn NewIconBubble(icon String, tooltip String) Button
+```
+
+#### `NewIconButton`
+
+Creates a frameless icon button; an empty tooltip sets none.
+
+```foundation
+fn NewIconButton(icon String, tooltip String, size i32) IconButton
+```
+
+#### `NewKeyframeAnimation`
+
+Creates a keyframe animation that starts at a value; add frames with
+AddFrame.
+
+```foundation
+fn NewKeyframeAnimation(milliseconds u32, start f64) Animation
+```
+
+#### `NewListPopover`
+
+Creates a list popover pointing at anchor; its add button posts
+addCode.
+
+```foundation
+fn NewListPopover(anchor IsWidget, title String, addTooltip String, emitter Emitter, addCode u64) ListPopover
+```
+
+#### `NewMenu`
+
+Creates a menu that opens below an anchor widget.
+
+```foundation
+fn NewMenu(anchor IsWidget) Menu
+```
+
+#### `NewMenuRow`
+
+Creates a menu row; an empty icon shows none.
+
+```foundation
+fn NewMenuRow(label String, icon String) MenuRow
+```
+
+#### `NewMigrationPicture`
+
+Returns a picture of the given pixels.
+
+```foundation
+fn NewMigrationPicture($pixels own Bytes) MigrationPicture
+```
+
+#### `NewMigrationService`
+
+Starts serving moves for an app. Calls reach the loop as code and the
+waits of a move as code + 1.
+
+```foundation
+fn NewMigrationService<A Migratable<A>>(application Application, emitter Emitter, code u64) MigrationService<A>
+```
+
+#### `NewMigrationWidgets`
+
+Returns an empty widget state.
+
+```foundation
+fn NewMigrationWidgets() MigrationWidgets
+```
+
+#### `NewMotionBin`
+
+Creates a motion bin around a child.
+
+```foundation
+fn NewMotionBin(child IsWidget) MotionBin
+```
+
+#### `NewNavigation`
+
+Creates the box that holds the rows of an application sidebar.
+
+```foundation
+fn NewNavigation() Box
+```
+
+#### `NewPasswordRow`
+
+Creates a row that edits a hidden password, with a button that shows
+it.
+
+```foundation
+fn NewPasswordRow(title String, value String) EntryRow
+```
+
+#### `NewPreferencesGroup`
+
+Creates a group of rows; an empty title leaves the header out.
+
+```foundation
+fn NewPreferencesGroup(title String) PreferencesGroup
+```
+
+#### `NewScaleBin`
+
+Creates a bin around a child, at factor 1.
+
+```foundation
+fn NewScaleBin(child IsWidget) ScaleBin
+```
+
+#### `NewSearchActions`
+
+Starts an empty set of secondary buttons.
+
+```foundation
+fn NewSearchActions() SearchActions
+```
+
+#### `NewSearchBubble`
+
+Creates a search bubble; an empty placeholder shows "Search…".
+
+```foundation
+fn NewSearchBubble(placeholder String) SearchBubble
+```
+
+#### `NewSearchEntry`
+
+Creates a search field that fills its row.
+
+```foundation
+fn NewSearchEntry(placeholder String) SearchEntry
+```
+
+#### `NewSearchMetas`
+
+Starts an empty answer to GetResultMetas.
+
+```foundation
+fn NewSearchMetas() SearchMetas
+```
+
+#### `NewSegmentedControl`
+
+Creates the segmented control: buttons in one track with a springing
+accent pill under the current one.
+
+```foundation
+fn NewSegmentedControl() Switcher
+```
+
+#### `NewShortcutsDialog`
+
+Creates a dialog listing the keyboard shortcuts of an application.
+Every top-level menu of the menu bar becomes a group holding the items
+that have an accelerator.
+
+```foundation
+fn NewShortcutsDialog(parent Option<Window>, application Application) AppDialog
+```
+
+#### `NewSidebarRow`
+
+Creates a sidebar navigation row with an icon and a title.
+
+```foundation
+fn NewSidebarRow(icon String, title String) SidebarRow
+```
+
+#### `NewSidebarSectionLabel`
+
+Creates an uppercase section heading for a sidebar.
+
+```foundation
+fn NewSidebarSectionLabel(title String) Box
+```
+
+#### `NewSignal`
+
+Creates a signal without a value.
+
+```foundation
+fn NewSignal() Signal
+```
+
+#### `NewSignalOf`
+
+Creates a signal that carries a value.
+
+```foundation
+fn NewSignalOf<T>() SignalOf<T>
+```
+
+#### `NewSpinRow`
+
+Creates a row with a number field between min and max.
+
+```foundation
+fn NewSpinRow(title String, subtitle String, min f64, max f64, step f64, value f64) SpinRow
+```
+
+#### `NewSpringAnimation`
+
+Creates a spring animation between two values with a Motion spring.
+While Reduced Motion is on it plays a short linear change.
+
+```foundation
+fn NewSpringAnimation(from f64, to f64, spring Spring) Animation
+```
+
+#### `NewSpringAnimationWith`
+
+Creates a spring animation with explicit physics.
+
+```foundation
+fn NewSpringAnimationWith(from f64, to f64, damping f64, stiffness f64, mass f64) Animation
+```
+
+#### `NewStartupBoot`
+
+Creates the boot of an application whose state implements
+StartupBootable. The runner posts code and code + 1, which the loop
+hands to Handle.
+
+```foundation
+fn NewStartupBoot<A StartupBootable<A>>(app Application, emitter Emitter, code u64) StartupBoot<A>
+```
+
+#### `NewStartupPlan`
+
+Creates an empty plan of a kind.
+
+```foundation
+fn NewStartupPlan<A>(kind StartupPlanKind) StartupPlan<A>
+```
+
+#### `NewStartupRequest`
+
+Creates a request of a kind, with the URIs of files to open and a hint.
+
+```foundation
+fn NewStartupRequest(kind StartupRequestKind, files List, hint String) StartupRequest
+```
+
+#### `NewStartupRunner`
+
+Creates a runner for a plan, posting its messages through emitter with
+code and the code after it.
+
+```foundation
+fn NewStartupRunner<A>($plan StartupPlan<A>, app Application, request StartupRequest, emitter Emitter, code u64) StartupRunner<A>
+```
+
+#### `NewStateObject`
+
+Creates a plain object to keep state on with SetObjectNumber and the
+other object state calls, shared by every callback that captures it.
+
+```foundation
+fn NewStateObject() Object
+```
+
+#### `NewStatusPage`
+
+Creates a status page.
+
+```foundation
+fn NewStatusPage(icon String, title String, description String) StatusPage
+```
+
+#### `NewSuggestedBubble`
+
+Creates the highlighted text bubble that confirms an edit.
+
+```foundation
+fn NewSuggestedBubble(label String) Button
+```
+
+#### `NewTextBubble`
+
+Creates a text bubble for the floating bar.
+
+```foundation
+fn NewTextBubble(label String) Button
+```
+
+#### `NewTextItem`
+
+Creates an object carrying a text, to send with a message.
+
+```foundation
+fn NewTextItem(value String) Object
+```
+
+#### `NewTileTree`
+
+Makes an empty tree.
+
+```foundation
+fn NewTileTree() TileTree
+```
+
+#### `NewTimedAnimation`
+
+Creates a timed animation between two values.
+
+```foundation
+fn NewTimedAnimation(from f64, to f64, milliseconds u32, easing Easing) Animation
+```
+
+#### `NewToast`
+
+Makes a toast that says a message for five seconds.
+
+```foundation
+fn NewToast(title String) Toast
+```
+
+#### `NewToastBar`
+
+Makes a toast bar that posts its messages with codes from base up to
+base plus ToastCodeCount.
+
+```foundation
+fn NewToastBar(emitter Emitter, base u64) ToastBar
+```
+
+#### `NewTvTextKeys`
+
+Makes a remote keyboard link for a window.
+
+```foundation
+fn NewTvTextKeys() TvTextKeys
+```
+
+#### `NewVariantBuilder`
+
+Starts a container of a type such as "as", "a{sv}" or "r" for a tuple.
+
+```foundation
+fn NewVariantBuilder(kind String) VariantBuilder
+```
+
+#### `NewVelocityTracker`
+
+Creates an empty velocity tracker.
+
+```foundation
+fn NewVelocityTracker() VelocityTracker
+```
+
+#### `NewWelcomePage`
+
+Creates a welcome page.
+
+```foundation
+fn NewWelcomePage(icon String, title String, subtitle String) WelcomePage
+```
+
+#### `NoteAddedMessage`
+
+Describes where text went, for a toast: the new note or the note title.
+
+```foundation
+fn NoteAddedMessage(note NoteRef, what String) String
+```
+
+#### `NoteAttachmentName`
+
+Names an attachment with a prefix, the current time and an extension.
+
+```foundation
+fn NoteAttachmentName(prefix String, extension String) String
+```
+
+#### `NotesAvailable`
+
+Tells whether an installed app keeps notes.
+
+```foundation
+fn NotesAvailable() bool
+```
+
+#### `NulSeparated`
+
+Joins entries into one String, each ended by a NUL byte, as programs
+take their arguments and environment.
+
+```foundation
+fn NulSeparated(entries List) String
+```
+
+#### `ObjectHandlerCount`
+
+Returns how many handlers were added to an object under a key; the
+next handler gets this number as its index.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectHandlerCount(instance *void, key String) i32
+```
+
+#### `ObjectHas`
+
+Tells whether a key is stored on an object.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectHas(instance *void, key String) bool
+```
+
+#### `ObjectNumber`
+
+Reads a number stored with SetObjectNumber, or a fallback.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectNumber(instance *void, key String, fallback f64) f64
+```
+
+#### `ObjectPointer`
+
+Returns a pointer stored with SetObjectPointer, or null.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectPointer(instance *void, key String) *void
+```
+
+#### `ObjectPredicate`
+
+Runs the test set with SetObjectPredicate; without one it fails.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectPredicate(instance *void, key String, x f64, y f64) bool
+```
+
+#### `ObjectPropertiesOf`
+
+Animates the numeric properties of an object that is not a widget.
+
+```foundation
+fn ObjectPropertiesOf(object IsObject) ObjectProperties
+```
+
+#### `ObjectText`
+
+Reads text stored with SetObjectText, or an empty text.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectText(instance *void, key String) String
+```
+
+#### `ObjectVelocity`
+
+Returns the velocity samples kept on an object under a key, or an empty
+tracker.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn ObjectVelocity(instance *void, key String) VelocityTracker
+```
+
+#### `OnGlassTuningChanged`
+
+Runs a handler whenever the glass tuning changes, while the returned
+watch lives.
+
+```foundation
+fn OnGlassTuningChanged($handler fn() void) GlassTuningWatch
+```
+
+#### `OnMotionChanged`
+
+Runs a handler whenever reduced motion, the duration scale or the
+paper look change; dropping the watch removes it.
+
+```foundation
+fn OnMotionChanged($handler fn() void) MotionWatch
+```
+
+#### `OnObjectEvent`
+
+Adds a handler run when EmitObjectEvent runs with the key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn OnObjectEvent(instance *void, key String, $handler fn() void) void
+```
+
+#### `OnObjectNumber`
+
+Adds a handler that gets a number when EmitObjectNumber runs.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn OnObjectNumber(instance *void, key String, $handler fn(f64) void) void
+```
+
+#### `OnObjectText`
+
+Adds a handler that gets text when EmitObjectText runs with the key.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn OnObjectText(instance *void, key String, $handler fn(String) void) void
+```
+
+#### `OnThemeModeChanged`
+
+Runs a handler whenever the colour mode may have changed, while the
+returned watch lives.
+
+```foundation
+fn OnThemeModeChanged($handler fn() void) ThemeModeWatch
+```
+
+#### `OpenAppSettings`
+
+Opens the settings page of an application in the Settings app of the
+shell. Returns false when the shell is not reachable.
+
+```foundation
+fn OpenAppSettings(identifier String) bool
+```
+
+#### `ParentDirectory`
+
+Returns the folder part of a path, or nothing when it has none.
+
+```foundation
+fn ParentDirectory(path String) String
+```
+
+#### `ParseColor`
+
+Parses a CSS colour such as #3584e4 or rgba(0,0,0,0.5).
+
+```foundation
+fn ParseColor(spec String) Option<Color>
+```
+
+#### `ParseVariant`
+
+Parses a value in the GVariant text format; an empty type infers it.
+
+```foundation
+fn ParseVariant(kind String, source String) Option<Variant>
+```
+
+#### `PasteText`
+
+Reads the text on the clipboard of a widget's display and posts code
+with it, read with ItemText. Nothing is posted when the clipboard holds
+no text.
+
+```foundation
+fn PasteText(widget IsWidget, emitter Emitter, code u64) void
+```
+
+#### `PathFromUri`
+
+Converts a file URI to a local path; nothing when it is not one.
+
+```foundation
+fn PathFromUri(uri String) String
+```
+
+#### `Pi`
+
+Returns pi.
+
+```foundation
+fn Pi() f64
+```
+
+#### `PickNote`
+
+Opens a menu at a spot of a widget to pick a recent note, or a new one.
+The handler gets the note id, or an empty id for a new note.
+
+```foundation
+fn PickNote(anchor IsWidget, x i32, y i32, $picked fn(String) void) void
+```
+
+#### `PopupAppMenu`
+
+Opens the menu bar of an application in a popover below an anchor,
+styled like the App Menu bubble. The popover goes away when closed.
+
+```foundation
+fn PopupAppMenu(application Application, anchor IsWidget) bool
+```
+
+#### `Power`
+
+Raises a number to a power.
+
+```foundation
+fn Power(base f64, power f64) f64
+```
+
+#### `ReadBackgroundEffect`
+
+Reads the background effect from settings, Disabled when they lack the
+key or ask for the plain look.
+
+```foundation
+fn ReadBackgroundEffect(settings Option<Settings>) BackgroundEffectMode
+```
+
+#### `ReadBackgroundStrength`
+
+Reads the blur strength from 0 to 100 from settings, or from the
+desktop settings when none are given, 60 when the key is missing.
+
+```foundation
+fn ReadBackgroundStrength(settings Option<Settings>) i32
+```
+
+#### `ReadTextFile`
+
+Reads a whole text file; nothing when it cannot be read.
+
+```foundation
+fn ReadTextFile(path String) String
+```
+
+#### `ReadableAccent`
+
+Returns the accent, lightened on dark surfaces or darkened on light
+ones until it reaches a contrast of 3 with the window background.
+
+```foundation
+fn ReadableAccent(hex String, dark bool) String
+```
+
+#### `RecordStartupProfile`
+
+Folds the times of a finished start-up into a profile and writes it
+on a worker thread.
+
+```foundation
+fn RecordStartupProfile<A>(&profile StartupProfile, &runner StartupRunner<A>) void
+```
+
+#### `RelativeLuminance`
+
+Returns the WCAG relative luminance of a colour, from 0 to 1.
+
+```foundation
+fn RelativeLuminance(color Color) f64
+```
+
+#### `RemoveFile`
+
+Removes a file; tells whether it went away.
+
+```foundation
+fn RemoveFile(path String) bool
+```
+
+#### `RemoveGlass`
+
+Removes the glass behind a widget.
+
+```foundation
+fn RemoveGlass(widget IsWidget) void
+```
+
+#### `RemoveObjectHandler`
+
+Removes the handler with an index under a key and releases it.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn RemoveObjectHandler(instance *void, key String, index i32) void
+```
+
+#### `ReplyIntent`
+
+Answers an intent with a JSON result.
+
+```foundation
+fn ReplyIntent(call AgentCall, result String) void
+```
+
+#### `ReplySearchCopy`
+
+Answers ActivateResult or ActivateAction by asking the shell to copy
+text. A sensitive text is tagged so clipboard managers skip it;
+clearAfter is the number of seconds before the shell clears it, or 0
+to keep it.
+
+```foundation
+fn ReplySearchCopy(call SearchCall, copied String, sensitive bool, clearAfter u32) void
+```
+
+#### `ReplySearchDone`
+
+Answers ActivateResult or ActivateAction when the app handled it, and
+LaunchSearch.
+
+```foundation
+fn ReplySearchDone(call SearchCall) void
+```
+
+#### `ReplySearchMetas`
+
+Answers GetResultMetas.
+
+```foundation
+fn ReplySearchMetas(call SearchCall, &metas SearchMetas) void
+```
+
+#### `ReplySearchResults`
+
+Answers GetInitialResultSet or GetSubsearchResultSet.
+
+```foundation
+fn ReplySearchResults(call SearchCall, ids List) void
+```
+
+#### `RestEpsilon`
+
+Returns the distance below which a spring counts as settled.
+
+```foundation
+fn RestEpsilon() f64
+```
+
+#### `ResumeAgentCall`
+
+Takes back a call kept with KeepAgentCall.
+
+SAFETY: the pointer must come from KeepAgentCall and not be used again.
+
+```foundation
+fn ResumeAgentCall(kept *void) AgentCall
+```
+
+#### `Reveal`
+
+Fades a widget in; a motion bin around it also slides or grows it with
+the preset.
+
+```foundation
+fn Reveal(widget IsWidget, preset Preset, delay u32) AnimationGroup
+```
+
+#### `Rgba`
+
+Creates a colour from its components, each from 0 to 1.
+
+```foundation
+fn Rgba(red f64, green f64, blue f64, alpha f64) Color
+```
+
+#### `RoundToInt`
+
+Rounds a number to the nearest integer, clamped to the i32 range.
+
+```foundation
+fn RoundToInt(value f64) i32
+```
+
+#### `RoundToUnsigned`
+
+Rounds a number to the nearest unsigned integer, clamped at zero.
+
+```foundation
+fn RoundToUnsigned(value f64) u32
+```
+
+#### `RunApplication`
+
+Runs the application through GLib, which takes the bus name, hands the
+command line to an instance that already runs, or emits startup and the
+command line here. The first instance holds itself and calls serve,
+which runs the application loop with Runtime.Next and returns the exit
+status. The work already due runs while serve still holds what it
+captured; then GLib emits shutdown and leaves the bus, and the work that
+frees runs before this returns, so nothing the application held
+outlives it. Returns the status of serve, or the one the running
+instance gave.
+
+```foundation
+fn RunApplication($application Application, arguments List, $serve fn(Application) i32) i32
+```
+
+#### `SafeSettings`
+
+Opens a settings schema when it is installed.
+
+```foundation
+fn SafeSettings(schema String) Option<Settings>
+```
+
+#### `SaveClipboardImage`
+
+Saves the clipboard image as a PNG file in folder, then posts code
+with a text item "tag\npath"; the path is empty when it failed.
+
+```foundation
+fn SaveClipboardImage(widget IsWidget, folder String, tag String, emitter Emitter, code u64) void
+```
+
+#### `SearchCallOf`
+
+Reads a desktop search call that came with a message.
+
+```foundation
+fn SearchCallOf(item Object) SearchCall
+```
+
+#### `SessionBus`
+
+Opens the session bus.
+
+```foundation
+fn SessionBus() Option<Bus>
+```
+
+#### `SetEnvironment`
+
+Sets one NAME=value entry in an environment list, replacing an old one.
+
+```foundation
+fn SetEnvironment(entries List, name String, value String) List
+```
+
+#### `SetMigrationStateful`
+
+Lets a widget move with a state of its own: save returns it, or
+nothing when there is nothing to keep, and restore puts it back.
+
+```foundation
+fn SetMigrationStateful(widget IsWidget, $save fn() Option<Variant>, $restore fn(Variant) void) void
+```
+
+#### `SetMotionDurationScale`
+
+Changes the factor every duration is multiplied by.
+
+```foundation
+fn SetMotionDurationScale(scale f64) void
+```
+
+#### `SetMotionPaused`
+
+Pauses or resumes every animation.
+
+```foundation
+fn SetMotionPaused(paused bool) void
+```
+
+#### `SetMotionReduced`
+
+Turns reduced motion on or off for the desktop.
+
+```foundation
+fn SetMotionReduced(reduce bool) void
+```
+
+#### `SetObjectNumber`
+
+Stores a number on an object, kept until the object dies.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn SetObjectNumber(instance *void, key String, value f64) void
+```
+
+#### `SetObjectPointer`
+
+Stores a pointer on an object under a key, without owning it.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn SetObjectPointer(instance *void, key String, value *void) void
+```
+
+#### `SetObjectPredicate`
+
+Sets the test kept on an object under a key, replacing the previous one.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn SetObjectPredicate(instance *void, key String, $predicate fn(f64, f64) bool) void
+```
+
+#### `SetObjectReference`
+
+Keeps a reference on another object under a key until the object dies.
+
+SAFETY: both pointers must be live GObjects.
+
+```foundation
+fn SetObjectReference(instance *void, key String, other *void) void
+```
+
+#### `SetObjectText`
+
+Stores text on an object, kept until the object dies.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn SetObjectText(instance *void, key String, value String) void
+```
+
+#### `SetObjectVelocity`
+
+Keeps velocity samples on an object under a key until it dies.
+
+SAFETY: the pointer must be a live GObject.
+
+```foundation
+fn SetObjectVelocity(instance *void, key String, tracker VelocityTracker) void
+```
+
+#### `SetSettingsStrings`
+
+Writes a list of strings.
+
+```foundation
+fn SetSettingsStrings(settings Settings, key String, values List) void
+```
+
+#### `SetThemeOverride`
+
+Forces a colour mode when the desktop schema is missing, as when an
+app runs outside Singularity.
+
+```foundation
+fn SetThemeOverride(mode ColorMode) void
+```
+
+#### `SettingsStrings`
+
+Reads a list of strings.
+
+```foundation
+fn SettingsStrings(settings Settings, key String) List
+```
+
+#### `SharedCompute`
+
+Returns the shared computation cache of this process. Call it first on
+the main thread; workers then capture the value it returns.
+
+```foundation
+fn SharedCompute() Compute
+```
+
+#### `SharedStateObject`
+
+Returns the shared state object stored at an address, creating it on
+first use and keeping it for the life of the process.
+
+SAFETY: main thread only; the address must be a process-wide variable.
+
+```foundation
+fn SharedStateObject(slot *usize) *void
+```
+
+#### `ShellSplit`
+
+Splits a command line the way a shell would; empty when it cannot.
+
+```foundation
+fn ShellSplit(command String) List
+```
+
+#### `ShowNote`
+
+Shows a note in the notes app.
+
+```foundation
+fn ShowNote(noteId String) void
+```
+
+#### `SidebarRowOf`
+
+Returns the sidebar row a widget is, if it was made by NewSidebarRow.
+
+```foundation
+fn SidebarRowOf(widget IsWidget) Option<SidebarRow>
+```
+
+#### `Sine`
+
+Returns the sine of an angle in radians.
+
+```foundation
+fn Sine(value f64) f64
+```
+
+#### `SkipAllAnimations`
+
+Jumps every running animation to its end.
+
+```foundation
+fn SkipAllAnimations() void
+```
+
+#### `SlideDistance`
+
+Returns the distance in pixels of a slide.
+
+```foundation
+fn SlideDistance() f64
+```
+
+#### `SpringAtRest`
+
+Tells whether a spring is close enough to rest to stop.
+
+```foundation
+fn SpringAtRest(displacement f64, velocity f64, epsilon f64) bool
+```
+
+#### `SpringDamping`
+
+Returns the damping of a spring.
+
+```foundation
+fn SpringDamping(spring Spring) f64
+```
+
+#### `SpringDampingRatio`
+
+Returns the damping ratio of a spring; below 1 it bounces.
+
+```foundation
+fn SpringDampingRatio(spring Spring) f64
+```
+
+#### `SpringEvaluate`
+
+Evaluates a damped spring released with a displacement and a velocity,
+after a number of seconds.
+
+```foundation
+fn SpringEvaluate(damping f64, stiffness f64, mass f64, displacement f64, velocity f64, seconds f64) SpringState
+```
+
+#### `SpringMass`
+
+Returns the mass of a spring.
+
+```foundation
+fn SpringMass(spring Spring) f64
+```
+
+#### `SpringSettleTime`
+
+Returns the seconds a spring needs to come to rest, at most ten.
+
+```foundation
+fn SpringSettleTime(damping f64, stiffness f64, mass f64, displacement f64, velocity f64, epsilon f64) f64
+```
+
+#### `SpringStiffness`
+
+Returns the stiffness of a spring.
+
+```foundation
+fn SpringStiffness(spring Spring) f64
+```
+
+#### `SpringTo`
+
+Sends a property towards a value with a spring, keeping the velocity of
+an animation already running on it.
+
+```foundation
+fn SpringTo<T Animatable>($target T, property String, to f64, spring Spring, velocity Option<f64>) Animation
+```
+
+#### `SquareRoot`
+
+Returns the square root of a number.
+
+```foundation
+fn SquareRoot(value f64) f64
+```
+
+#### `Stagger`
+
+Gives each animation the delay of its index in a staggered entrance.
+
+```foundation
+fn Stagger(items [Animation], step u32, cap u32) void
+```
+
+#### `StaggerCap`
+
+Returns the index after which the stagger stops growing.
+
+```foundation
+fn StaggerCap() u32
+```
+
+#### `StaggerDelay`
+
+Returns the delay of the item at an index of a staggered entrance.
+
+```foundation
+fn StaggerDelay(index u32, step u32, cap u32) u32
+```
+
+#### `StaggerStep`
+
+Returns the default stagger step in milliseconds.
+
+```foundation
+fn StaggerStep() u32
+```
+
+#### `Start`
+
+Starts the toolkit for an application and loads the Singularity theme.
+
+```foundation
+fn Start(identifier String, name String) Runtime
+```
+
+#### `StartupBootReport`
+
+Returns the start-up report of an application as JSON: its plan, its
+state, the milestones reached and every task with its times.
+
+```foundation
+fn StartupBootReport(app Application) String
+```
+
+#### `StartupCancelled`
+
+Returns an error for a task that stopped because start-up was cancelled.
+
+```foundation
+fn StartupCancelled(message String) StartupError
+```
+
+#### `StartupConditionOf`
+
+Returns the condition a profile is kept for: the request kind, and
+whether it opens files.
+
+```foundation
+fn StartupConditionOf(request StartupRequest) String
+```
+
+#### `StartupFailed`
+
+Returns an error for a task that failed.
+
+```foundation
+fn StartupFailed(message String) StartupError
+```
+
+#### `StartupLingerMs`
+
+Holds how long a worker keeps running after start-up is cancelled
+before it is reported as lingering, in milliseconds.
+
+```foundation
+fn StartupLingerMs() u32
+```
+
+#### `StartupObserverAttach`
+
+Hands the observer the report of the plan, written with the trace.
+
+```foundation
+fn StartupObserverAttach(report String) void
+```
+
+#### `StartupObserverElapsedUs`
+
+Returns the time since the process started, or since the launcher
+started it when SINGULARITY_STARTUP_T0 says when, in microseconds.
+
+```foundation
+fn StartupObserverElapsedUs() i64
+```
+
+#### `StartupObserverEnabled`
+
+Tells whether start-up tracing is on, through SINGULARITY_STARTUP_TRACE.
+
+```foundation
+fn StartupObserverEnabled() bool
+```
+
+#### `StartupObserverExpectPlan`
+
+Tells the observer a start-up plan runs, so it waits for its report.
+
+```foundation
+fn StartupObserverExpectPlan() void
+```
+
+#### `StartupObserverLayout`
+
+Records the time a frame spent in layout, in microseconds.
+
+```foundation
+fn StartupObserverLayout(spentUs i64) void
+```
+
+#### `StartupObserverMark`
+
+Records a named event in the trace, with a detail when not empty.
+
+```foundation
+fn StartupObserverMark(name String, detail String) void
+```
+
+#### `StartupObserverOnFinished`
+
+Calls a handler with the report once the trace is written.
+
+```foundation
+fn StartupObserverOnFinished($handler fn(String) void) void
+```
+
+#### `StartupObserverPainted`
+
+Records that a window painted a frame. The first paint and frame
+counter mark first-paint; presentedUs, when known, marks
+first-presented.
+
+```foundation
+fn StartupObserverPainted(frame i64, presentedUs i64) void
+```
+
+#### `StartupObserverRender`
+
+Records the time a frame spent rendering, in microseconds.
+
+```foundation
+fn StartupObserverRender(spentUs i64) void
+```
+
+#### `StartupObserverSetApp`
+
+Records the id of the application the trace belongs to.
+
+```foundation
+fn StartupObserverSetApp(id String) void
+```
+
+#### `StartupObserverSettled`
+
+Tells whether the trace was written and no more events are kept.
+
+```foundation
+fn StartupObserverSettled() bool
+```
+
+#### `StartupPolicyActive`
+
+Reads the policies from SINGULARITY_STARTUP_POLICIES, a comma list of
+compute, scheduler, memory or all. Unset means all.
+
+```foundation
+fn StartupPolicyActive() StartupPolicy
+```
+
+#### `StartupReuseRegion`
+
+Returns the shared computation region start-up results are kept in.
+
+```foundation
+fn StartupReuseRegion() u32
+```
+
+#### `StepsTask`
+
+Declares a task that runs on the main thread in slices: the work
+returns true while it has more to do.
+
+```foundation
+fn StepsTask<A>(id String, category StartupCategory, $work fn(&A, StartupContext) Result<bool, StartupError>) StartupStep<A>
+```
+
+#### `SystemBus`
+
+Opens the system bus.
+
+```foundation
+fn SystemBus() Option<Bus>
+```
+
+#### `SystemDataDirs`
+
+Returns the system data folders, such as /usr/share.
+
+```foundation
+fn SystemDataDirs() List
+```
+
+#### `TerminalThemeById`
+
+Finds a terminal theme by identifier; "auto" is built from the accent
+colour, light or dark.
+
+```foundation
+fn TerminalThemeById(id String, accent String, dark bool) Option<TerminalTheme>
+```
+
+#### `TerminalThemeIds`
+
+Lists the identifiers of the built-in terminal themes, "auto" first.
+
+```foundation
+fn TerminalThemeIds() List
+```
+
+#### `ThemeAppDark`
+
+Tells whether applications are dark now.
+
+```foundation
+fn ThemeAppDark() bool
+```
+
+#### `ThemeBaseMode`
+
+Returns the colour mode the user picked, before any schedule.
+
+```foundation
+fn ThemeBaseMode() ColorMode
+```
+
+#### `ThemeEffectiveMode`
+
+Returns the colour mode in effect now, after the adaptive and night
+light schedules.
+
+```foundation
+fn ThemeEffectiveMode() ColorMode
+```
+
+#### `ThemeShellDark`
+
+Tells whether the shell is dark now.
+
+```foundation
+fn ThemeShellDark() bool
+```
+
+#### `TileLeafNode`
+
+Builds a tile node entry for TileTreeFromNodes.
+
+```foundation
+fn TileLeafNode(id String) String
+```
+
+#### `TileSplitNode`
+
+Builds a split node entry for TileTreeFromNodes.
+
+```foundation
+fn TileSplitNode(horizontal bool, ratio f64) String
+```
+
+#### `TileTreeFromNodes`
+
+Rebuilds a tree from a saved node list; nothing when it is damaged.
+
+```foundation
+fn TileTreeFromNodes(nodes List) Option<TileTree>
+```
+
+#### `TileZoneAt`
+
+Picks the zone under a point of a rectangle: the middle half is the
+centre, the rest goes to the nearest edge.
+
+```foundation
+fn TileZoneAt(x f64, y f64, width f64, height f64) TileZone
+```
+
+#### `TileZoneBefore`
+
+Tells whether a zone puts the new tile first.
+
+```foundation
+fn TileZoneBefore(zone TileZone) bool
+```
+
+#### `TileZoneCenter`
+
+Tells whether a zone is the centre, which stacks instead of splitting.
+
+```foundation
+fn TileZoneCenter(zone TileZone) bool
+```
+
+#### `TileZoneHorizontal`
+
+Tells whether a zone splits side by side rather than one above the other.
+
+```foundation
+fn TileZoneHorizontal(zone TileZone) bool
+```
+
+#### `ToastCodeCount`
+
+How many message codes a toast bar uses, starting at its base code.
+
+```foundation
+fn ToastCodeCount() u64
+```
+
+#### `TrackMigrationWindows`
+
+Numbers the windows of an application as they open, so a move keeps
+them in the order they were created.
+
+```foundation
+fn TrackMigrationWindows(app Application) void
+```
+
+#### `TruncateToInt`
+
+Drops the fraction of a number, as a cast to int does, clamped to the
+i32 range.
+
+```foundation
+fn TruncateToInt(value f64) i32
+```
+
+#### `Tween`
+
+Animates a property to a value along a curve, replacing an animation
+already running on it. Opacity shortens under reduced motion; other
+properties jump.
+
+```foundation
+fn Tween<T Animatable>($target T, property String, to f64, milliseconds u32, curve Curve) Animation
+```
+
+#### `TweenColor`
+
+Animates between two colours, handing each mixed colour to a closure.
+
+```foundation
+fn TweenColor(widget IsWidget, from Color, to Color, $apply fn(Color) void, milliseconds u32, curve Curve) Animation
+```
+
+#### `TweenSize`
+
+Animates the size request of a widget; a negative target leaves that
+direction free.
+
+```foundation
+fn TweenSize(widget IsWidget, width i32, height i32, milliseconds u32, curve Curve) Animation
+```
+
+#### `UnexportStartupBoot`
+
+Forgets the bus a start-up export used, once it is dropped.
+
+```foundation
+fn UnexportStartupBoot(app Application) void
+```
+
+#### `UpdateBackgroundEffectClasses`
+
+Sets the style classes of a widget for a background effect.
+
+```foundation
+fn UpdateBackgroundEffectClasses(widget IsWidget, mode BackgroundEffectMode) void
+```
+
+#### `UseFrameClock`
+
+Gives animations back to the frame clock.
+
+```foundation
+fn UseFrameClock() void
+```
+
+#### `UseManualClock`
+
+Freezes animations on a manual clock starting at a time in
+microseconds; Advance moves it.
+
+```foundation
+fn UseManualClock(start f64) void
+```
+
+#### `UserShell`
+
+Returns the login shell of the user: the account entry, then $SHELL,
+then /bin/sh.
+
+```foundation
+fn UserShell() String
+```
+
+#### `VariantBool`
+
+Makes a boolean value.
+
+```foundation
+fn VariantBool(value bool) Variant
+```
+
+#### `VariantBorrowed`
+
+Borrows a native value for the length of a callback.
+
+SAFETY: the pointer must be a live GVariant.
+
+```foundation
+fn VariantBorrowed(pointer *void) Variant
+```
+
+#### `VariantBoxed`
+
+Boxes a value in a variant value.
+
+```foundation
+fn VariantBoxed(value Variant) Variant
+```
+
+#### `VariantByteString`
+
+Makes a byte string value holding a copy of the given bytes.
+
+```foundation
+fn VariantByteString(data Bytes) Variant
+```
+
+#### `VariantDouble`
+
+Makes a floating point value.
+
+```foundation
+fn VariantDouble(value f64) Variant
+```
+
+#### `VariantFrom`
+
+Adopts a native value, sinking a floating reference.
+
+SAFETY: the pointer must be a live GVariant the caller owns or a
+floating one.
+
+```foundation
+fn VariantFrom(pointer *void) Variant
+```
+
+#### `VariantFromFull`
+
+Adopts a native value the caller owns; null gives nothing.
+
+SAFETY: the pointer must be null or an owned GVariant.
+
+```foundation
+fn VariantFromFull(pointer *void) Option<Variant>
+```
+
+#### `VariantInt32`
+
+Makes a 32-bit integer value.
+
+```foundation
+fn VariantInt32(value i32) Variant
+```
+
+#### `VariantInt64`
+
+Makes a 64-bit integer value.
+
+```foundation
+fn VariantInt64(value i64) Variant
+```
+
+#### `VariantObjectPath`
+
+Makes an object path value.
+
+```foundation
+fn VariantObjectPath(value String) Variant
+```
+
+#### `VariantStrings`
+
+Makes an "as" value.
+
+```foundation
+fn VariantStrings(values List) Variant
+```
+
+#### `VariantText`
+
+Makes a string value.
+
+```foundation
+fn VariantText(value String) Variant
+```
+
+#### `VariantTuple0`
+
+Makes a tuple of the given values.
+
+```foundation
+fn VariantTuple0() Variant
+```
+
+#### `VariantTuple1`
+
+Makes a tuple of one value.
+
+```foundation
+fn VariantTuple1(first Variant) Variant
+```
+
+#### `VariantTuple2`
+
+Makes a tuple of two values.
+
+```foundation
+fn VariantTuple2(first Variant, second Variant) Variant
+```
+
+#### `VariantTuple3`
+
+Makes a tuple of three values.
+
+```foundation
+fn VariantTuple3(first Variant, second Variant, third Variant) Variant
+```
+
+#### `VariantUint32`
+
+Makes an unsigned 32-bit value.
+
+```foundation
+fn VariantUint32(value u32) Variant
+```
+
+#### `VariantUint64`
+
+Makes an unsigned 64-bit value.
+
+```foundation
+fn VariantUint64(value u64) Variant
+```
+
+#### `WatchGlobalMenu`
+
+Starts following the global menu; changes post a message.
+
+```foundation
+fn WatchGlobalMenu(emitter Emitter, code u64) GlobalMenu
+```
+
+#### `WatchSetting`
+
+Calls a handler whenever a key changes; returns the handler id.
+
+```foundation
+fn WatchSetting(settings Settings, key String, $changed fn() void) u64
+```
+
+#### `WatchUnmanagedStartup`
+
+Watches an application that has no start-up plan: the first window it
+maps is reported as the observed shell-ready milestone.
+
+```foundation
+fn WatchUnmanagedStartup(app Application) void
+```
+
+#### `WidgetBorderBox`
+
+Returns the border box of a widget with its CSS radii, when the
+toolkit can tell.
+
+```foundation
+fn WidgetBorderBox(widget IsWidget) Option<BorderBox>
+```
+
+#### `WidgetBounds`
+
+Measures where a widget is drawn relative to another widget.
+
+```foundation
+fn WidgetBounds(widget IsWidget, relative IsWidget) Option<Bounds>
+```
+
+#### `WidgetName`
+
+Returns the name of a widget that came with a message.
+
+```foundation
+fn WidgetName(item Object) String
+```
+
+#### `WidgetProperties`
+
+Animates the numeric properties of a widget.
+
+```foundation
+fn WidgetProperties(widget IsWidget) ObjectProperties
+```
+
+#### `WithAlpha`
+
+Returns the same colour with another opacity.
+
+```foundation
+fn WithAlpha(color Color, alpha f64) Color
+```
+
+#### `WorkerTask`
+
+Declares a task that runs on a worker thread. Its result, which may be
+nothing, reaches apply on the main thread once the work is done.
+
+```foundation
+fn WorkerTask<A>(id String, category StartupCategory, $work transferable fn(Cancellation) Result<Option<Object>, StartupError>, $apply Option<fn(&A, StartupContext, StartupResult) Result<void, StartupError>>) StartupStep<A>
+```
+
+#### `WrappedStartupPlan`
+
+Wraps a single activate step as a plan, for apps that do not declare
+their start-up as tasks.
+
+```foundation
+fn WrappedStartupPlan<A>($activate fn(&A, StartupContext) Result<void, StartupError>) StartupPlan<A>
+```
+
+#### `WritePrivateFile`
+
+Writes a file only its owner can read, replacing it in one step.
+
+```foundation
+fn WritePrivateFile(path String, contents String) bool
+```
