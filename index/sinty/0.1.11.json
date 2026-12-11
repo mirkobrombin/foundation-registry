@@ -1,0 +1,1 @@
+{"commit":"f9d4a839ec78032b8bbacf668d313055f8e347c9","description":"Singularity application runtime for Foundation","digest":"sha256:410ec1d8be3c015fad9b7948e9318720d9817731ab5312d8d05799137a8fa058","directory":"sinty","license":"LGPL-2.1-or-later","name":"sinty","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.11"}
