@@ -1,0 +1,1 @@
+{"commit":"f9d4a839ec78032b8bbacf668d313055f8e347c9","description":"Singularity system services for Foundation programs","digest":"sha256:ee42c069d6b11c166f821f24c8cd78048499feeaaf993be5c42f1e6afd98b31a","directory":"system","license":"LGPL-2.1-or-later","name":"sinty.system","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.8"}
