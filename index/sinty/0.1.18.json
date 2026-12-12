@@ -1,0 +1,1 @@
+{"commit":"525b3925f9bc53ec6ded4a8a934670dbb1621eef","description":"D-Bus handles for existing connections","digest":"sha256:a15c05e267333446990336f28c4e19e3d34a4b3f8738e756b588e1d9069ae562","directory":"sinty","license":"LGPL-2.1-or-later","name":"sinty","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.18"}
