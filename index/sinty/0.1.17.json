@@ -1,0 +1,1 @@
+{"commit":"6273e57002df3ac0bbaf2b5aa8b79886c12faa5d","description":"Blocking command execution for Sinty","digest":"sha256:bc071582735dc4fb80b939e7fac61c3d40227c509cb7f20394e9704c250668c5","directory":"sinty","license":"LGPL-2.1-or-later","name":"sinty","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.17"}
