@@ -1,0 +1,1 @@
+{"commit":"a1a717b1fb5acfe380c0e16c9d6720350f1a12c9","description":"GStreamer pipelines, messages and recording probes for SIT","digest":"sha256:e4b4d8874e59bf06b3ad65d205d6c899bbceb51d2e0caae912fcf8e2adfb0e4d","directory":"foundation/gst","license":"LGPL-2.1-or-later","name":"sit.gst","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.1"}
