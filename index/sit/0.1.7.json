@@ -1,0 +1,1 @@
+{"commit":"9f313d0870e3047e22f1903151e5878999b5f663","description":"Foundation bindings for the SIT toolkit","digest":"sha256:0d61876d088b41795c15d476c07596a6b4b82d10b705d069a71372e6bf9cff01","directory":"foundation/sit","license":"LGPL-2.1-or-later","name":"sit","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.7"}

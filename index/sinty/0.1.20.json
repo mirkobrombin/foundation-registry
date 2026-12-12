@@ -1,0 +1,1 @@
+{"commit":"9782d92ca162d6b669e480f38457499f01af389e","description":"Drive health and deferred D-Bus replies","digest":"sha256:29bc8b4008651773257ece8263e41ee3e0cedd8ca611e18dc179d1b43a71c4f7","directory":"sinty","license":"LGPL-2.1-or-later","name":"sinty","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.20"}
