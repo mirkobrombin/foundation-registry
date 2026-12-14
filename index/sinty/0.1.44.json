@@ -1,0 +1,1 @@
+{"commit":"3a0496585bcb3e75dc528ce47a168c6d47ec992b","description":"Desktop services and shared wallpaper provider registry","digest":"sha256:7247cf2192cf144549c14e4eb3688143bd0c8292c31e9e7e10a67b711848ed5f","directory":"sinty","license":"LGPL-2.1-or-later","name":"sinty","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.44"}
