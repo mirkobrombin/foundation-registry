@@ -40,6 +40,10 @@ jobs:
           FOUNDATION_TEST_COMPILER="$(command -v foundationc)" foundationc test .
           foundationc build . --backend c -o build/foundation-registry
 
+      - name: Verify catalog publication order
+        working-directory: source
+        run: bash tests/catalog-publication.sh "$RUNNER_TEMP"
+
       - name: Verify service boundary
         working-directory: source
         env:
