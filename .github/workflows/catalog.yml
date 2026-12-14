@@ -121,10 +121,11 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    concurrency:
-      group: publish-catalog
-      cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: catalog
@@ -136,24 +137,5 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd catalog
-          git init --quiet --initial-branch=catalog
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           gh auth setup-git
-          current=$(git ls-remote origin refs/heads/main | cut -f 1)
-          if [ "$current" != "$GITHUB_SHA" ]; then
-            echo "A newer index revision will publish the catalog"
-            exit 0
-          fi
-          previous=$(git ls-remote origin refs/heads/catalog | cut -f 1)
-          if [ -n "$previous" ]; then
-            git fetch --quiet --depth=1 origin refs/heads/catalog
-            git reset --quiet --mixed FETCH_HEAD
-          fi
-          git add --all
-          if git diff --cached --quiet; then
-            echo "Catalog files are current"
-            exit 0
-          fi
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "chore: generate package catalog"
-          git push origin HEAD:refs/heads/catalog
+          bash scripts/publish-catalog.sh catalog             "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
