@@ -1,0 +1,1 @@
+{"commit":"0f7e4f17e90c268c99638991026cb7e019b65050","description":"Pango bindings for Foundation programs on SIT","digest":"sha256:621d91296bb2d2f96800a76d4cb3cbe068d2ae119522b750cab93b5ebd62cce6","directory":"foundation/pango","license":"LGPL-2.1-or-later","name":"sit.pango","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.1.4"}
