@@ -1,0 +1,1 @@
+{"commit":"3e8f2366db7be6f169a6abd3010db12494146e36","description":"Content addressed asset records for Strata","digest":"sha256:e98233a2a5c2cece5c2b16df3d890cbbd8f89c613536c1f85eb80ec3e2236eb3","directory":"catalog","license":"MIT OR Apache-2.0","name":"strata.catalog","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.1.0"}
