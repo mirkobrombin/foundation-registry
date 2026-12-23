@@ -1,0 +1,1 @@
+{"commit":"593c2ac0291d78c0fea2dc9816a556c862c2b60a","description":"Text, shapes and pictures drawn over a Vulkan image","digest":"sha256:7a6c427e6a5cd688505f4206d88332eabaeab4ddf6c8ae38e281b18ec2b38d13","directory":"screen","license":"MIT OR Apache-2.0","name":"strata.screen","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.2.0"}
