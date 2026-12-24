@@ -1,0 +1,1 @@
+{"commit":"29646b8c07c0a71bcf0613f8dbeca756aef11f67","description":"D-Bus protocol and Unix file descriptor passing for Foundation","digest":"sha256:ab9190361ba02d85cb9f6132c4ba5dc8e65f4e13666bcb559106448ae807e119","directory":".","license":"MIT OR Apache-2.0","name":"dbus","repository":"mirkobrombin/foundation-dbus","schema":"foundation.github.release/v1","version":"0.1.9"}
