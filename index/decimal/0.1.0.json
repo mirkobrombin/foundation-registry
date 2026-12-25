@@ -1,0 +1,1 @@
+{"commit":"39d889b235ccf516a9d6db68a6a3062d6524d059","description":"Exact decimal numbers with rounding","digest":"sha256:3498b4a39fd3008b1a85d9472656e6004182b11776b4ff0dd68801732427f90b","directory":".","license":"MIT OR Apache-2.0","name":"decimal","repository":"mirkobrombin/foundation-decimal","schema":"foundation.github.release/v1","version":"0.1.0"}
