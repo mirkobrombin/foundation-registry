@@ -1,0 +1,1 @@
+{"commit":"4e47fdab4516a606ab51d5f2ce32694915ffcafe","description":"Random numbers from a seed, with distributions","digest":"sha256:bbfc38a0feb74fb946ef4dc2ddd3bf9a0390f338f2615d52de1d650b234433e6","directory":".","license":"MIT OR Apache-2.0","name":"rand","repository":"mirkobrombin/foundation-rand","schema":"foundation.github.release/v1","version":"0.1.0"}
