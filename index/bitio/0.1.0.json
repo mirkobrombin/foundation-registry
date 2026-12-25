@@ -1,0 +1,1 @@
+{"commit":"634393b5079b127803bc86211b8847c808f51ec7","description":"Reads and writes single bits in both orders","digest":"sha256:779561cbe7d31471016d12e7a2a1098d9511935adc05d457229b56af3c0a828e","directory":".","license":"MIT OR Apache-2.0","name":"bitio","repository":"mirkobrombin/foundation-bitio","schema":"foundation.github.release/v1","version":"0.1.0"}
