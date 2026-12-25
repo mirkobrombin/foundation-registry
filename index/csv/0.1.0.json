@@ -1,0 +1,1 @@
+{"commit":"099412f1628db8222fff850838ea74f6a67a1b40","description":"Comma-separated values, read as they arrive","digest":"sha256:7fb6cc0229eeaa5be605335d29b34d0c9e024000892f6954ece02c95c860d09a","directory":".","license":"MIT OR Apache-2.0","name":"csv","repository":"mirkobrombin/foundation-csv","schema":"foundation.github.release/v1","version":"0.1.0"}
