@@ -1,0 +1,1 @@
+{"commit":"f8430872968da851ffbd9a558749007d51c6fbcc","description":"BLAKE2b and BLAKE2s digests, with keys, salts and marks","digest":"sha256:a32d0eb84f468e6a898943d90ff23996cf7ce09474dea7bf5e7bc3f4a17bba76","directory":".","license":"MIT OR Apache-2.0","name":"blake2","repository":"mirkobrombin/foundation-blake2","schema":"foundation.github.release/v1","version":"0.1.0"}
