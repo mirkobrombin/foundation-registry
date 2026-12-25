@@ -1,0 +1,1 @@
+{"commit":"3a95ea43e2d91e254f2b6be31efd591ab6df1520","description":"Read TOML and change it without losing comments","digest":"sha256:79fe2ca1e9d0af626feb7f8884d9a6ca1b5865322ab774a448317a02009c3d3f","directory":".","license":"MIT OR Apache-2.0","name":"toml","repository":"mirkobrombin/foundation-toml","schema":"foundation.github.release/v1","version":"0.1.1"}
