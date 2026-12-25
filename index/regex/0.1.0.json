@@ -1,0 +1,1 @@
+{"commit":"dc85388b78fb548cf9a79dcd99efe978f13b4d16","description":"Regular expressions that always take linear time","digest":"sha256:048a95f50e8170360d2bbd1f89bf99ddc70f37d67532e1de726ce56da67028e4","directory":".","license":"MIT OR Apache-2.0","name":"regex","repository":"mirkobrombin/foundation-regex","schema":"foundation.github.release/v1","version":"0.1.0"}
