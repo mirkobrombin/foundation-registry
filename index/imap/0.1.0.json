@@ -1,0 +1,1 @@
+{"commit":"b8437f11852a9e98b0fe0ce212b5990a27227cd7","description":"Reads and sorts mail on an IMAP server for Foundation programs","digest":"sha256:299734b4799578b89efcfb8b3394d6e9f824287050b4fd727df47f9016bf4a16","directory":".","license":"MIT OR Apache-2.0","name":"imap","repository":"mirkobrombin/foundation-imap","schema":"foundation.github.release/v1","version":"0.1.0"}
