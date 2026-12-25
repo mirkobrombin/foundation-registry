@@ -1,0 +1,1 @@
+{"commit":"1c3f0e837d5e9d269b4691d0ef7441633c93ac2c","description":"Tokens and keys in JSON: JWT, JWS, JWE and JWK","digest":"sha256:adcb6fd2780ba9820d418ed9c3dea83a29f1172a90afeee8ced7f7829791b4b1","directory":".","license":"MIT OR Apache-2.0","name":"jose","repository":"mirkobrombin/foundation-jose","schema":"foundation.github.release/v1","version":"0.1.0"}
