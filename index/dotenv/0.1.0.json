@@ -1,0 +1,1 @@
+{"commit":"398c74c31063f39f631a59b328eba8ba0c07fc6f","description":"Read and write .env files as the shell does","digest":"sha256:aabf244d8eadb5a6aa0ebf9b80b5f95eb5909cf9f53d7e0c580c3a7bfd210806","directory":".","license":"MIT OR Apache-2.0","name":"dotenv","repository":"mirkobrombin/foundation-dotenv","schema":"foundation.github.release/v1","version":"0.1.0"}
