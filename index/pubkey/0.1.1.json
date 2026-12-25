@@ -1,0 +1,1 @@
+{"commit":"c74ed24b6f4666fb46afa75c40c4f97673dea39d","description":"RSA, ECDSA and Ed25519 keys","digest":"sha256:df40f2f1d89f9f41e972eb237c09b26089bad23c55b70eadffdfb0c191b0ad85","directory":".","license":"MIT OR Apache-2.0","name":"pubkey","repository":"mirkobrombin/foundation-pubkey","schema":"foundation.github.release/v1","version":"0.1.1"}
