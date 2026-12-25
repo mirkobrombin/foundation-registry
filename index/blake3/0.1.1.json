@@ -1,0 +1,1 @@
+{"commit":"2eae24fde82b4d350a9ae61d83ed482a13968287","description":"The BLAKE3 hash, with keys and any size","digest":"sha256:d185cf83827224bf1e3e5abd0122637bee33557c715f4bbf040d578317ab9fae","directory":".","license":"MIT OR Apache-2.0","name":"blake3","repository":"mirkobrombin/foundation-blake3","schema":"foundation.github.release/v1","version":"0.1.1"}
