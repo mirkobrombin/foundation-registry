@@ -1,0 +1,1 @@
+{"commit":"e796312102df1882635daf9c27521e322cb5385e","description":"The scrypt function: keys made of passwords","digest":"sha256:38f944407957d4522f2c3b39edffde709344186e303d537da6d92d0540d5f98f","directory":".","license":"MIT OR Apache-2.0","name":"scrypt","repository":"mirkobrombin/foundation-scrypt","schema":"foundation.github.release/v1","version":"0.1.0"}
