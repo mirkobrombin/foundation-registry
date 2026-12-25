@@ -1,0 +1,1 @@
+{"commit":"612eadc2309a8695aac40cd5f359f2165f802ded","description":"Read and write ASN.1 in DER and read BER","digest":"sha256:0d93778b97094704814de7af1cffcdd9771445fdbb87703e757d0ac33e3591cf","directory":".","license":"MIT OR Apache-2.0","name":"asn1","repository":"mirkobrombin/foundation-asn1","schema":"foundation.github.release/v1","version":"0.1.0"}
