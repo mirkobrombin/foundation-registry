@@ -1,0 +1,1 @@
+{"commit":"8046d41b22daab728d7733bd6c037f088dd1b5f4","description":"Growing bytes, numbers in either order and a safe reader","digest":"sha256:6fbd7d2185dda3d364a6ca64c6ab3f44ce1077075bf66ac3a1ce788deb78768f","directory":".","license":"MIT OR Apache-2.0","name":"octets","repository":"mirkobrombin/foundation-octets","schema":"foundation.github.release/v1","version":"0.1.2"}
