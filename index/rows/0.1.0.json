@@ -1,0 +1,1 @@
+{"commit":"0369b7180888bbe6272358ab1bc8158817b3f131","description":"Values, rows and tables of databases for Foundation programs","digest":"sha256:f76eb98723aef02f38a0fad1c610aa140d8a9274714d8472333f17ccc8eaa5e3","directory":".","license":"MIT OR Apache-2.0","name":"rows","repository":"mirkobrombin/foundation-rows","schema":"foundation.github.release/v1","version":"0.1.0"}
