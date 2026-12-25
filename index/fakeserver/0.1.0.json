@@ -1,0 +1,1 @@
+{"commit":"d2a7b8f4fb262e16f08db3ad60b98144a7dbb0bc","description":"Servers for tests that follow a script","digest":"sha256:276568adad27cfdb34d03ada936efe1e84268900c3e2289c71d5cb9064601a50","directory":".","license":"MIT OR Apache-2.0","name":"fakeserver","repository":"mirkobrombin/foundation-fakeserver","schema":"foundation.github.release/v1","version":"0.1.0"}
