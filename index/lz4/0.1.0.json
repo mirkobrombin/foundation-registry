@@ -1,0 +1,1 @@
+{"commit":"935e9431c930bab107a8d5a3b8f2a048f4c87337","description":"LZ4 frames and blocks","digest":"sha256:f2fe68ed1f42b4398467d1e0fdf63faca9c24f62c0e0f2a1d59b8fa07d314c5d","directory":".","license":"MIT OR Apache-2.0","name":"lz4","repository":"mirkobrombin/foundation-lz4","schema":"foundation.github.release/v1","version":"0.1.0"}
