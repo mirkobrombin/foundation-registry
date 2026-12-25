@@ -1,0 +1,1 @@
+{"commit":"00efa91388a53120ec3cc72970afa999ed0c0223","description":"Zstandard compression with dictionaries","digest":"sha256:492d769c8d1c9bd595d1cd8ef6b7a2c205fca1df0bdda40368ee1b820bc9b281","directory":".","license":"MIT OR Apache-2.0","name":"zstd","repository":"mirkobrombin/foundation-zstd","schema":"foundation.github.release/v1","version":"0.1.1"}
