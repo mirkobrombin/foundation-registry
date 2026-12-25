@@ -1,0 +1,1 @@
+{"commit":"66eec93999ffa395a439d0b225ba8348f4510f5c","description":"IPv4 and IPv6 addresses and networks","digest":"sha256:583f62f8ee6b4dd642ce3dad214cfa8d286cf914bf673a75a9407fff51d8c0e4","directory":".","license":"MIT OR Apache-2.0","name":"ip","repository":"mirkobrombin/foundation-ip","schema":"foundation.github.release/v1","version":"0.1.0"}
