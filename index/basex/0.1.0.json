@@ -1,0 +1,1 @@
+{"commit":"7ac24bd1e9d3d2d10fa22c4f614fa7a52d50adec","description":"Base64, Base32, Base58, Ascii85 and their relatives","digest":"sha256:8b1516374061124f572073e06c4c8ad98e9fc65a2438016126adf5d7b785d3df","directory":".","license":"MIT OR Apache-2.0","name":"basex","repository":"mirkobrombin/foundation-basex","schema":"foundation.github.release/v1","version":"0.1.0"}
