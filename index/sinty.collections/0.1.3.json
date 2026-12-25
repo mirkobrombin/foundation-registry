@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"Native-backed numeric and byte vectors","digest":"sha256:dc49926da5e0321bfd2007a03ec1c0dadc7adeef35744664cbc4578cea7cfe19","directory":"collections","license":"LGPL-2.1-or-later","name":"sinty.collections","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.3"}

@@ -1,0 +1,1 @@
+{"commit":"3900a80d77cee5fa55d34a5bbd378be622a4c962","description":"Buffers passed between the ORM adapters and C libraries","digest":"sha256:2ab517c5fc23c79c386241db05a7ccf8c4d43976df0a1495bc8545a4cc71d494","directory":"cmemory","license":"MIT","name":"orm.cmemory","repository":"mirkobrombin/foundation-orm","schema":"foundation.github.release/v1","version":"0.1.0"}

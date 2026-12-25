@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"SQLite connections, statements and functions","digest":"sha256:a323e89b84baf8562c9141bc4f6f81dc52a247a9fc3dd2f718dc5d2d2002036a","directory":"sqlite","license":"LGPL-2.1-or-later","name":"sinty.sqlite","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.0"}

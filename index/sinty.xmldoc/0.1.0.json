@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"XML documents as shared handles, with editing and XPath","digest":"sha256:b63594816cd12846595d3dc8c5e187ae26b6f8c20e7d3d4f8d3fd5e97032fd55","directory":"xmldoc","license":"LGPL-2.1-or-later","name":"sinty.xmldoc","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.0"}

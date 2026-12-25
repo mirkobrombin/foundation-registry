@@ -1,0 +1,1 @@
+{"commit":"3900a80d77cee5fa55d34a5bbd378be622a4c962","description":"SQLite provider for orm","digest":"sha256:a640d70de8551247a23888896932fb70c0550eaa8aa22e9b408841995f415fda","directory":"sqlite","license":"MIT","name":"orm.sqlite","repository":"mirkobrombin/foundation-orm","schema":"foundation.github.release/v1","version":"0.1.0"}

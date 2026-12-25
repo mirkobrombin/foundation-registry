@@ -1,0 +1,1 @@
+{"commit":"98e06c5c53d0c9fe0018b1b822d04d182f4c4a0d","description":"Plugin loading for SIT applications","digest":"sha256:4caf35373409e790f2ebfe5990ce31af6f525b15ba21ccaaf08bffa29f924792","directory":"foundation/peas","license":"LGPL-2.1-or-later","name":"sit.peas","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"0.2.0"}

@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"JSON documents, objects and arrays as shared handles","digest":"sha256:18e35edcd3adab17c2816ba615454db5f532fca734819b97b3ee880fd46dd5e7","directory":"jsondoc","license":"LGPL-2.1-or-later","name":"sinty.jsondoc","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.0"}

@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"Windows of guest machines: display, input and packages","digest":"sha256:e94c040027279c4411377a34fb2d032dd5c44cb9c741a1f535337d191b5cb77d","directory":"remote","license":"LGPL-2.1-or-later","name":"sinty.remote","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.2.0"}

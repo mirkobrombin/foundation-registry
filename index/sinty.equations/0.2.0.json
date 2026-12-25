@@ -1,0 +1,1 @@
+{"commit":"128f4c4be99cdb504e5414e8e162429cbea09a67","description":"Equation parsing, numbering and speech","digest":"sha256:5b3b954b0c2d9d56eadc26dd89fe886b3908c2bf366fa02189ada00dfcdf3345","directory":"equations","license":"LGPL-2.1-or-later","name":"sinty.equations","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.2.0"}
