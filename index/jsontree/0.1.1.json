@@ -1,0 +1,1 @@
+{"commit":"32873bec2354faff4298129d10665acc255a0798","description":"JSON documents that are searched by path","digest":"sha256:ae67af7b9e0fe70b99ea33f9c84a9ac37cea3b53d0b503b93767e0e71d569a3d","directory":".","license":"MIT OR Apache-2.0","name":"jsontree","repository":"mirkobrombin/foundation-jsontree","schema":"foundation.github.release/v1","version":"0.1.1"}
