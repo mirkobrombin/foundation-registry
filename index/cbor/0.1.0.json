@@ -1,0 +1,1 @@
+{"commit":"971ac525fcf8afa9ea21b930bdd3fdfdd7234d81","description":"Read and write CBOR in its deterministic form","digest":"sha256:d1d2448b3733ea8932f309fae5ca6f2fa350ad5810e0d4eaeba684cda9ba3b15","directory":".","license":"MIT OR Apache-2.0","name":"cbor","repository":"mirkobrombin/foundation-cbor","schema":"foundation.github.release/v1","version":"0.1.0"}
