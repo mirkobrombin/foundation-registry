@@ -1,0 +1,1 @@
+{"commit":"20dcd20e07f6b90c12e3714586296726996e74aa","description":"Vector paths, boolean operations and offsets","digest":"sha256:55c54b10da7750190f1ba7c11182a7c727a92d4fd089a6e94e5262ef3b40d559","directory":"shapes","license":"LGPL-2.1-or-later","name":"sinty.shapes","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.1"}
