@@ -1,0 +1,1 @@
+{"commit":"1bc30397ca002b35ad204efb9d25aa95012abdad","description":"Protection from requests that other sites forge","digest":"sha256:e55adf0adc9d0a8d895c1d6cdd1e8b679c36a52b842c772b2878b5695e95402d","directory":".","license":"MIT OR Apache-2.0","name":"csrf","repository":"mirkobrombin/foundation-csrf","schema":"foundation.github.release/v1","version":"0.1.0"}
