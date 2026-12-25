@@ -1,0 +1,1 @@
+{"commit":"8ffed901b45ae8682ab47f54bf8b0ede853a8108","description":"Read and write YAML 1.2","digest":"sha256:812d2237c7ff95da2c6835f91926692fb2a3abcd21125b973a176fb4e5062483","directory":".","license":"MIT OR Apache-2.0","name":"yaml","repository":"mirkobrombin/foundation-yaml","schema":"foundation.github.release/v1","version":"0.1.0"}
