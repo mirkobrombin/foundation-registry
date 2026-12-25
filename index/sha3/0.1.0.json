@@ -1,0 +1,1 @@
+{"commit":"8ca4c2b46331bb54f6af712ee6b4f29b9167566a","description":"SHA-3, SHAKE and Keccak-256 digests","digest":"sha256:386d08cb5eb919fd66f232781e393286b4318d02196e0f805ea48a708f6dc90a","directory":".","license":"MIT OR Apache-2.0","name":"sha3","repository":"mirkobrombin/foundation-sha3","schema":"foundation.github.release/v1","version":"0.1.0"}
