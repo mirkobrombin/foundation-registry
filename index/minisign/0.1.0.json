@@ -1,0 +1,1 @@
+{"commit":"23f21a0824718739160ee3c358f7cd8f6af775f1","description":"Signatures of files in the format of minisign","digest":"sha256:7a1248e8723071840d3074efed3b7b8cbab1ce9996164096ffd68aea81846cb7","directory":".","license":"MIT OR Apache-2.0","name":"minisign","repository":"mirkobrombin/foundation-minisign","schema":"foundation.github.release/v1","version":"0.1.0"}
