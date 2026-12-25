@@ -1,0 +1,1 @@
+{"commit":"4010009d75b6c42681c305a1372e5e1429664a11","description":"Compare, patch and merge texts","digest":"sha256:74b04fa94de30cafd4b1b95b3fc91b60213fbd10c84e56d1d8e04dbd2ac1b8cb","directory":".","license":"MIT OR Apache-2.0","name":"diff","repository":"mirkobrombin/foundation-diff","schema":"foundation.github.release/v1","version":"0.1.0"}
