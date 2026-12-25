@@ -1,0 +1,1 @@
+{"commit":"83966e357d85ebeaa5bf89378f71e9104336e4ca","description":"The IANA time zones, built in","digest":"sha256:2aba66757bae82af3487222a5164d8bb552ad4c9c22f318f1efbd4ae5938bce1","directory":".","license":"MIT OR Apache-2.0","name":"tzdata","repository":"mirkobrombin/foundation-tzdata","schema":"foundation.github.release/v1","version":"0.1.0"}
