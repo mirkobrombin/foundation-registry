@@ -1,0 +1,1 @@
+{"commit":"ab220761857128ac521d39558bf55d33ee40e702","description":"Finds what repeats in data, for packing it","digest":"sha256:0133c2214c61c9b5497bf52be19ca197bab709c279dcbd8fd7b55358db50d458","directory":".","license":"MIT OR Apache-2.0","name":"lz77","repository":"mirkobrombin/foundation-lz77","schema":"foundation.github.release/v1","version":"0.1.0"}
