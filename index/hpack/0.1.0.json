@@ -1,0 +1,1 @@
+{"commit":"c4847159c140e163dda8d2a803703c157ad28797","description":"HPACK, the small headers of HTTP/2","digest":"sha256:a43cc8a44295ecbd2163dcbff7be9b2e4a811a4e5e3e9cb7c6b585f3cdf377f4","directory":".","license":"MIT OR Apache-2.0","name":"hpack","repository":"mirkobrombin/foundation-hpack","schema":"foundation.github.release/v1","version":"0.1.0"}
