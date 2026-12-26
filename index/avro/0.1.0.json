@@ -1,0 +1,1 @@
+{"commit":"1284ae3b2ef89d2c6840701222ce6e5eeead0cc3","description":"Avro values and files, read and written with schemas","digest":"sha256:c8a6782aaf739242e3f367b23f1081a8438fd4a68724c6f6c07fa386fb521f07","directory":".","license":"MIT OR Apache-2.0","name":"avro","repository":"mirkobrombin/foundation-avro","schema":"foundation.github.release/v1","version":"0.1.0"}
