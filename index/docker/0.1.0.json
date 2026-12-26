@@ -1,0 +1,1 @@
+{"commit":"34571b308532998a1ce393df726631155585d980","description":"A client for Docker and Podman","digest":"sha256:175edeefdab36343fd61715ddb794a52e1f9f95b92cad20eddac630a1a354870","directory":".","license":"MIT OR Apache-2.0","name":"docker","repository":"mirkobrombin/foundation-docker","schema":"foundation.github.release/v1","version":"0.1.0"}
