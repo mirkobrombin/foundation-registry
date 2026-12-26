@@ -1,0 +1,1 @@
+{"commit":"08280b92bd99e220de998a390685ee9b3e4c5cdd","description":"An HTTP/2 client and server with streams in both directions","digest":"sha256:886325102e45e91ce320b3f7ed8766fed82ce34273c591c2d57375efacf68575","directory":".","license":"MIT OR Apache-2.0","name":"http2","repository":"mirkobrombin/foundation-http2","schema":"foundation.github.release/v1","version":"0.1.2"}
