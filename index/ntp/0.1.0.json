@@ -1,0 +1,1 @@
+{"commit":"1ce5401be13aa1f9cea84ed6e0d251e6d33ab50b","description":"The right time from time servers","digest":"sha256:d37fd17240be386772433145d56f01ea91d76b8a8549f5ca01f68082fa0e3331","directory":".","license":"MIT OR Apache-2.0","name":"ntp","repository":"mirkobrombin/foundation-ntp","schema":"foundation.github.release/v1","version":"0.1.0"}
