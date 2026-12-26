@@ -1,0 +1,1 @@
+{"commit":"ed75863b10cf37b12d10797b81d964f6076f5665","description":"A client for directories such as OpenLDAP and Active Directory","digest":"sha256:4779820aa766b4a6e6612272d41445260136476b958debb102a079793d6f1616","directory":".","license":"MIT OR Apache-2.0","name":"ldap","repository":"mirkobrombin/foundation-ldap","schema":"foundation.github.release/v1","version":"0.1.0"}
