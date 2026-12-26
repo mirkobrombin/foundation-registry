@@ -1,0 +1,1 @@
+{"commit":"3385afbeedcce97527229d0091bde3f88c40c08f","description":"Image processing, one thread per processor","digest":"sha256:fb2e18bac45f73ee19b2f039ae33d775745703ea8e2d4c99b7d9f36ce3e9ef99","directory":"imaging","license":"LGPL-2.1-or-later","name":"sinty.imaging","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.2.1"}
