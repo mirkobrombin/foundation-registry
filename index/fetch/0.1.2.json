@@ -1,0 +1,1 @@
+{"commit":"6bbe42fd50afbf0c0d68d55eb391f299e065307a","description":"HTTP client that keeps connections and streams bodies","digest":"sha256:79938b77380e377f76751e5bb5ba08635014886957dfb56b872596bd078aed4a","directory":".","license":"MIT OR Apache-2.0","name":"fetch","repository":"mirkobrombin/foundation-fetch","schema":"foundation.github.release/v1","version":"0.1.2"}
