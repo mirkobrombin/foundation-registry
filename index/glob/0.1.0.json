@@ -1,0 +1,1 @@
+{"commit":"111f49547f3985e26120f196e1d26a2b795ceb34","description":"Patterns such as src/**/*.fn for paths and files","digest":"sha256:f389f273ebad82a68c96c245f45e574047128b7bbd2247241943f18c73c78ef5","directory":".","license":"MIT OR Apache-2.0","name":"glob","repository":"mirkobrombin/foundation-glob","schema":"foundation.github.release/v1","version":"0.1.0"}
