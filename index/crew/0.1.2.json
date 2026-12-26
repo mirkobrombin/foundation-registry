@@ -1,0 +1,1 @@
+{"commit":"292ad07f7c67ef37df0f3cdfaf9bc833163ffd0a","description":"Workers that share their jobs for Foundation programs","digest":"sha256:68a786a12f40cc0a71abb15e54e963d89af84cc56302d8a29f0a368d6a9197ac","directory":".","license":"MIT OR Apache-2.0","name":"crew","repository":"mirkobrombin/foundation-crew","schema":"foundation.github.release/v1","version":"0.1.2"}
