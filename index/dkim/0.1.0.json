@@ -1,0 +1,1 @@
+{"commit":"7107e839125d29ae432293675927f9e52a53c6bf","description":"Signs mail for a domain and checks who signed it","digest":"sha256:6409f39ca837166b3bdb357f50f87ca1ecad779ae9ab68ba357d621812956398","directory":".","license":"MIT OR Apache-2.0","name":"dkim","repository":"mirkobrombin/foundation-dkim","schema":"foundation.github.release/v1","version":"0.1.0"}
