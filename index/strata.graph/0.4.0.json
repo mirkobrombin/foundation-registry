@@ -1,0 +1,1 @@
+{"commit":"efeb801516a4649796868d7be1381642e848dcd6","description":"Typed gameplay graphs with a compiler and a debugger","digest":"sha256:f04310651510354525d41d82d330a4850410e25eea0e7ad19d0ff2c9967fd489","directory":"graph","license":"MIT OR Apache-2.0","name":"strata.graph","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.4.0"}
