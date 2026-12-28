@@ -1,0 +1,1 @@
+{"commit":"cfa7baf96d7fa2dad90145f3fc21d512375f783f","description":"Vulkan renderer for terrain, cars, plants and night lighting","digest":"sha256:fbbc0d7068ca41dd6c4ed616386fc57594ae14acffe0365e3bb05cf99266bcf7","directory":"render","license":"MIT OR Apache-2.0","name":"strata.render","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.6.0"}
