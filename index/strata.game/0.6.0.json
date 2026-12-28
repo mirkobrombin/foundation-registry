@@ -1,0 +1,1 @@
+{"commit":"cfa7baf96d7fa2dad90145f3fc21d512375f783f","description":"Game SDK with a world, cars, races, sound and a chase camera","digest":"sha256:3ad587190f700de60aaf7ee9ec87fca6e51e6504abb05fad05c687d6ba440dda","directory":"game","license":"MIT OR Apache-2.0","name":"strata.game","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.6.0"}
