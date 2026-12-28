@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"math","reason":"Since Foundation 1.7.4 these functions are in `std.math`. The names are the same, except for three: `ExpM1` replaces `ExpLess1`, `Log1P` replaces `Log1Plus` and `Mod` replaces `Rest`.","replacement":"std.math"}

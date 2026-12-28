@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"heap","reason":"Since Foundation 1.7.4 the same heap is in the standard library. Import `std.heap` in place of `heap`: the rest of your code stays as it is.","replacement":"std.heap"}

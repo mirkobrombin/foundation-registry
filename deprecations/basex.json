@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"basex","reason":"Since Foundation 1.7.4 `std.encoding` writes and reads the same alphabets, with the same `Encode` and `Decode`. The bytes are a `buffer.Buffer` from `std.buffer` in place of `octets.Octets`.","replacement":"std.encoding"}

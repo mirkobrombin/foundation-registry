@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"octets","reason":"Since Foundation 1.7.4 this type is in the standard library with the name `buffer.Buffer`. Its functions have the same names, so import `std.buffer` and write `buffer.New()` where you had `octets.New()`.","replacement":"std.buffer"}

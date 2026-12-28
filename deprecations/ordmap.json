@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"ordmap","reason":"Since Foundation 1.7.4 the map with sorted keys is in `std.ordered`. Two names change: `Get` replaces `At` and `NewText` replaces `NewTexts`.","replacement":"std.ordered"}

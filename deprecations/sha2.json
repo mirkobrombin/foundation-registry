@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"sha2","reason":"Since Foundation 1.7.4 the same digests and HMAC are in the standard library. Import `std.sha2` in place of `sha2`: the rest of your code stays as it is.","replacement":"std.sha2"}

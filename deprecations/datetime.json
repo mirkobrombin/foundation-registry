@@ -1,0 +1,1 @@
+{"schema":"foundation.github.deprecation/v1","name":"datetime","reason":"Since Foundation 1.7.4 dates and clocks are in `std.date`, with the same types and functions. Change the import, then write `date.Now()` where you had `datetime.Now()`.","replacement":"std.date"}
