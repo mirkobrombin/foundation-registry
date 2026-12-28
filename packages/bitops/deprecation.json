@@ -1,0 +1,1 @@
+{"name":"bitops","reason":"Since Foundation 1.7.4 these functions are in `std.bits`, with the same names. Change the import, then write `bits.Ones` where you had `bitops.Ones`.","replacement":"std.bits","schema":"foundation.github.deprecation/v1"}

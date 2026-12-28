@@ -1,0 +1,1 @@
+{"name":"uri","reason":"Since Foundation 1.7.4 the same addresses and queries are in the standard library. Import `std.uri` in place of `uri`. Only `DecodeBytes` changes: it gives a `buffer.Buffer` from `std.buffer`.","replacement":"std.uri","schema":"foundation.github.deprecation/v1"}

@@ -1,0 +1,1 @@
+{"name":"rand","reason":"Since Foundation 1.7.4 the same generator is in `std.random`, and a seed gives the same numbers as before. The type is `random.Random` in place of `rand.Rand`, and `Shuffle` takes any array.","replacement":"std.random","schema":"foundation.github.deprecation/v1"}
