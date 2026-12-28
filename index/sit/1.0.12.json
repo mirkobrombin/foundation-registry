@@ -1,0 +1,1 @@
+{"commit":"c537de863e62203fcd23c60ab70af9e6e04900ab","description":"The SIT toolkit: widgets, text, input and a Vulkan renderer","digest":"sha256:6cbae6bfc005a3dbfd82832510aa0c45e8ea812cefcd8293b96e700857e4ff32","directory":"foundation/sit","license":"LGPL-2.1-or-later","name":"sit","repository":"singularityos-lab/sit","schema":"foundation.github.release/v1","version":"1.0.12"}
