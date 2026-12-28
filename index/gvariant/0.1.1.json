@@ -1,0 +1,1 @@
+{"commit":"e0babf678495594cef1988f2462f275ab9103694","description":"GVariant values for Foundation programs","digest":"sha256:771ba50221812a378aa59c5fcd2e2110d223f196119d28a4e7db605f5593029f","directory":".","license":"MIT OR Apache-2.0","name":"gvariant","repository":"mirkobrombin/foundation-gvariant","schema":"foundation.github.release/v1","version":"0.1.1"}
