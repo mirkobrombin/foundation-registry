@@ -1,0 +1,1 @@
+{"commit":"4a702aa134cff85d5d3ea71f5f8530041452486e","description":"Printing over IPP: printers, options, media sizes and jobs","digest":"sha256:d37d2b688948ad6f91ba9ef68c266dc2c217b9fff103da8f16c3854eb81b7a54","directory":"print","license":"LGPL-2.1-or-later","name":"sinty.print","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.2.1"}
