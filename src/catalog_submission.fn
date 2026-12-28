@@ -113,13 +113,18 @@ fn catalogVerify(
     if !catalogCommit(base) || !catalogCommit(head) return .Err(.InvalidRequest)
     const ancestor = catalogBase(base, head) else error { return .Err(error) }
     const indexChanges = catalogGit(["diff", "--no-renames", "--name-only",
-            text.Copy(ancestor), text.Copy(head), "--", "index", "yanks"], ".")
+            text.Copy(ancestor), text.Copy(head), "--", "index", "yanks", "deprecations"], ".")
     else error { return .Err(error) }
     if indexChanges == "" return .Ok
     const allChanges = catalogGit(
         ["diff", "--no-renames", "--name-status", ancestor, text.Copy(head)], "."
     ) else error { return .Err(error) }
     const addition = catalogFirstLine(allChanges) else error { return .Err(error) }
+    for change in ["A\t", "M\t", "D\t"] {
+        if !text.StartsWith(addition, change + "deprecations/") continue
+        const deprecation = slice(addition, 2, text.ByteLen(addition))
+        return catalogCheckDeprecation(base, head, deprecation, change == "D\t", actor, owner)
+    }
     if !text.StartsWith(addition, "A\t") return .Err(.InvalidRequest)
     const filename = slice(addition, 2, text.ByteLen(addition))
     if text.StartsWith(filename, "yanks/") {

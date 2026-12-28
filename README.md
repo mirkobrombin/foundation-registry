@@ -36,6 +36,17 @@ A published version never changes. To withdraw a version, the registry owner sub
 can still download it from its original commit. Installations depend on that commit remaining
 public and available.
 
+A package can be deprecated in favor of another one or of a standard library module. The package
+owner or the registry owner submits a PR that adds `deprecations/<package>.json`:
+
+```json
+{"schema":"foundation.github.deprecation/v1","name":"example","reason":"Part of the standard library since Foundation 1.7.4","replacement":"std.example"}
+```
+
+`replacement` is optional. The versions stay available, and Foundation Build prints the reason when a
+project requires the package. A later PR can edit or remove the file. The catalog carries the notice
+in `packages/<package>/deprecation.json` and in the `deprecated` field of `index.json`.
+
 ## Self-hosted HTTP service
 
 The remaining sections describe the optional HTTP server and its publication protocol.

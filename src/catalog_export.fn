@@ -135,6 +135,52 @@ fn catalogArray(file String, $values own json.Array) Result<void, registryError>
     catalogWrite(file, data + "\n", 16777216)
 }
 
+/// Released clients refuse unknown fields in the version list, so the notice has its own file.
+fn catalogWriteDeprecation(
+    directory String,
+    deprecation Option<catalogDeprecation>
+) Result<void, registryError> {
+    match deprecation {
+        None: .Ok
+        Some(item): {
+            const object = catalogDeprecationObject(item) else error { return .Err(error) }
+            const data = encodeObject($object) else error { return .Err(error) }
+            catalogWrite(path.Join(directory, "deprecation.json"), data + "\n", 8192)
+        }
+    }
+}
+
+fn catalogMarkDeprecated(
+    &entry json.Object,
+    deprecation Option<catalogDeprecation>
+) Result<void, registryError> {
+    match deprecation {
+        None: .Ok
+        Some(item): {
+            const object = catalogDeprecationObject(item) else error { return .Err(error) }
+            setField(&entry, "deprecated", .Object(object))
+        }
+    }
+}
+
+fn catalogListRelease(
+    &all json.Array,
+    &versions json.Array,
+    item catalogEntry,
+    facts catalogFacts,
+    deprecation Option<catalogDeprecation>
+) Result<void, registryError> {
+    const listed = encodeCatalogEntry(item, facts.files, false, facts.targets)
+    else error { return .Err(error) }
+    var searchable = listed
+    catalogMarkDeprecated(&searchable, deprecation) else error { return .Err(error) }
+    const version = encodeCatalogEntry(item, facts.files, false, facts.targets)
+    else error { return .Err(error) }
+    all.Add(.Object(searchable))
+    versions.Add(.Object(version))
+    .Ok
+}
+
 fn catalogGenerate(
     compiler String,
     revision String,
@@ -159,6 +205,10 @@ fn catalogGenerate(
         packageName = text.Copy(item.name)
         const parent = path.Join(path.Join(path.Join(output, "packages"), item.name), item.version)
         fs.CreateDirectory(parent) else { return .Err(.Storage) }
+        const deprecation = catalogDeprecationFor(revision, item.name)
+        else error { return .Err(error) }
+        catalogWriteDeprecation(path.Parent(parent), deprecation)
+        else error { return .Err(error) }
         const yanked = catalogExists(revision, catalogYankPath(item))
         else error { return .Err(error) }
         const facts = catalogFactsFor(compiler, revision, previous, item, yanked,
@@ -169,12 +219,8 @@ fn catalogGenerate(
         catalogWrite(path.Join(parent, "release.json"), data + "\n", 8192)
         else error { return .Err(error) }
         if !yanked {
-            const searchable = encodeCatalogEntry(item, facts.files, false, facts.targets)
+            catalogListRelease(&all, &versions, item, facts, deprecation)
             else error { return .Err(error) }
-            const version = encodeCatalogEntry(item, facts.files, false, facts.targets)
-            else error { return .Err(error) }
-            all.Add(.Object(searchable))
-            versions.Add(.Object(version))
         }
     }
     if packageName != "" {

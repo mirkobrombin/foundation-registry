@@ -1,0 +1,95 @@
+package foundation.registry
+
+import std.json
+import std.text
+
+struct catalogDeprecation {
+    name String
+    reason String
+    replacement String
+}
+
+fn catalogDeprecationPath(name String) String {
+    "deprecations/" + name + ".json"
+}
+
+fn catalogDeprecationObject(
+    item catalogDeprecation
+) Result<own json.Object, registryError> {
+    var object = json.NewObject()
+    setField(&object, "schema", .Text("foundation.github.deprecation/v1"))
+    else error { return .Err(error) }
+    setField(&object, "name", .Text(text.Copy(item.name))) else error { return .Err(error) }
+    setField(&object, "reason", .Text(text.Copy(item.reason))) else error { return .Err(error) }
+    if item.replacement != "" {
+        setField(&object, "replacement", .Text(text.Copy(item.replacement)))
+        else error { return .Err(error) }
+    }
+    .Ok(object)
+}
+
+fn decodeCatalogDeprecation(
+    value String,
+    filename String
+) Result<catalogDeprecation, registryError> {
+    const parsed = parseObject(value) else error { return .Err(error) }
+    var object = parsed
+    const schema = takeText(object.Take("schema")) else error { return .Err(error) }
+    const name = takeText(object.Take("name")) else error { return .Err(error) }
+    const reason = takeText(object.Take("reason")) else error { return .Err(error) }
+    const replacement = match object.Take("replacement") {
+        None: ""
+        Some(found): {
+            const selected = takeText(.Some(found)) else error { return .Err(error) }
+            if selected == "" return .Err(.InvalidRequest)
+            selected
+        }
+    }
+    if schema != "foundation.github.deprecation/v1" || object.Len() != 0 ||
+        !packageNameValid(name) || catalogDeprecationPath(name) != filename || reason == "" ||
+        !catalogText(reason, 512) || !catalogText(replacement, 128) {
+        return .Err(.InvalidRequest)
+    }
+    .Ok(catalogDeprecation { name = name reason = reason replacement = replacement })
+}
+
+fn catalogDeprecationFor(
+    revision String,
+    name String
+) Result<Option<catalogDeprecation>, registryError> {
+    const filename = catalogDeprecationPath(name)
+    const exists = catalogExists(revision, filename) else error { return .Err(error) }
+    if !exists return .Ok(.None)
+    const value = catalogTreeBlob(revision, filename) else error { return .Err(error) }
+    const item = decodeCatalogDeprecation(value, filename) else error { return .Err(error) }
+    .Ok(.Some(item))
+}
+
+/// A deprecation changes no release, so its package owner can also edit or remove it.
+fn catalogCheckDeprecation(
+    base String,
+    head String,
+    filename String,
+    removed bool,
+    actor String,
+    owner String
+) Result<void, registryError> {
+    const prefix = "deprecations/"
+    if !text.EndsWith(filename, ".json") return .Err(.InvalidRequest)
+    const name = slice(filename, text.ByteLen(prefix), text.ByteLen(filename) - 5)
+    if !packageNameValid(name) return .Err(.InvalidRequest)
+    const listed = catalogTreeEntries(base, "index/" + name) else error { return .Err(error) }
+    var releases = listed
+    const release = match releases.PopFront() {
+        Some(found): found
+        None: { return .Err(.NotFound) }
+    }
+    const item = catalogRecord(base, release) else error { return .Err(error) }
+    const allowed = catalogActorAllowed(base, item, actor) else error { return .Err(error) }
+    if !allowed && folded(actor) != folded(owner) return .Err(.Unauthorized)
+    if removed return .Ok
+    const value = catalogTreeBlob(head, filename) else error { return .Err(error) }
+    const decoded = decodeCatalogDeprecation(value, filename) else error { return .Err(error) }
+    discard decoded
+    .Ok
+}

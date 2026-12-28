@@ -1,6 +1,7 @@
 package foundation.registry
 
 import std.fs
+import std.json
 import std.path
 import std.text
 
@@ -187,4 +188,45 @@ test "yanked releases keep catalog facts outside the resolvable registry" {
         _: fail("yanked release was staged in the resolvable registry")
     }
     discard fs.RemoveTree(work, 1024, 32)
+}
+
+test "deprecations name their package and a reason" {
+    const plain = "{\"schema\":\"foundation.github.deprecation/v1\",\"name\":\"sample\"," +
+        "\"reason\":\"Part of the SDK\""
+    const file = "deprecations/sample.json"
+    const full = decodeCatalogDeprecation(plain + ",\"replacement\":\"std.sample\"}", file) else {
+        fail("deprecation was rejected")
+    }
+    expect(full.reason == "Part of the SDK" && full.replacement == "std.sample")
+    const short = decodeCatalogDeprecation(plain + "}", file) else {
+        fail("deprecation without a replacement was rejected")
+    }
+    expect(short.replacement == "")
+    for wrong in [
+        plain + ",\"replacement\":\"\"}", plain + ",\"extra\":true}", "{}",
+        text.Copy("{\"schema\":\"foundation.github.deprecation/v1\",\"name\":\"sample\",") +
+        "\"reason\":\"\"}",
+        text.Copy("{\"schema\":\"foundation.github.deprecation/v1\",\"name\":\"sample\",") +
+        "\"reason\":\"a\\u001b[31mb\"}"
+    ] {
+        match decodeCatalogDeprecation(wrong, file) {
+            Err(error): { discard error }
+            Ok(value): { discard value fail("invalid deprecation accepted: " + wrong) }
+        }
+    }
+    match decodeCatalogDeprecation(plain + "}", "deprecations/other.json") {
+        Err(error): { discard error }
+        Ok(value): { discard value fail("deprecation of another package accepted") }
+    }
+}
+
+test "deprecated packages carry the notice in the search index" {
+    var entry = json.NewObject()
+    const item = catalogDeprecation { name = "sample" reason = "Old" replacement = "std.sample" }
+    catalogMarkDeprecated(&entry, .None) else { fail("entry was not kept") }
+    expect(entry.Len() == 0)
+    catalogMarkDeprecated(&entry, .Some(item)) else { fail("entry was not marked") }
+    const encoded = encodeObject($entry) else { fail("entry was not serialized") }
+    expect(text.Contains(encoded, "\"deprecated\":{"))
+    expect(text.Contains(encoded, "\"replacement\":\"std.sample\""))
 }
