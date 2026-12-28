@@ -1,0 +1,1 @@
+{"commit":"88c4587643c11ba2475b6cc1a290ac4c9f4fda79","description":"Build, test, install, and publish Foundation projects.","digest":"sha256:33fcecac3799ff6b8ade02d2358c5e8195527712e99a57587770683aa68104fb","directory":".","license":"MIT OR Apache-2.0","name":"foundation.build","repository":"mirkobrombin/foundation-build","schema":"foundation.github.release/v1","version":"0.1.2"}
