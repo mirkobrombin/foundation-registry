@@ -1,0 +1,1 @@
+{"commit":"04082cbbdb2dea1312329c222546e7f4a8527902","description":"MongoDB provider for orm","digest":"sha256:77970fbe93582b47b3e1fb82ebcc86bdb912b396087f521df9add8be2f09a6c3","directory":"mongodb","license":"MIT","name":"orm.mongodb","repository":"mirkobrombin/foundation-orm","schema":"foundation.github.release/v1","version":"0.1.1"}
