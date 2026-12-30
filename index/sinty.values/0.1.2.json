@@ -1,0 +1,1 @@
+{"commit":"bb56dd6faa48df12c5501a0a4251daa3ef31769b","description":"Byte buffers, value lists and conversions","digest":"sha256:7ba00a6750b7911793ef3550706d7cc90a4deb78b0d89ba73fc1f0ef2b2c4d3f","directory":"values","license":"LGPL-2.1-or-later","name":"sinty.values","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.2"}
