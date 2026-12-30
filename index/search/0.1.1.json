@@ -1,0 +1,1 @@
+{"commit":"31450817abba76546285bbabad5ec78d224f2d3b","description":"Full text search in memory","digest":"sha256:2df106d2ea27617cdbdf7014dcb2af82e6f9a0aac97bb8e9085a8d00b22b59a8","directory":".","license":"MIT OR Apache-2.0","name":"search","repository":"mirkobrombin/foundation-search","schema":"foundation.github.release/v1","version":"0.1.1"}
