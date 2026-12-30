@@ -1,0 +1,1 @@
+{"commit":"6396145b5a86f46bb0449e9dab0a14ad7cae0ec4","description":"A terminal view with its session","digest":"sha256:8e9893ae2d091fd60f41ea58db95cad433e345d8a323b05ce49a8fbe9e996249","directory":"terminal","license":"LGPL-2.1-or-later","name":"sinty.terminal","repository":"singularityos-lab/libsinty","schema":"foundation.github.release/v1","version":"0.1.4"}
