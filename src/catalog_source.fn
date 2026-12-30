@@ -53,7 +53,7 @@ fn catalogGit(args [String], directory String) Result<String, registryError> {
 fn catalogFirstLine(value String) Result<String, registryError> {
     var lines = catalogLines(value)
     match lines.PopFront() {
-        Some(line): if lines.IsEmpty() {.Ok(line) } else {.Err(.InvalidRequest) }
+        Some(line): if lines.IsEmpty() { .Ok(line) } else { .Err(.InvalidRequest) }
         None: .Err(.InvalidRequest)
     }
 }

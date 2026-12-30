@@ -27,7 +27,7 @@ jobs:
       - name: Install Foundation SDK
         uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.7.5
+          foundation-version: 1.7.7
 
       - name: Verify source
         working-directory: source
@@ -77,7 +77,7 @@ jobs:
       - name: Install Foundation SDK
         uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.7.5
+          foundation-version: 1.7.7
 
       - name: Verify source
         working-directory: source
@@ -123,7 +123,7 @@ jobs:
       - name: Install Foundation SDK
         uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
         with:
-          foundation-version: 1.7.5
+          foundation-version: 1.7.7
 
       - name: Verify source
         working-directory: source
