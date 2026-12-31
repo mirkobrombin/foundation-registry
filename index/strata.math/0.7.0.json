@@ -1,0 +1,1 @@
+{"commit":"2e1b4fff203e4d79d786eddcde5161c23d774f49","description":"Vectors, angles, matrices and views for Strata games","digest":"sha256:f26e6e80395d74ea8c766b3418c860e76d5981ab504393144db46c7fca96be8f","directory":"math","license":"MIT OR Apache-2.0","name":"strata.math","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.7.0"}
