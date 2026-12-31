@@ -1,0 +1,1 @@
+{"commit":"2068c2441a18ba22cdff644bbae8dcdaefcd9d59","description":"MD5 for protocols and devices that require it","digest":"sha256:7d2eb4e6dbaa831af3ba64a87f5b05b9579e86afdb9a61bf9f56cbdf45ce7607","directory":".","license":"MIT OR Apache-2.0","name":"crypto","repository":"mirkobrombin/foundation-crypto","schema":"foundation.github.release/v1","version":"0.1.7"}
