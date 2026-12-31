@@ -1,0 +1,1 @@
+{"commit":"2e1b4fff203e4d79d786eddcde5161c23d774f49","description":"Vulkan, window, input and sound output for games","digest":"sha256:301193f11b51c9f306b3aa75d133a02867c471744fae8697d9fd5d1578150f04","directory":"gpu","license":"MIT OR Apache-2.0","name":"strata.gpu","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.7.0"}
