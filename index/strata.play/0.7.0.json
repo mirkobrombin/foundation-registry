@@ -1,0 +1,1 @@
+{"commit":"2e1b4fff203e4d79d786eddcde5161c23d774f49","description":"Projects, gameplay graphs and an editor for Strata games","digest":"sha256:b5c14d7d332eb1900c364541754b1577b2184943656b8b5e555175be3e26e22a","directory":"play","license":"MIT OR Apache-2.0","name":"strata.play","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.7.0"}
