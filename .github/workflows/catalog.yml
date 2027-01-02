@@ -27,9 +27,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
+      - uses: mirkobrombin/setup-foundation@db0da62f6f1736dac2d40b9d7933f2c608da8cb6
         with:
-          foundation-version: 1.7.7
+          foundation-version: 1.8.0
 
       - name: Fetch submitted revision
         env:
@@ -83,9 +83,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: mirkobrombin/setup-foundation@b5c53478b1353a7138d07eb72bd785d2f309b5d3
+      - uses: mirkobrombin/setup-foundation@db0da62f6f1736dac2d40b9d7933f2c608da8cb6
         with:
-          foundation-version: 1.7.7
+          foundation-version: 1.8.0
 
       - name: Fetch the previous catalog
         env:
