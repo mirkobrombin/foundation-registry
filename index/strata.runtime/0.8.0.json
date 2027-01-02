@@ -1,0 +1,1 @@
+{"commit":"1b9cc6e967aed6c95265f05f5182d6e6d7baf9eb","description":"Vehicle, terrain and physics simulation for Strata games","digest":"sha256:e66b7c3659cf1fb9219c34a6d4635ac8c92367ea74f2f12ebbf4132914264022","directory":"runtime","license":"MIT OR Apache-2.0","name":"strata.runtime","repository":"mirkobrombin/strata","schema":"foundation.github.release/v1","version":"0.8.0"}
