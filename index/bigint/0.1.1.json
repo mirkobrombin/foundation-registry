@@ -1,0 +1,1 @@
+{"commit":"f99ab4affe6ff0c8fe0a62440c3cf7b7d399a207","description":"Whole numbers of any size","digest":"sha256:3bd2a88dd722ee05345b18d8e5a8f67a17f81ec8b22e6ca9e62a3e2087ab0318","directory":".","license":"MIT OR Apache-2.0","name":"bigint","repository":"mirkobrombin/foundation-bigint","schema":"foundation.github.release/v1","version":"0.1.1"}
