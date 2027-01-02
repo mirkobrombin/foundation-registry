@@ -1,0 +1,1 @@
+{"name":"csv","reason":"Since Foundation 1.8.0 `std.csv` is part of the SDK, with the same functions. Lists are `array.Array` from `std.array`.","replacement":"std.csv","schema":"foundation.github.deprecation/v1"}

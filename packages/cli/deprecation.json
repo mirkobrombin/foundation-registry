@@ -1,0 +1,1 @@
+{"name":"cli","reason":"Since Foundation 1.8.0 `std.cli` is part of the SDK, with the same functions. Lists are `array.Array` from `std.array`.","replacement":"std.cli","schema":"foundation.github.deprecation/v1"}

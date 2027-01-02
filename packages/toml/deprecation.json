@@ -1,0 +1,1 @@
+{"name":"toml","reason":"Since Foundation 1.8.0 `std.toml` is part of the SDK, with the same functions. Lists are `array.Array` from `std.array`; dates are `std.date` stamps.","replacement":"std.toml","schema":"foundation.github.deprecation/v1"}
